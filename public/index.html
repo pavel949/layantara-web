@@ -828,14 +828,14 @@ VILLAS.forEach(v => applyRates(v, (RATES && RATES.cat && RATES.cat[v.id]) || v))
 const UNIT_RATES = {}; if(RATES && RATES.unit) for(const u in RATES.unit) UNIT_RATES[u] = applyRates({}, RATES.unit[u]);
 const rateVilla = (v, unit) => unit && UNIT_RATES[unit] ? Object.assign(Object.create(v), UNIT_RATES[unit]) : v;
 const PHOTOS = {
- '2gr':['img/2gr-1.jpg', 'img/2gr-2.jpg', 'img/2gr-3.jpg', 'img/2gr-4.jpg'],
- '2sup':['img/2sup-1.jpg', 'img/2sup-2.jpg', 'img/2sup-3.jpg', 'img/2sup-4.jpg'],
- '2gd':['img/2gd-1.jpg', 'img/2gd-2.jpg', 'img/2gd-3.jpg', 'img/2gd-4.jpg'],
- '3gr':['img/3gr-1.jpg', 'img/3gr-2.jpg', 'img/3gr-3.jpg', 'img/3gr-4.jpg'],
- '3sup':['img/3sup-1.jpg', 'img/3sup-2.jpg', 'img/3sup-3.jpg'],
+ '2gr':['img/u/V7-1.jpg', 'img/u/V1-3.jpg', 'img/u/V1-6.jpg', 'img/u/V1-8.jpg', 'img/u/V1-1.jpg', 'img/u/V1-4.jpg', 'img/u/V7-2.jpg', 'img/u/V1-7.jpg', 'img/u/V7-5.jpg'],
+ '2sup':['img/2sup-1.jpg', 'img/2sup-5.jpg', 'img/2sup-6.jpg', 'img/2sup-7.jpg', 'img/2sup-8.jpg', 'img/2sup-9.jpg', 'img/2sup-10.jpg', 'img/2sup-11.jpg', 'img/2sup-12.jpg', 'img/2sup-4.jpg', 'img/2sup-13.jpg'],
+ '2gd':['img/u/B24-1.jpg', 'img/2gd-1.jpg', 'img/u/B24-3.jpg', 'img/u/B24-4.jpg', 'img/2gd-2.jpg', 'img/u/B24-5.jpg', 'img/u/B24-6.jpg', 'img/u/B24-7.jpg', 'img/u/B24-8.jpg', 'img/u/B24-9.jpg', 'img/u/B24-10.jpg', 'img/2gd-4.jpg'],
+ '3gr':['img/u/V2-1.jpg', 'img/u/V2-2.jpg', 'img/u/V2-8.jpg', 'img/u/V2-3.jpg', 'img/u/V2-4.jpg', 'img/u/V2-5.jpg', 'img/u/V2-6.jpg', 'img/u/V2-7.jpg', 'img/u/V2-9.jpg'],
+ '3sup':['img/u/GUY1-1.jpg', 'img/u/GUY1-4.jpg', 'img/u/GUY1-5.jpg', 'img/u/GUY1-9.jpg', 'img/u/GUY1-6.jpg', 'img/u/GUY1-7.jpg', 'img/u/GUY1-10.jpg', 'img/u/GUY2-3.jpg', 'img/u/GUY1-8.jpg', 'img/u/GUY1-3.jpg'],
  '3gd15':['img/u/G1-1.jpg', 'img/u/G1-2.jpg', 'img/u/G1-3.jpg', 'img/u/G1-4.jpg', 'img/u/G1-5.jpg', 'img/u/G1-6.jpg', 'img/u/G1-7.jpg', 'img/u/G1-8.jpg', 'img/u/G1-9.jpg', 'img/u/G1-10.jpg'],
- '3gd67':['img/3gd67-1.jpg', 'img/3gd67-2.jpg', 'img/3gd67-3.jpg', 'img/3gd67-4.jpg'],
- '3gd8':['img/G8-1.jpg', 'img/G8-2.jpg', 'img/G8-3.jpg', 'img/G8-4.jpg', 'img/G8-5.jpg', 'img/G8-6.jpg', 'img/G8-7.jpg', 'img/G8-8.jpg', 'img/G8-9.jpg', 'img/G8-10.jpg', 'img/G8-11.jpg', 'img/G8-12.jpg', 'img/G8-13.jpg']
+ '3gd67':['img/u/G7-2.jpg', 'img/u/G7-1.jpg', 'img/u/G7-5.jpg', 'img/u/G7-9.jpg', 'img/u/G6-4.jpg', 'img/u/G6-3.jpg', 'img/u/G6-5.jpg', 'img/u/G7-7.jpg', 'img/u/G7-10.jpg', 'img/u/G7-6.jpg', 'img/u/G7-8.jpg', 'img/u/G6-9.jpg'],
+ '3gd8':['img/G8-2.jpg', 'img/G8-11.jpg', 'img/G8-3.jpg', 'img/G8-6.jpg', 'img/G8-1.jpg', 'img/G8-7.jpg', 'img/G8-5.jpg', 'img/G8-8.jpg', 'img/G8-10.jpg', 'img/G8-12.jpg', 'img/G8-9.jpg', 'img/G8-13.jpg']
 };
 // Photos of an individual villa (code → files). Falls back to the category photos.
 const UPHOTOS = {
@@ -847,7 +847,7 @@ const UPHOTOS = {
  'G5':['img/u/G5-2.jpg', 'img/u/G5-3.jpg', 'img/u/G5-4.jpg', 'img/u/G5-5.jpg', 'img/u/G5-6.jpg', 'img/u/G5-7.jpg', 'img/u/G5-8.jpg', 'img/u/G5-9.jpg', 'img/u/G5-10.jpg', 'img/u/G5-1.jpg'],
  'G6':['img/u/G6-2.jpg', 'img/u/G6-3.jpg', 'img/u/G6-4.jpg', 'img/u/G6-5.jpg', 'img/u/G6-6.jpg', 'img/u/G6-7.jpg', 'img/u/G6-8.jpg', 'img/u/G6-9.jpg', 'img/u/G6-10.jpg', 'img/u/G6-1.jpg'],
  'G7':['img/u/G7-1.jpg', 'img/u/G7-2.jpg', 'img/u/G7-3.jpg', 'img/u/G7-4.jpg', 'img/u/G7-5.jpg', 'img/u/G7-6.jpg', 'img/u/G7-7.jpg', 'img/u/G7-8.jpg', 'img/u/G7-9.jpg', 'img/u/G7-10.jpg'],
- 'G8':['img/G8-1.jpg', 'img/G8-2.jpg', 'img/G8-3.jpg', 'img/G8-4.jpg', 'img/G8-5.jpg', 'img/G8-6.jpg', 'img/G8-7.jpg', 'img/G8-8.jpg', 'img/G8-9.jpg', 'img/G8-10.jpg', 'img/G8-11.jpg', 'img/G8-12.jpg', 'img/G8-13.jpg'],
+ 'G8':['img/G8-2.jpg', 'img/G8-11.jpg', 'img/G8-3.jpg', 'img/G8-6.jpg', 'img/G8-1.jpg', 'img/G8-7.jpg', 'img/G8-5.jpg', 'img/G8-8.jpg', 'img/G8-10.jpg', 'img/G8-12.jpg', 'img/G8-9.jpg', 'img/G8-13.jpg'],
  'GUY1':['img/u/GUY1-1.jpg', 'img/u/GUY1-2.jpg', 'img/u/GUY1-3.jpg', 'img/u/GUY1-4.jpg', 'img/u/GUY1-5.jpg', 'img/u/GUY1-6.jpg', 'img/u/GUY1-7.jpg', 'img/u/GUY1-8.jpg', 'img/u/GUY1-9.jpg', 'img/u/GUY1-10.jpg'],
  'GUY2':['img/u/GUY2-2.jpg', 'img/u/GUY2-3.jpg', 'img/u/GUY2-4.jpg', 'img/u/GUY2-5.jpg', 'img/u/GUY2-6.jpg', 'img/u/GUY2-7.jpg', 'img/u/GUY2-8.jpg', 'img/u/GUY2-9.jpg', 'img/u/GUY2-10.jpg', 'img/u/GUY2-1.jpg'],
  'V1':['img/u/V1-1.jpg', 'img/u/V1-2.jpg', 'img/u/V1-3.jpg', 'img/u/V1-4.jpg', 'img/u/V1-5.jpg', 'img/u/V1-6.jpg', 'img/u/V1-7.jpg', 'img/u/V1-8.jpg'],
