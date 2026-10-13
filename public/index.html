@@ -1330,7 +1330,7 @@ function freeForStay(id, ci, co){ return unitsOf(id).filter(u => { const s = BOO
 const asOfD = L => AVAIL.asOf ? new Date(AVAIL.asOf).toLocaleDateString(loc(L), {day:'numeric', month:'short', timeZone:'Asia/Bangkok'}) : '';
 
 const HRAW = (location.hash || '').slice(1), TOK = HRAW.split('~')[0], SELTOK = HRAW.split('~')[1] || '';
-const SELF = /*OFFERURL*/'https://layantara.pages.dev/'/*OFFERURLEND*/ || location.href.split('#')[0];
+const SELF = /*OFFERURL*/'https://layantara-web.pavel-aa0.workers.dev/'/*OFFERURLEND*/ || location.href.split('#')[0];
 let O = decodeOffer(TOK), EXAMPLE = false; const BARE = !O;
 if(!O){ EXAMPLE = true; O = {n:'LT-EXAMPLE', L:'en', c:'', d:isoD(TODAY), u:'', a:{n:'',co:'',p:'',tg:''}, note:'', inc:'bpvm', _ok:true, x:[]}; }
 DESCOVR = O.ds || {}; PAYOVR = O.pt || null; // custom payment / cancellation terms set in the Sales desk
