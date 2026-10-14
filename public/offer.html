@@ -1540,7 +1540,7 @@ function render(){
   $('#agentCard').innerHTML = `<div class="av">${esc(initials)}</div><div style="display:grid;gap:8px;min-width:0">
     <span class="eyebrow">${T('Your agent','Ваш агент', 'เอเจนต์ของคุณ')}</span>
     <b style="font-size:1.15rem">${esc(agentName || T('Your agent','Ваш агент', 'เอเจนต์ของคุณ'))}</b>
-    <div class="sharebtns">${ph ? `<a class="btn wa" href="${waLink(askAll)}" target="_blank" rel="noopener">WhatsApp ${esc(O.a.p)}</a>` : ''}${tg ? `<a class="btn ext" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram @${esc(tg)}</a>` : ''}</div></div>`;
+    <div class="sharebtns">${ph ? `<a class="btn wa" href="${waLink(askAll)}" target="_blank" rel="noopener">WhatsApp ${esc(O.a.p)}</a>` : ''}${tg ? `<a class="btn ext" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram @${esc(tg)}</a>` : ''}${DIRECT && ph !== '66961659119' ? `<a class="btn wa" href="https://wa.me/66961659119?text=${encodeURIComponent(askAll)}" target="_blank" rel="noopener">WhatsApp +66 96 165 9119 · ${T('Reyaa, Thai/English','Рейя, тайский/английский','เรยา ไทย/อังกฤษ')}</a>` : ''}</div></div>`;
   $('#fine').textContent = T(`Prices in Thai baht (THB) per villa${CATALOG?'':`. Offer ${O.n}`}. `, `Цены в тайских батах (THB) за виллу${CATALOG?'':`. Предложение ${O.n}`}. `, `ราคาเป็นเงินบาท (THB) ต่อวิลล่า${CATALOG?'':`. ข้อเสนอ ${O.n}`} `) + T(DISCL.client.en, DISCL.client.ru, DISCL.client.th);
   renderTerms(rs);
   renderReq();

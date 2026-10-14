@@ -1699,6 +1699,7 @@ function offerOptions(o){
 }
 
 const DESK = {ru:'66954243332', en:'66961659119'};
+const REYAA_WA = '66961659119';
 
 // ---------- static UI translations (English is the markup itself) ----------
 const RU = {
@@ -2357,6 +2358,7 @@ function offerText(L){
   out.push(`_${T('Prices include VAT. ','Цены с НДС. ','ราคารวม VAT ')}${DISCL.client[L]}_`);
   const name = $('#agName').value.trim(), ph = $('#agPh').value.trim();
   out.push([T(`Offer ${OFFER_NO}`, `Предложение ${OFFER_NO}`, `ข้อเสนอ ${OFFER_NO}`), name, ph].filter(Boolean).join(' · '));
+  if(window.__direct && window.__direct() && ph.replace(/\D/g,'') !== REYAA_WA) out.push(`📲 ${T('Thai / English','Тайский / английский','ภาษาไทย / อังกฤษ')}: WhatsApp +66 96 165 9119 (${T('Reyaa','Рейя','เรยา')})`);
   return out.join('\n');
 }
 
@@ -2651,7 +2653,8 @@ async function makePdf(L){
     let ax = M+5; const yy = y+20.5;
     const ph = agent.p.replace(/\D/g,'');
     if(agent.p){ y = yy; link(`WhatsApp ${agent.p}`, `https://wa.me/${ph}?text=${encodeURIComponent((L==='ru'?'Здравствуйте! По предложению ':L==='th'?'สวัสดี! เกี่ยวกับข้อเสนอ ':'Hello! About offer ')+OFFER_NO+' · '+v.name)}`, ax); font('Manrope','bold',9.5); ax += doc.getTextWidth(`WhatsApp ${agent.p}`) + 9; }
-    if(agent.tg){ y = yy; link(`Telegram @${agent.tg}`, `https://t.me/${agent.tg}`, ax); }
+    if(agent.tg){ y = yy; link(`Telegram @${agent.tg}`, `https://t.me/${agent.tg}`, ax); font('Manrope','bold',9.5); ax += doc.getTextWidth(`Telegram @${agent.tg}`) + 9; }
+    if(window.__direct && window.__direct() && ph !== REYAA_WA){ y = yy; const lab = `${T('Thai/English','Тайский/английский','ไทย/อังกฤษ')}: WhatsApp +66 96 165 9119`; link(lab, `https://wa.me/${REYAA_WA}?text=${encodeURIComponent((L==='th'?'สวัสดี! เกี่ยวกับข้อเสนอ ':'Hello! About offer ')+OFFER_NO+' · '+v.name)}`, ax); }
     y = yy + 8;
   }
   // footers
