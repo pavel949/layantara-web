@@ -584,6 +584,16 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
 .album .ai em{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:700 1.6rem/1 var(--sans,sans-serif);font-style:normal;pointer-events:none}
 .album[data-n="3"] .ai:first-child{grid-column:1/-1}.album[data-n="3"] .ai:first-child img{aspect-ratio:2/1}
 .album[data-n="1"] img{aspect-ratio:4/3}
+
+/* picker: booked nights of the chosen villa, sold-out days of the chosen type, quick lengths (14 Oct 2026) */
+.rp-g .bk:not(.st):not(.en),.rp-g .full:not(.st):not(.en){color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.rp-g .bk:not(.st):not(.en){background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--muted) 18%,transparent) 5px 7px)}
+.rp-g .in.bk,.rp-g .in.full{background:color-mix(in srgb,#c0392b 16%,transparent)}
+.rp-leg .occ-i{background:var(--muted)!important;height:9px!important;width:9px!important;border-radius:2px}
+.rp-warn{color:#b3452f;font-weight:600}
+.rp-lens{display:flex;flex-wrap:wrap;gap:6px}
+.rp-lens .btn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
+.rp-sum .rp-warn{display:block;margin-top:2px}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
@@ -2136,7 +2146,14 @@ function rpBtns(k){ const P = RP[k], [a, b] = rpRange(k), n = !isNaN(a) && !isNa
 }
 function rpPlace(k){ const P = RP[k], f = P.host.parentElement, btn = $(P.a + 'Btn');
   const fr = f.getBoundingClientRect(), br = btn.getBoundingClientRect();
-  P.host.style.top = (br.bottom - fr.top + 8) + 'px'; P.host.style.left = Math.max(0, br.left - fr.left) + 'px'; }
+  P.host.style.top = (br.bottom - fr.top + 8) + 'px';
+  const hw = P.host.offsetWidth || 640, maxL = window.innerWidth - 16 - fr.left - hw; // keep the whole calendar on screen
+  P.host.style.left = Math.max(16 - fr.left, Math.min(br.left - fr.left, maxL)) + 'px'; }
+// nights taken for the chosen villa (or for every villa of the chosen type) — shown in the calculator pickers only
+function rpOcc(k, x){ if(k==='search') return ''; const u = $('#unitSel') && $('#unitSel').value, c = $('#villaSel') && $('#villaSel').value;
+  if(u) return BOOKED[u] && BOOKED[u].has(x) ? 'bk' : '';
+  const us = c ? unitsOf(c) : []; return us.length && us.every(v => BOOKED[v] && BOOKED[v].has(x)) ? 'full' : ''; }
+function rpClash(k, a, b){ if(k==='search' || isNaN(a) || isNaN(b)) return 0; let n = 0; for(let x = a; x < b; x += DAY) if(rpOcc(k, x)) n++; return n; }
 function rpRender(k){
   const P = RP[k]; rpBtns(k);
   if(!P.open){ P.host.hidden = true; P.host.innerHTML = ''; return; }
@@ -2146,20 +2163,27 @@ function rpRender(k){
     const dim = new Date(Date.UTC(fd.getUTCFullYear(), fd.getUTCMonth()+1, 0)).getUTCDate(), lead = (fd.getUTCDay()+6)%7;
     let cells = t('wd').map(d => `<span class="wd">${d}</span>`).join('') + '<span></span>'.repeat(lead);
     for(let d=0; d<dim; d++){
-      const x = first + d*DAY, past = x < TODAY, s = DS[dailyIdx(x)];
-      const cls = [x===a?'st':'', (!isNaN(b) && x===b)?'en':'', (!isNaN(a) && !isNaN(b) && x>a && x<b)?'in':'', x===TODAY?'td':''].filter(Boolean).join(' ');
-      cells += `<button type="button" class="${cls}" data-rpt="${x}" ${past?'disabled':''} style="--sc:var(${s.c})" title="${s[UIL]}" aria-label="${fwd(x,UIL)} · ${s[UIL]}">${d+1}</button>`;
+      const x = first + d*DAY, past = x < TODAY, s = DS[dailyIdx(x)], occ = rpOcc(k, x);
+      const cls = [x===a?'st':'', (!isNaN(b) && x===b)?'en':'', (!isNaN(a) && !isNaN(b) && x>a && x<b)?'in':'', x===TODAY?'td':'', occ].filter(Boolean).join(' ');
+      const ot = occ==='bk' ? ' · ' + TU('booked','занято','ไม่ว่าง') : occ==='full' ? ' · ' + TU('all villas of this type booked','все виллы этого типа заняты','วิลล่าประเภทนี้เต็ม') : '';
+      cells += `<button type="button" class="${cls}" data-rpt="${x}" ${past?'disabled':''} style="--sc:var(${s.c})" title="${s[UIL]}${ot}" aria-label="${fwd(x,UIL)} · ${s[UIL]}${ot}">${d+1}</button>`;
     }
     ms += `<div class="rp-m"><h5>${fd.toLocaleDateString(loc(UIL),{month:'long',year:'numeric',timeZone:'UTC'}).replace(/\s?г\.$/,'')}</h5><div class="rp-g">${cells}</div></div>`;
   }
   const n = !isNaN(a) && !isNaN(b) ? Math.round((b-a)/DAY) : 0;
   const head = lease ? TU('Lease start: 12 months from this day','Начало аренды: 12 месяцев с этого дня','วันเริ่มเช่า: 12 เดือนนับจากวันนี้')
     : P.phase==='b' ? TU('Select check-out','Выберите дату выезда','เลือกวันเช็กเอาต์') : TU('Select check-in','Выберите дату заезда','เลือกวันเช็กอิน');
-  const sum = isNaN(a) ? '' : `${fshort(a,UIL)} → ${isNaN(b) ? '…' : fdate(b,UIL)}${n ? ` · <b>${lease ? TU('12 months','12 месяцев','12 เดือน') : nightsW(n, UIL)}</b>` : ''}`;
+  const clash = lease ? 0 : rpClash(k, a, b), uSel = k!=='search' && $('#unitSel') && $('#unitSel').value;
+  const sum = (isNaN(a) ? '' : `${fshort(a,UIL)} → ${isNaN(b) ? '…' : fdate(b,UIL)}${n ? ` · <b>${lease ? TU('12 months','12 месяцев','12 เดือน') : nightsW(n, UIL)}</b>` : ''}`)
+    + (clash ? `<span class="rp-warn">⚠ ${uSel ? TU(`${uSel} is booked on ${clash} of these nights`,`${uSel} занята ${clash} ноч. из этих дат`,`${uSel} ไม่ว่าง ${clash} คืน`) : TU(`No free villa of this type on ${clash} of these nights`,`Нет свободных вилл этого типа ${clash} ноч.`,`ไม่มีวิลล่าว่าง ${clash} คืน`)}</span>` : '')
+    + (P.msg ? `<span class="rp-warn">${P.msg}</span>` : '');
+  P.msg = '';
+  const lens = lease || isNaN(a) ? '' : `<div class="rp-lens">${[7,14,30,90].map(d => `<button type="button" class="btn small" data-rplen="${d}" aria-pressed="${n===d}">${d===30 ? TU('1 month','1 мес.','1 เดือน') : d===90 ? TU('3 months','3 мес.','3 เดือน') : nightsW(d, UIL)}</button>`).join('')}</div>`;
+  const occLeg = k==='search' ? '' : `<span><i class="occ-i"></i>${$('#unitSel') && $('#unitSel').value ? TU('booked','занято','ไม่ว่าง') : TU('type sold out','тип занят','เต็ม')}</span>`;
   P.host.innerHTML = `<div class="rp-top"><div class="rp-sum"><b class="rp-h">${head}</b><span>${sum}</span></div>
       <div class="rp-nav"><button type="button" class="rp-arrow" data-rpnav="-1" ${P.off<=0?'disabled':''} aria-label="‹">‹</button><button type="button" class="rp-arrow" data-rpnav="1" aria-label="›">›</button></div></div>
     <div class="rp-ms">${ms}</div>
-    <div class="rp-foot"><div class="rp-leg">${DS.map(s => `<span><i style="background:var(${s.c})"></i>${s[UIL]}</span>`).join('')}</div>
+    ${lens}<div class="rp-foot"><div class="rp-leg">${DS.map(s => `<span><i style="background:var(${s.c})"></i>${s[UIL]}</span>`).join('')}${occLeg}</div>
       <button type="button" class="btn small primary" data-rpdone>${TU('Done','Готово','เสร็จสิ้น')}</button></div>`;
   P.host.hidden = false; rpPlace(k);
 }
@@ -2178,8 +2202,10 @@ document.addEventListener('click', e => {
   const P = RP[k];
   if(e.target.closest('[data-rpdone]')){ rpClose(); return; }
   const nv = e.target.closest('[data-rpnav]'); if(nv){ P.off = Math.max(0, P.off + (+nv.dataset.rpnav)); rpRender(k); return; }
+  const ln = e.target.closest('[data-rplen]'); if(ln){ const [a0] = rpRange(k); if(!isNaN(a0)){ $(P.b).value = isoD(a0 + (+ln.dataset.rplen)*DAY); P.phase = 'a'; $(P.a).dispatchEvent(new Event('input', {bubbles:true})); rpRender(k); } return; }
   const c = e.target.closest('[data-rpt]'); if(!c || c.disabled) return;
   const x = +c.dataset.rpt, A = $(P.a), B = $(P.b), [a, b] = rpRange(k);
+  if(c.classList.contains('bk') && !(P.phase==='b' && !isNaN(a) && x > a)){ P.msg = TU('This villa is booked that night: choose another check-in or another villa.','Вилла занята в эту ночь: выберите другую дату заезда или другую виллу.','วิลล่าไม่ว่างคืนนั้น เลือกวันเช็กอินหรือวิลล่าอื่น'); rpRender(k); return; }
   let done = false;
   if(isLease(k)){ A.value = isoD(x); done = true; }
   else if(P.phase==='b' && !isNaN(a) && x > a){ B.value = isoD(x); P.phase = 'a'; done = true; }

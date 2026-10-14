@@ -582,6 +582,16 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
 .album .ai em{position:absolute;inset:0;display:grid;place-items:center;background:rgba(0,0,0,.45);color:#fff;font:700 1.6rem/1 var(--sans,sans-serif);font-style:normal;pointer-events:none}
 .album[data-n="3"] .ai:first-child{grid-column:1/-1}.album[data-n="3"] .ai:first-child img{aspect-ratio:2/1}
 .album[data-n="1"] img{aspect-ratio:4/3}
+
+/* picker: booked nights of the chosen villa, sold-out days of the chosen type, quick lengths (14 Oct 2026) */
+.rp-g .bk:not(.st):not(.en),.rp-g .full:not(.st):not(.en){color:var(--muted);text-decoration:line-through;text-decoration-thickness:1.5px}
+.rp-g .bk:not(.st):not(.en){background:repeating-linear-gradient(135deg,transparent 0 5px,color-mix(in srgb,var(--muted) 18%,transparent) 5px 7px)}
+.rp-g .in.bk,.rp-g .in.full{background:color-mix(in srgb,#c0392b 16%,transparent)}
+.rp-leg .occ-i{background:var(--muted)!important;height:9px!important;width:9px!important;border-radius:2px}
+.rp-warn{color:#b3452f;font-weight:600}
+.rp-lens{display:flex;flex-wrap:wrap;gap:6px}
+.rp-lens .btn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
+.rp-sum .rp-warn{display:block;margin-top:2px}
 </style>
 <style>
 .ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
