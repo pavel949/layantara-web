@@ -1080,7 +1080,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
       <div class="card term">
         <h3 data-i="td">Daily stays</h3>
         <dl>
-          <div><dt data-i="td1t">Includes</dt><dd data-i="td1">Applicable taxes, service charge and daily breakfast.</dd></div>
+          <div><dt data-i="td1t">Included &amp; villa service</dt><dd data-i="td1">Taxes, service charge and daily breakfast. Housekeeping every day; bed linen changed every 3 days, towels on request. Pool cleaned twice a week and checked daily, garden care twice a week, pest control twice a month. Electricity and water included.</dd></div>
           <div><dt data-i="td2t">Green season</dt><dd data-i="td2">50% prepayment to confirm, balance at check-in. Free cancellation up to 14 days before arrival. Within 14 days or no-show, the prepayment is kept.</dd></div>
           <div><dt data-i="td3t">Shoulder &amp; high season</dt><dd data-i="td3">50% prepayment to confirm, balance at check-in. The prepayment is non-refundable on cancellation or no-show. High season: minimum 5 nights.</dd></div>
           <div><dt data-i="td8t">Longer stays</dt><dd data-i="td8">Green and shoulder nights: the public price is 4% lower from 7 nights and 8% lower from 14 nights. Partner Net does not change. A stay never costs more than a longer stay from the same date.</dd></div>
@@ -1097,7 +1097,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <div><dt data-i="tm2t">Payment</dt><dd data-i="tm2">1–2 months: 50% advance on reservation (non-refundable), balance before check-in. From 3 months: the first month to reserve (non-refundable), then month by month, 7 days before each month starts; December–February months are non-refundable once paid; leaving early needs 30 days notice, otherwise the deposit is kept.</dd></div>
           <div><dt data-i="tm3t">Security deposit</dt><dd data-i="tm3">THB 35,000 or USD 1,000, refundable; from 6 months — one month's rent. With a pet, an additional THB 10,000.</dd></div>
           <div><dt data-i="tm7t">Extra bed</dt><dd data-i="tm7">THB 1,000 per bed per night, on request.</dd></div>
-          <div><dt data-i="tm4t">Services included</dt><dd data-i="tm4">Cleaning weekly. Pool and garden care twice a week. Pest control twice a month.</dd></div>
+          <div><dt data-i="tm4t">Services included</dt><dd data-i="tm4">Cleaning once a week, with bed linen and towels changed. Pool cleaned twice a week and checked daily. Garden care twice a week. Pest control twice a month.</dd></div>
           <div><dt data-i="tm5t">Utilities</dt><dd data-i="tm5">Paid separately. Electricity THB 8 per unit, water THB 50 per unit.</dd></div>
           <div><dt data-i="tm6t">Commission</dt><dd data-i="tm6">1–2 months: your markup is the client price minus Net; at the public price it is 18% over Net (15% of the price). From 3 months: the client price is fixed and your commission is 10% of it, paid by Layantara as the client pays.</dd></div>
         </dl>
@@ -1107,7 +1107,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
         <dl>
           <div><dt data-i="ty1t">Payment</dt><dd data-i="ty1">One month's rent in advance on confirmation.</dd></div>
           <div><dt data-i="ty2t">Security deposit</dt><dd data-i="ty2">Two months' rent, refundable, due before check-in.</dd></div>
-          <div><dt data-i="ty3t">Services included</dt><dd data-i="ty3">Same as monthly: cleaning, pool, garden and pest control.</dd></div>
+          <div><dt data-i="ty3t">Services included</dt><dd data-i="ty3">Same as monthly: cleaning and linen change once a week, pool twice a week, garden twice a week, pest control twice a month.</dd></div>
           <div><dt data-i="ty4t">Utilities</dt><dd data-i="ty4">Electricity THB 8 per unit, water THB 50 per unit.</dd></div>
           <div><dt data-i="ty5t">Commission</dt><dd data-i="ty5">One month's rent, paid by Layantara.</dd></div>
           <div><dt data-i="ty6t">Extra discounts</dt><dd data-i="ty6">The 12-month rate is already the lowest; no further discounts.</dd></div>
@@ -1670,9 +1670,29 @@ function segLine(s, r, L){
 let DESCOVR = {};
 const descShort = (v, L) => { const o = DESCOVR && DESCOVR[v.id]; if(o && String(o).trim()) return String(o).trim();
   const d = (CATDOC[v.id]||{})[L]; if(!d) return v[L]; const p = d.split(/(?<=[.!?])\s+/); return p.slice(0,2).join(' '); };
-const includesLine = (r, L) => r.kind==='daily'
-  ? (L==='ru' ? 'Включены налоги, сервисный сбор и ежедневный завтрак.' : L==='th' ? 'รวมภาษี ค่าบริการ และอาหารเช้าทุกวัน' : 'Includes taxes, service charge and daily breakfast.')
-  : (L==='ru' ? 'Включено: уборка раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.' : L==='th' ? 'รวม: ทำความสะอาดสัปดาห์ละครั้ง ดูแลสระและสวนสัปดาห์ละ 2 ครั้ง กำจัดแมลงเดือนละ 2 ครั้ง ค่าน้ำค่าไฟคิดตามมิเตอร์' : 'Includes weekly cleaning, pool and garden care twice a week, pest control twice a month.');
+// Villa service by stay type (decision 15 Oct 2026, Pavel): one source for the offer page, PDF and WhatsApp texts.
+const SERVICE = {
+  daily: [
+    {en:'Housekeeping every day', ru:'Уборка каждый день', th:'ทำความสะอาดทุกวัน'},
+    {en:'Bed linen changed every 3 days; fresh towels on request', ru:'Смена постельного белья раз в 3 дня; полотенца по запросу', th:'เปลี่ยนผ้าปูที่นอนทุก 3 วัน เปลี่ยนผ้าเช็ดตัวตามคำขอ'},
+    {en:'Pool cleaned twice a week, checked daily', ru:'Чистка бассейна 2 раза в неделю, ежедневная проверка', th:'ทำความสะอาดสระสัปดาห์ละ 2 ครั้ง ตรวจทุกวัน'},
+    {en:'Garden care twice a week', ru:'Уход за садом 2 раза в неделю', th:'ดูแลสวนสัปดาห์ละ 2 ครั้ง'},
+    {en:'Pest control twice a month', ru:'Обработка от насекомых 2 раза в месяц', th:'กำจัดแมลงเดือนละ 2 ครั้ง'},
+    {en:'Daily breakfast, taxes and service charge included', ru:'Ежедневный завтрак, налоги и сервисный сбор включены', th:'รวมอาหารเช้าทุกวัน ภาษีและค่าบริการ'},
+    {en:'Electricity and water included', ru:'Электричество и вода включены', th:'รวมค่าไฟและค่าน้ำ'}
+  ],
+  monthly: [
+    {en:'Cleaning once a week', ru:'Уборка раз в неделю', th:'ทำความสะอาดสัปดาห์ละครั้ง'},
+    {en:'Bed linen and towels changed once a week, with the cleaning', ru:'Смена постельного белья и полотенец раз в неделю, вместе с уборкой', th:'เปลี่ยนผ้าปูที่นอนและผ้าเช็ดตัวสัปดาห์ละครั้งพร้อมการทำความสะอาด'},
+    {en:'Pool cleaned twice a week, checked daily', ru:'Чистка бассейна 2 раза в неделю, ежедневная проверка', th:'ทำความสะอาดสระสัปดาห์ละ 2 ครั้ง ตรวจทุกวัน'},
+    {en:'Garden care twice a week', ru:'Уход за садом 2 раза в неделю', th:'ดูแลสวนสัปดาห์ละ 2 ครั้ง'},
+    {en:'Pest control twice a month', ru:'Обработка от насекомых 2 раза в месяц', th:'กำจัดแมลงเดือนละ 2 ครั้ง'},
+    {en:'Utilities by meter: electricity THB 8/unit, water THB 50/unit; breakfast not included', ru:'Коммунальные по счётчику: электричество 8 THB/ед., вода 50 THB/ед.; завтрак не включён', th:'ค่าน้ำค่าไฟตามมิเตอร์: ไฟ THB 8/หน่วย น้ำ THB 50/หน่วย ไม่รวมอาหารเช้า'}
+  ]
+};
+const svcKind = r => r && r.kind==='daily' ? 'daily' : 'monthly';
+const svcList = (k, L) => SERVICE[k].map(x => x[L] || x.en);
+const includesLine = (r, L) => (L==='ru' ? 'Обслуживание: ' : L==='th' ? 'บริการ: ' : 'Villa service: ') + svcList(svcKind(r), L).join(' · ') + '.';
 
 // ---- offer token: the whole offer travels inside the link (#o1.<base64url JSON>.<check>) ----
 function b64u(bytes){ let s=''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
@@ -1764,16 +1784,16 @@ const RU = {
  bookWarn:'Укажите своё имя и компанию в калькуляторе, чтобы отдел бронирования знал, что бронь ваша.',
  bookRu:'Запрос · Павел (русский / английский)', bookEn:'Запрос · Рейя (тайский / английский)',
  tEyebrow:'Условия бронирования', tTitle:'Что сказать клиенту до оплаты',
- td:'Посуточно', td1t:'Включено', td1:'Налоги, сервисный сбор и ежедневный завтрак.', td2t:'Зелёный сезон', td2:'Предоплата 50% для подтверждения, остаток при заезде. Бесплатная отмена не позднее чем за 14 дней до заезда. Позже или при неявке предоплата не возвращается.', td8t:'Длительное проживание', td8:'Ночи зелёного сезона и межсезонья: публичная цена ниже на 4% от 7 ночей и на 8% от 14 ночей. Partner Net не меняется. Проживание никогда не стоит дороже более длинного с той же даты.',
+ td:'Посуточно', td1t:'Включено и обслуживание', td1:'Налоги, сервисный сбор и ежедневный завтрак. Уборка каждый день; смена постельного белья раз в 3 дня, полотенца по запросу. Чистка бассейна 2 раза в неделю и ежедневная проверка, уход за садом 2 раза в неделю, обработка от насекомых 2 раза в месяц. Электричество и вода включены.', td2t:'Зелёный сезон', td2:'Предоплата 50% для подтверждения, остаток при заезде. Бесплатная отмена не позднее чем за 14 дней до заезда. Позже или при неявке предоплата не возвращается.', td8t:'Длительное проживание', td8:'Ночи зелёного сезона и межсезонья: публичная цена ниже на 4% от 7 ночей и на 8% от 14 ночей. Partner Net не меняется. Проживание никогда не стоит дороже более длинного с той же даты.',
  td3t:'Межсезонье и высокий сезон', td3:'Предоплата 50% для подтверждения, остаток при заезде. Предоплата не возвращается при отмене или неявке. Высокий сезон: минимум 5 ночей.',
  td4t:'Пик, праздники', td4:'100% оплата для подтверждения. Строго без возврата и без изменений. Минимум: пик 5 ночей, праздники (17–21 дек.) 3 ночи.',
  td7t:'Доп. кровать', td7:'1,000 THB за кровать в сутки, по запросу.', tm7t:'Доп. кровать', tm7:'1,000 THB за кровать в сутки, по запросу.', lBeds:'Доп. кровати', bedsNote:'1,000 THB за кровать в сутки',
  td5t:'Заезд / выезд', td5:'Заезд с 15:00. Выезд до 12:00.', td6t:'Залог (security deposit)', td6:'THB 3,000 или USD 100, возвращается. С питомцем — ещё THB 10,000.',
  tm:'Помесячно', tm1t:'Когда', tm1:'Проживание 30–89 ночей — по месячному тарифу (с НДС 7%); ночи пика (22 дек.–10 янв.) и праздников (17–21 дек.) — по дневному тарифу −30%. От 3 месяцев: месячный тариф каждого месяца проживания минус скидка за срок — 3 мес. −5%, 4–5 мес. −7%, 6 мес. −10%; не дешевле годового тарифа, без надбавки за пик.', tm2t:'Оплата', tm2:'1–2 месяца: 50% предоплата при бронировании (не возвращается), остаток до заезда. От 3 месяцев: первый месяц для брони (не возвращается), дальше помесячно — за 7 дней до начала каждого месяца; месяцы декабрь–февраль после оплаты не возвращаются; досрочный выезд — уведомление за 30 дней, иначе залог удерживается.',
- tm3t:'Залог (security deposit)', tm3:'THB 35,000 или USD 1,000, возвращается; от 6 месяцев — 1 месяц аренды. С питомцем — ещё THB 10,000.', tm4t:'Включено', tm4:'Уборка раз в неделю. Бассейн и сад 2 раза в неделю. Обработка от насекомых 2 раза в месяц.',
+ tm3t:'Залог (security deposit)', tm3:'THB 35,000 или USD 1,000, возвращается; от 6 месяцев — 1 месяц аренды. С питомцем — ещё THB 10,000.', tm4t:'Включено', tm4:'Уборка раз в неделю со сменой постельного белья и полотенец. Чистка бассейна 2 раза в неделю, ежедневная проверка. Уход за садом 2 раза в неделю. Обработка от насекомых 2 раза в месяц.',
  tm5t:'Коммунальные', tm5:'Оплачиваются отдельно. Электричество 8 THB/ед., вода 50 THB/ед.', tm6t:'Комиссия', tm6:'1–2 месяца: ваша наценка — цена клиента минус Net; при публичной цене 18% к Net (15% от цены). От 3 месяцев: цена клиента фиксированная, ваша комиссия — 10% от неё, Layantara выплачивает по мере оплат клиента.',
  ty:'Аренда на 12 месяцев', ty1t:'Оплата', ty1:'Арендная плата за 1 месяц вперёд при подтверждении.', ty2t:'Залог', ty2:'Арендная плата за 2 месяца, возвращается, вносится до заезда.',
- ty3t:'Включено', ty3:'Как при помесячной: уборка, бассейн, сад и обработка от насекомых.', ty4t:'Коммунальные', ty4:'Электричество 8 THB/ед., вода 50 THB/ед.', ty5t:'Комиссия', ty5:'1 месяц аренды, выплачивает Layantara.',
+ ty3t:'Включено', ty3:'Как при помесячной: уборка и смена белья раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.', ty4t:'Коммунальные', ty4:'Электричество 8 THB/ед., вода 50 THB/ед.', ty5t:'Комиссия', ty5:'1 месяц аренды, выплачивает Layantara.',
  ty6t:'Доп. скидки', ty6:'Годовой тариф уже самый низкий; дополнительных скидок нет.',
  ctEyebrow:'Только для партнёров', ctTitle:'Бронирование и просмотры', ctLede:'Эти номера — для вас. Пожалуйста, не пересылайте их клиентам. Подтверждайте наличие и условия у отдела бронирования до получения оплаты.',
  ct1:'Бронирование · Павел · русский / английский', ct2:'Бронирование · Рейя · тайский / английский', ct3:'Продажи · просмотр виллы', copyNum:'Скопировать номер',
@@ -2373,11 +2393,8 @@ function offerText(L){
   }
   const kinds = new Set(rs.map(r => r.kind));
   out.push('');
-  if(kinds.has('daily')) out.push(`${T('Included','Включено','รวม')}: ${T('taxes, service charge, daily breakfast.','налоги, сервисный сбор, ежедневный завтрак.','ภาษี ค่าบริการ อาหารเช้าทุกวัน')}`);
-  if(kinds.has('monthly') || kinds.has('lease')){
-    out.push(`${T('Included','Включено','รวม')}${kinds.has('daily')?T(' (monthly)',' (помесячно)',' (รายเดือน)'):''}: ${T('weekly cleaning, pool and garden twice a week, pest control twice a month.','уборка раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.','ทำความสะอาดสัปดาห์ละครั้ง ดูแลสระและสวนสัปดาห์ละ 2 ครั้ง กำจัดแมลงเดือนละ 2 ครั้ง')}`);
-    out.push(`${T('Excluded','Не включено','ไม่รวม')}: ${T('electricity THB 8/unit, water THB 50/unit.','электричество 8 THB/ед., вода 50 THB/ед.','ค่าไฟ THB 8/หน่วย ค่าน้ำ THB 50/หน่วย')}`);
-  }
+  const svcK = [...new Set(rs.map(svcKind))];
+  svcK.forEach(k => { out.push(`🧹 *${T('Villa service','Обслуживание виллы','บริการดูแลวิลล่า')}${svcK.length>1 ? (k==='daily' ? T(' (daily stays)',' (посуточно)',' (รายวัน)') : T(' (monthly)',' (помесячно)',' (รายเดือน)')) : ''}:*`); svcList(k, L).forEach(x => out.push(`• ${x}`)); });
   if(m('mLink') && OFFER_URL){ out.push(''); out.push(`👉 ${T('Offer page (video, booking)','Страница предложения (видео, бронирование)','หน้าข้อเสนอ (วิดีโอ การจอง)')}: ${offerLink(L)}`); }
   if(m('mCoag')){ out.push(''); out.push('*****'); out.push(T('🤝 Co-agents: agent rate on request in private messages.','🤝 Агентам: агентская цена — по запросу в личные сообщения.','🤝 เอเจนต์: ราคาเอเจนต์สอบถามทางข้อความส่วนตัว')); }
   out.push('');

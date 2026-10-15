@@ -1289,9 +1289,29 @@ function segLine(s, r, L){
 let DESCOVR = {};
 const descShort = (v, L) => { const o = DESCOVR && DESCOVR[v.id]; if(o && String(o).trim()) return String(o).trim();
   const d = (CATDOC[v.id]||{})[L]; if(!d) return v[L]; const p = d.split(/(?<=[.!?])\s+/); return p.slice(0,2).join(' '); };
-const includesLine = (r, L) => r.kind==='daily'
-  ? (L==='ru' ? 'Включены налоги, сервисный сбор и ежедневный завтрак.' : L==='th' ? 'รวมภาษี ค่าบริการ และอาหารเช้าทุกวัน' : 'Includes taxes, service charge and daily breakfast.')
-  : (L==='ru' ? 'Включено: уборка раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.' : L==='th' ? 'รวม: ทำความสะอาดสัปดาห์ละครั้ง ดูแลสระและสวนสัปดาห์ละ 2 ครั้ง กำจัดแมลงเดือนละ 2 ครั้ง ค่าน้ำค่าไฟคิดตามมิเตอร์' : 'Includes weekly cleaning, pool and garden care twice a week, pest control twice a month.');
+// Villa service by stay type (decision 15 Oct 2026, Pavel): one source for the offer page, PDF and WhatsApp texts.
+const SERVICE = {
+  daily: [
+    {en:'Housekeeping every day', ru:'Уборка каждый день', th:'ทำความสะอาดทุกวัน'},
+    {en:'Bed linen changed every 3 days; fresh towels on request', ru:'Смена постельного белья раз в 3 дня; полотенца по запросу', th:'เปลี่ยนผ้าปูที่นอนทุก 3 วัน เปลี่ยนผ้าเช็ดตัวตามคำขอ'},
+    {en:'Pool cleaned twice a week, checked daily', ru:'Чистка бассейна 2 раза в неделю, ежедневная проверка', th:'ทำความสะอาดสระสัปดาห์ละ 2 ครั้ง ตรวจทุกวัน'},
+    {en:'Garden care twice a week', ru:'Уход за садом 2 раза в неделю', th:'ดูแลสวนสัปดาห์ละ 2 ครั้ง'},
+    {en:'Pest control twice a month', ru:'Обработка от насекомых 2 раза в месяц', th:'กำจัดแมลงเดือนละ 2 ครั้ง'},
+    {en:'Daily breakfast, taxes and service charge included', ru:'Ежедневный завтрак, налоги и сервисный сбор включены', th:'รวมอาหารเช้าทุกวัน ภาษีและค่าบริการ'},
+    {en:'Electricity and water included', ru:'Электричество и вода включены', th:'รวมค่าไฟและค่าน้ำ'}
+  ],
+  monthly: [
+    {en:'Cleaning once a week', ru:'Уборка раз в неделю', th:'ทำความสะอาดสัปดาห์ละครั้ง'},
+    {en:'Bed linen and towels changed once a week, with the cleaning', ru:'Смена постельного белья и полотенец раз в неделю, вместе с уборкой', th:'เปลี่ยนผ้าปูที่นอนและผ้าเช็ดตัวสัปดาห์ละครั้งพร้อมการทำความสะอาด'},
+    {en:'Pool cleaned twice a week, checked daily', ru:'Чистка бассейна 2 раза в неделю, ежедневная проверка', th:'ทำความสะอาดสระสัปดาห์ละ 2 ครั้ง ตรวจทุกวัน'},
+    {en:'Garden care twice a week', ru:'Уход за садом 2 раза в неделю', th:'ดูแลสวนสัปดาห์ละ 2 ครั้ง'},
+    {en:'Pest control twice a month', ru:'Обработка от насекомых 2 раза в месяц', th:'กำจัดแมลงเดือนละ 2 ครั้ง'},
+    {en:'Utilities by meter: electricity THB 8/unit, water THB 50/unit; breakfast not included', ru:'Коммунальные по счётчику: электричество 8 THB/ед., вода 50 THB/ед.; завтрак не включён', th:'ค่าน้ำค่าไฟตามมิเตอร์: ไฟ THB 8/หน่วย น้ำ THB 50/หน่วย ไม่รวมอาหารเช้า'}
+  ]
+};
+const svcKind = r => r && r.kind==='daily' ? 'daily' : 'monthly';
+const svcList = (k, L) => SERVICE[k].map(x => x[L] || x.en);
+const includesLine = (r, L) => (L==='ru' ? 'Обслуживание: ' : L==='th' ? 'บริการ: ' : 'Villa service: ') + svcList(svcKind(r), L).join(' · ') + '.';
 
 // ---- offer token: the whole offer travels inside the link (#o1.<base64url JSON>.<check>) ----
 function b64u(bytes){ let s=''; bytes.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
@@ -1401,10 +1421,11 @@ function renderTerms(rs){
     [T('With a pet','С питомцем','มีสัตว์เลี้ยง'), T('+THB 10,000 deposit','+THB 10,000 к залогу','+เงินประกัน THB 10,000')],
     [T('Extra bed','Доп. кровать','เตียงเสริม'), T('THB 1,000 / night','THB 1,000 / ночь','THB 1,000 / คืน')]
   ];
-  const inc = rs.length ? includesLine(rs[0], L) : '';
+  const kinds = rs.length ? [...new Set(rs.map(svcKind))] : ['daily'];
+  const svcHTML = kinds.map(k => `${kinds.length>1 ? `<span class="opt-t">${k==='daily' ? T('Daily stays (up to 29 nights)','Посуточно (до 29 ночей)','รายวัน (ไม่เกิน 29 คืน)') : T('Monthly stays (30+ nights)','Помесячно (от 30 ночей)','รายเดือน (30 คืนขึ้นไป)')}</span>` : ''}<ul class="paylist">${svcList(k, L).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`).join('');
   $('#tGrid').innerHTML = `<div class="tcard"><h3>${T('Payment and cancellation','Оплата и отмена','การชำระเงินและการยกเลิก')}</h3>${payHTML}<p class="note">${T('Exact amounts are shown in each option above.','Точные суммы указаны в каждом варианте выше.','จำนวนเงินที่แน่นอนแสดงอยู่ในแต่ละตัวเลือกด้านบน')}</p></div>`
     + `<div class="tcard"><h3>${T('Your stay','Проживание','การเข้าพัก')}</h3><dl>${stay.map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`
-    + `<div class="tcard"><h3>${T('Included in the price','Входит в стоимость','รวมในราคา')}</h3><p class="note" style="font-size:.92rem">${esc(inc)}</p><p class="note">${T('Prices are in Thai baht per villa. Availability and the final price are confirmed when you book.','Цены в тайских батах за виллу. Наличие и итоговая цена подтверждаются при бронировании.','ราคาเป็นเงินบาทต่อวิลล่า สถานะว่างและราคาสุดท้ายจะยืนยันเมื่อจอง')}</p></div>`;
+    + `<div class="tcard"><h3>${T('Villa service','Обслуживание виллы','บริการดูแลวิลล่า')}</h3>${svcHTML}<p class="note">${T('Prices are in Thai baht per villa. Availability and the final price are confirmed when you book.','Цены в тайских батах за виллу. Наличие и итоговая цена подтверждаются при бронировании.','ราคาเป็นเงินบาทต่อวิลล่า สถานะว่างและราคาสุดท้ายจะยืนยันเมื่อจอง')}</p></div>`;
 }
 $('#pIn').value = isoD(CI); $('#pOut').value = isoD(CO);
 if(O.c) $('#rName').value = O.c;
