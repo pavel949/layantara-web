@@ -1503,6 +1503,7 @@ const LADDER_SEASONS = [0,1];
 const LONG_DISC = [[180,0.10],[120,0.07],[90,0.05]];
 const LONG_MIN = 90;
 const LONG_COMM = 0.10;
+const AGENT_COMM = 0.10;
 const LEASE_COMM = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
@@ -1542,10 +1543,9 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     for(const t of TIERS){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
       if(alt.gross < gross){ gross = alt.gross; capT = t; } if(alt.rent < pubv) pubv = alt.rent; }
     r.listNet = gross / PUBLIC_MULT;
-    r.net = r.listNet * AGENT_NET;
     r.longStay = nights >= LONG_MIN;
-    r.public = Math.max(Math.min(pubv, gross), r.net * FLOOR_MULT);
-    if(r.longStay) r.net = Math.max(r.public * (1 - LONG_COMM), r.listNet);   // 3+ months: agent earns 10% of the client price
+    r.public = Math.max(Math.min(pubv, gross), r.listNet);
+    r.net = Math.max(r.public * (1 - AGENT_COMM), r.listNet);
     if(capT) r.adj.push({en:`Capped at the ${capT}-night price`, ru:`Не дороже проживания на ${capT} ночей`, th: `ไม่เกินราคา ${capT} คืน`, sub:-(raw.gross-gross)});
     const dsc = gross - r.public;
     const mo = t => t>=180 ? '6' : t>=120 ? '4' : '3';
