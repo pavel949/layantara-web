@@ -1015,22 +1015,21 @@ details.calc-d[open]>summary{margin-bottom:16px}
             <div class="waprev-top"><span class="head" data-i="prevHead">Preview · what your client sees</span><button class="btn small primary" type="button" id="copyQ" data-i="copy">Copy text</button></div>
             <div class="bubble wapost"><div class="album" id="waAlbum"></div><div id="bubble"></div></div>
           </div>
-          <div class="sendrow">
-            <a class="btn wa big" id="waSend" target="_blank" rel="noopener" href="#" data-i="waSend">Send to WhatsApp</a>
-          </div>
-          <div class="sharebtns" id="waDeskRow" hidden>
-            <a class="btn small" id="waApp" target="_blank" rel="noopener" href="#">WhatsApp app (paste text)</a>
-          </div>
-          <details class="more-d"><summary data-i="waPhL">Photos · tap to choose up to 10</summary>
-            <div style="display:grid;gap:10px;margin-top:12px">
+          <div class="field" style="gap:10px">
+            <span class="lbl" data-i="waPhL">Photos · tap to choose up to 10</span>
               <div class="waph" id="waPh"></div>
               <div class="sharebtns">
                 <button class="btn small" type="button" id="waSave" data-i="waSave">Save photos</button>
                 <a class="btn small ext" id="tgLink" target="_blank" rel="noopener" href="#">Telegram</a>
               </div>
               <p class="fieldnote" id="waHint" data-i="waHint">On a phone the button opens the share menu: pick WhatsApp and the chat or group, the photos and text go together. On a computer the text is copied and WhatsApp opens; drag the photos from the preview into the chat.</p>
-            </div>
-          </details>
+          </div>
+          <div class="sendrow">
+            <a class="btn wa big" id="waSend" target="_blank" rel="noopener" href="#" data-i="waSend">Send to WhatsApp</a>
+          </div>
+          <div class="sharebtns" id="waDeskRow" hidden>
+            <a class="btn small" id="waApp" target="_blank" rel="noopener" href="#">WhatsApp app (paste text)</a>
+          </div>
           <a id="waEn" hidden></a><a id="waRu" hidden></a><a id="waTh" hidden></a>
         </div>
       </div>
@@ -1997,7 +1996,7 @@ function renderSearch(){
       <button type="button" class="sr-img" data-open="${v.id}" aria-label="${esc(v.name)}"><img src="${v.img}" alt="" loading="lazy"></button>
       <div class="sr-main">
         <div class="sr-h"><h3>${esc(v.name)}</h3><span class="note">${v.br} ${t('bedrooms')} · ${v.area} m²</span></div>
-        <div class="sr-av">${sold ? `<span class="badge red">${t('soldOut')}</span>` : `<span class="badge ok">${t('srFreeU')(fr.length, unitsOf(v.id).length)}</span><span class="sr-codes">${fr.join(' · ')}</span>`}</div>
+        <div class="sr-av">${sold ? `<span class="badge red">${t('soldOut')}</span>` : `<span class="badge ok">${t('srFreeU')(fr.length, unitsOf(v.id).length)}</span><span class="sr-codes">${fr.map(u => `<button type="button" class="uc ok" data-sraddu="${v.id}|${u}" title="${TU('Add this villa to the offer','Добавить эту виллу в предложение','เพิ่มวิลล่านี้ในข้อเสนอ')}">+ ${u}</button>`).join(' ')}</span>`}</div>
         <div class="sr-meta"><span class="badge">${payBadge(r)}</span>${!enough && !sold ? `<span class="badge warn">${t('srShort')(S.qty)}</span>`:''}${!inBud ? `<span class="badge warn">${t('srOver')}</span>`:''}${warn.map(w=>`<span class="badge warn">⚠ ${w}</span>`).join('')}</div>
         ${near.length ? `<div class="alts">${near.map(x=>`<button type="button" class="btn small" data-srnear="${x}">${fshort(x,UIL)} – ${fshort(x+nights*DAY,UIL)}</button>`).join('')}</div>` : ''}
       </div>
@@ -2022,6 +2021,8 @@ $('#sG').addEventListener('input', () => { $('#guests').value = $('#sG').value; 
 $$('#sBr button').forEach(b => b.addEventListener('click', () => { sBr = b.dataset.br; $$('#sBr button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderSearch(); }));
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-srnear]'); if(n){ const S = srState(), k = Math.round((S.co-S.ci)/DAY); srSetDates(+n.dataset.srnear, +n.dataset.srnear + k*DAY); return; }
+  const au = e.target.closest('[data-sraddu]'); if(au){ const S = srState(), [vid, u] = au.dataset.sraddu.split('|'); if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); return; }
+    BASKET.push({v:vid, i:isoD(S.ci), o:isoD(S.co), l:0, g:S.g, s:+$('#share').value/100, a:1, u}); toast(t('added') + ' · ' + u); renderOffer(); return; }
   const a = e.target.closest('[data-sradd]'); if(a){ const S = srState(); if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); $('#offer').scrollIntoView(); return; } { BASKET.push({v:a.dataset.sradd, i:isoD(S.ci), o:isoD(S.co), l:0, g:S.g, s:+$('#share').value/100, a:1, u:''}); toast(t('added')); renderOffer(); } return; }
   const c = e.target.closest('[data-srcalc]'); if(c){ $('#villaSel').value = c.dataset.srcalc; $('#unitSel').value=''; mode='stay'; update(); $('#calculator').scrollIntoView(); }
 });
@@ -2340,49 +2341,41 @@ function offerText(L){
   rs.forEach((r,i) => {
     const v = r.v;
     out.push('');
-    out.push(`🏡 *${many ? `${i+1}. ` : ''}${vTitle(r,L)}*${many ? ` · ${v.br} ${T('BR','сп.','ห้องนอน')} · ${areaTxt(r,L)}` : ''}`);
+    out.push(`🏡 *${many ? `${i+1}. ` : ''}${vTitle(r,L)}*`);
+    out.push(`${v.br} ${T('bedrooms','спальни','ห้องนอน')} · ${areaTxt(r,L)} · ${T('own pool, kitchen, parking','свой бассейн, кухня, парковка','สระส่วนตัว ครัว ที่จอดรถ')}`);
     if(r.kind==='lease') out.push(`📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`);
     else out.push(`📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}`);
     if(m('mPrice')){
       const inc = r.kind==='daily' ? T(' incl. VAT and breakfast',' с НДС и завтраком',' รวม VAT และอาหารเช้า') : r.kind==='lease' ? T(' per year, incl. VAT',' за год, с НДС',' ต่อปี รวม VAT') : T(' incl. VAT',' с НДС',' รวม VAT');
-      if(r.price < r.public*0.98) out.push(`💰 *THB ${fmt(r.price)}* ~${fmt(r.public)}~${inc}`);
-      else out.push(`💰 *THB ${fmt(r.price)}*${inc}`);
-      if(r.kind==='lease' && r.monthly) out.push(`   (THB ${fmt(r.monthly)} ${T('per month','в месяц','ต่อเดือน')})`);
+      const per = r.kind==='lease' ? ` (THB ${fmt(r.monthly)} ${T('/ month','/ мес.','/ เดือน')})` : r.nights >= 30 ? '' : ` (≈ ${fmt((r.price - (r.extra||0))/r.nights)} ${T('/ night','/ ночь','/ คืน')})`;
+      out.push(`💰 *THB ${fmt(r.price)}*${r.price < r.public*0.98 ? ` ~${fmt(r.public)}~` : ''}${inc}${per}`);
     }
     if(m('mBreak') && r.kind!=='lease'){ r.segs.forEach(s => { const l = segLine(s, r, L); out.push(`▫️ ${l.when} · ${l.name}: ${l.what} = ${fmt(s.sub)}`); }); adjLines(r, L).forEach(a => out.push(`▫️ ${a.when}: −${fmt(-a.sub)}`)); }
     if(r.extra){ const b = bedLine(r, L); out.push(`🛏 ${b.when}: ${b.what} = ${fmt(b.sub)}`); }
     if(m('mTerms')) r.payment[L].forEach(x => out.push('• ' + x));
     if(m('mDesc')) out.push(descShort(v, L));
-    out.push(`📸 ${galLabel(r, L)}: ${galLink(r)}`);
+    out.push(`📸 ${T('Photos','Фото','รูปภาพ')}: ${galLink(r)}`);
   });
-  out.push('');
-  out.push(`🐶 ${am('pets')} (${T('refundable deposit THB 10,000','возвратный депозит THB 10 000','เงินประกันคืนได้ THB 10,000')})`);
-  out.push(m('mMap') ? `📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')} · Google Maps: ${mapLink()}` : `📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}`);
-  if(!many){ const r = rs[0], v = r.v;
-    out.push(''); out.push(`*${T('Villa','Вилла','วิลล่า')}:*`);
-    out.push(`• ${v.br} ${T('bedrooms','спальни','ห้องนอน')}`);
-    out.push(`• ${am('pool')} · ${viewTxt(v, L).toLowerCase()}`);
-    out.push(`• ${T('Area','Площадь','พื้นที่')}: ${areaTxt(r,L)}`);
-    out.push(`• ${T('Full kitchen, living and dining area','Полноценная кухня, гостиная и столовая','ครัวครบ ห้องนั่งเล่นและส่วนรับประทานอาหาร')}`);
-    out.push(`• ${am('parking')}`);
-  }
   if(m('mResort')){
-    out.push(''); out.push(`🌴 *${T('Layantara resort','Курорт Layantara','รีสอร์ต Layantara')}:*`);
-    out.push(`• ${T('39 private-pool villas on one gated, guarded territory','39 вилл с собственными бассейнами на закрытой охраняемой территории','วิลล่าพูลส่วนตัว 39 หลัง ในพื้นที่ปิดมีรปภ.')}`);
-    out.push(`• ${am('reception')} · ${am('concierge')}`);
-    out.push(`• ${am('restaurant')}`);
-    out.push(`• ${am('shuttle')}`);
-    out.push(`• ${T('Hotel service with the privacy of your own house','Отельный сервис и приватность собственного дома','บริการระดับโรงแรมพร้อมความเป็นส่วนตัวแบบบ้าน')}`);
-    out.push(''); out.push(`☀️ *${T('Location','Расположение','ทำเลที่ตั้ง')}:*`);
-    [[3,'Laguna Phuket','Laguna Phuket','ลากูน่า ภูเก็ต'],[7,'Layan Beach','пляжа Лаян','หาดลายัน'],[25,'Phuket Airport','аэропорта','สนามบินภูเก็ต']].forEach(([n,en,ru,th]) => out.push(`• ${n} ${T('min to','мин до','นาทีถึง')} ${T(en,ru,th)}`));
+    out.push('');
+    out.push(`🌴 *Layantara:* ${T('39 private-pool villas on a gated, guarded estate · reception and 24/7 concierge · restaurant · beach shuttle · pets welcome','39 вилл с бассейнами на закрытой охраняемой территории · ресепшн и консьерж 24/7 · ресторан · шаттл до пляжа · можно с питомцами','พูลวิลล่า 39 หลังในพื้นที่ปิดมีรปภ. · แผนกต้อนรับและคอนเซียร์จ 24 ชม. · ร้านอาหาร · รถรับส่งชายหาด · รับสัตว์เลี้ยง')}`);
   }
-  const kinds = new Set(rs.map(r => r.kind));
-  const svcK = m('mSvc') ? [...new Set(rs.map(svcKind))] : [];
-  if(svcK.length) out.push('');
-  svcK.forEach(k => { out.push(`🧹 *${T('Villa service','Обслуживание виллы','บริการดูแลวิลล่า')}${svcK.length>1 ? (k==='daily' ? T(' (daily stays)',' (посуточно)',' (รายวัน)') : T(' (monthly)',' (помесячно)',' (รายเดือน)')) : ''}:*`); svcList(k, L).forEach(x => out.push(`• ${x}`)); });
+  { const loc = T('Laguna 3 min · Layan Beach 7 min · airport 25 min','Laguna 3 мин · пляж Лаян 7 мин · аэропорт 25 мин','ลากูน่า 3 นาที · หาดลายัน 7 นาที · สนามบิน 25 นาที');
+    if(!m('mResort') && m('mMap')) out.push('');
+    if(m('mResort') || m('mMap')) out.push(`📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}${m('mResort') ? ' · ' + loc : ''}${m('mMap') ? ` · Google Maps: ${mapLink()}` : ''}`); }
+  if(m('mSvc')){
+    const SV = {daily:{en:'housekeeping daily · linen every 3 days · pool 2×/week · garden 2×/week · pest control 2×/month · breakfast, electricity and water included',
+                       ru:'уборка каждый день · бельё раз в 3 дня · бассейн 2×/нед. · сад 2×/нед. · от насекомых 2×/мес. · завтрак, свет и вода включены',
+                       th:'ทำความสะอาดทุกวัน · เปลี่ยนผ้าปูทุก 3 วัน · สระ 2 ครั้ง/สัปดาห์ · สวน 2 ครั้ง/สัปดาห์ · กำจัดแมลง 2 ครั้ง/เดือน · รวมอาหารเช้า ค่าไฟและค่าน้ำ'},
+                monthly:{en:'cleaning and linen weekly · pool 2×/week · garden 2×/week · pest control 2×/month · utilities by meter (electricity THB 8, water THB 50 per unit)',
+                       ru:'уборка и смена белья раз в неделю · бассейн 2×/нед. · сад 2×/нед. · от насекомых 2×/мес. · коммунальные по счётчику (свет 8 ฿, вода 50 ฿ за ед.)',
+                       th:'ทำความสะอาดและเปลี่ยนผ้าปูทุกสัปดาห์ · สระ 2 ครั้ง/สัปดาห์ · สวน 2 ครั้ง/สัปดาห์ · กำจัดแมลง 2 ครั้ง/เดือน · ค่าไฟ 8 บาท ค่าน้ำ 50 บาทต่อหน่วย'}};
+    const ks = [...new Set(rs.map(svcKind))];
+    ks.forEach(k => out.push(`🧹 *${T('Service','Обслуживание','บริการ')}${ks.length>1 ? (k==='daily' ? T(' (nightly)',' (посуточно)',' (รายวัน)') : T(' (monthly)',' (помесячно)',' (รายเดือน)')) : ''}:* ${SV[k][L] || SV[k].en}`));
+  }
   if(m('mLink') && OFFER_URL){ out.push(''); out.push(`👉 ${T('Offer page (video, booking)','Страница предложения (видео, бронирование)','หน้าข้อเสนอ (วิดีโอ การจอง)')}: ${offerLink(L)}`); }
   out.push('');
-  out.push(`_${T('Prices include VAT. ','Цены с НДС. ','ราคารวม VAT ')}${DISCL.client[L]}_`);
+  out.push(`_${T('Availability and price are confirmed at booking.','Наличие и цена подтверждаются при бронировании.','ยืนยันห้องว่างและราคาเมื่อจอง')}_`);
   const name = $('#agName').value.trim(), ph = $('#agPh').value.trim();
   out.push([T(`Offer ${OFFER_NO}`, `Предложение ${OFFER_NO}`, `ข้อเสนอ ${OFFER_NO}`), name, ph].filter(Boolean).join(' · '));
   if(window.__direct && window.__direct() && ph.replace(/\D/g,'') !== REYAA_WA) out.push(`📲 ${T('Thai / English','Тайский / английский','ภาษาไทย / อังกฤษ')}: WhatsApp +66 96 165 9119 (${T('Reyaa','Рейя','เรยา')})`);
