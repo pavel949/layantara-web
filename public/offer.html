@@ -592,6 +592,26 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
 .rp-lens{display:flex;flex-wrap:wrap;gap:6px}
 .rp-lens .btn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
 .rp-sum .rp-warn{display:block;margin-top:2px}
+/* workspaces (tabs) — partner desks and the Sales desk, 17 Oct 2026 */
+body.desk-tabs section.block{padding-block:40px 16px}
+body.desk-tabs .nav .navlinks{display:flex;gap:4px}
+.tabbtn{font:600 .9rem var(--body);border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tabbtn:not([aria-pressed="true"]):hover{color:var(--ink)}
+body.desk-tabs .tabbar .tabbtn{font-size:.78rem;padding:10px 4px;border-radius:10px;white-space:normal;line-height:1.15}
+.int-hide-links{display:none!important}
+.int-tabsnav{display:flex!important;gap:4px;margin-left:auto}
+section[data-tab][hidden]{display:none!important}
+@media (max-width:760px){.int-tabsnav{display:none!important}.int-tabsbar{display:grid!important;grid-template-columns:repeat(var(--tabs,3),1fr)}}
+@media (min-width:761px){.int-tabsbar{display:none!important}}
+/* folded blocks */
+details.more-d>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:600}
+details.more-d>summary::-webkit-details-marker{display:none}
+details.more-d>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;flex:none}
+details.more-d[open]>summary::before{content:"−"}
+details.calc-d[open]>summary{margin-bottom:16px}
+/* range picker quick lengths wrap on phones */
+.rp-lens{flex-wrap:wrap}
 </style>
 <style>
 .ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -816,21 +836,18 @@ const VILLAS = [
  {id:'3gd8', name:'3BR Grand Deluxe G8', br:3, area:'402.6', img:'v43.jpg', gal:G('1DjD0I6vWMIXO6xytHRP4t3xJ12wuN3Wp'), d:[14200,15700,18500,23100,41400], m:[240000,330000,430000,200000],
   en:'The flagship Grand Deluxe villa and the largest villa in the current collection.', ru:'Флагманская категория Grand Deluxe и самая большая вилла в текущем коммерческом инвентаре.', th: 'วิลล่า Grand Deluxe ระดับเรือธง และเป็นวิลล่าที่ใหญ่ที่สุดในคอลเลกชันปัจจุบัน'}
 ];
-// Price source (decision 9 Oct 2026): Google Sheet "reservations_improved", tab "Price List" = single source of truth.
 // Pavel and Reyaa edit prices there; the refresh imports them (build_ssot.py -> rates.json -> RATES below).
 // d / m above are only a fallback copy of that tab (9 Oct 2026).
-// Ladder (decision 13 Oct 2026): price list = our floor (Google Sheet). Agent Net = price list + 10% (what the resort receives from an agent).
-// Public price = price list + 30% = agent Net + 18.2% (minimum for anyone in open channels). Agents set their own markup between Net and public.
 // Daily rates include VAT; monthly and 12-month rates are quoted without VAT and are grossed up by 7% here (rule 8 Oct 2026).
-const RATES = /*RATES*/{"asOf":"2026-10-15T07:01+07:00","cat":{"2gr":{"d":[5600,6200,7500,9500,16500],"m":[90000,120000,195000,80000]},"3gr":{"d":[8100,9000,10700,13500,23500],"m":[125000,170000,265000,115000]},"2sup":{"d":[6500,7200,8500,10500,18500],"m":[105000,145000,220000,95000]},"2gd":{"d":[7700,8500,10000,12500,22500],"m":[125000,175000,250000,115000]},"3sup":{"d":[8900,9900,11700,14500,25500],"m":[150000,210000,295000,140000]},"3gd15":{"d":[9700,10800,12700,16000,28000],"m":[180000,250000,340000,160000]},"3gd67":{"d":[13600,15000,17700,22100,39600],"m":[210000,285000,380000,180000]},"3gd8":{"d":[14200,15700,18500,23100,41400],"m":[240000,330000,430000,200000]}},"unit":{}}/*RATESEND*/;
+const RATES = /*RATES*/{"asOf":"2026-10-17T17:23+07:00","cat":{"2gr":{"d":[5600,6200,7500,9500,16500],"m":[90000,120000,195000,80000]},"3gr":{"d":[8100,9000,10700,13500,23500],"m":[125000,170000,265000,115000]},"2sup":{"d":[6500,7200,8500,10500,18500],"m":[105000,145000,220000,95000]},"2gd":{"d":[7700,8500,10000,12500,22500],"m":[125000,175000,250000,115000]},"3sup":{"d":[8900,9900,11700,14500,25500],"m":[150000,210000,295000,140000]},"3gd15":{"d":[9700,10800,12700,16000,28000],"m":[180000,250000,340000,160000]},"3gd67":{"d":[13600,15000,17700,22100,39600],"m":[210000,285000,380000,180000]},"3gd8":{"d":[14200,15700,18500,23100,41400],"m":[240000,330000,430000,200000]}},"unit":{}}/*RATESEND*/;
 const VAT = 0.07;
-const PUBLIC_MULT = 1.30;            // public / price list
-const AGENT_NET = 1.10;              // agent Net / price list (decision 13 Oct 2026: agent prices +10%, public unchanged)
-const AGENT_MK = PUBLIC_MULT / AGENT_NET; // public / agent Net ≈ 1.18
-const NET_K = 1 / PUBLIC_MULT;       // price list / public
-const FLOOR_MULT = 1;                // public price never below Net
+const PUBLIC_MULT = 1.30;
+const AGENT_NET = 1.10;
+const AGENT_MK = PUBLIC_MULT / AGENT_NET;
+const NET_K = 1 / PUBLIC_MULT;
+const FLOOR_MULT = 1;
 const REC_MULT = PUBLIC_MULT;        // default client price = public price
-const LEASE_NET = NET_K;             // 12-month lease: price list = public / 1.3
+const LEASE_NET = NET_K;
 const OWN_PUBLIC = PUBLIC_MULT;
 const applyRates = (o, src) => { const d = src.d.slice(), m = src.m.slice(); o.dList = d; o.mList = m; o.d = d.map(x => Math.round(x * PUBLIC_MULT)); o.m = m.map(x => Math.round(x * (1 + VAT) * PUBLIC_MULT)); return o; };
 VILLAS.forEach(v => applyRates(v, (RATES && RATES.cat && RATES.cat[v.id]) || v));
@@ -1115,14 +1132,9 @@ function renderSheet(){ const p = document.querySelector('#sheet .sheet-panel');
 function closeSheet(){ const el = document.getElementById('sheet'); if(el){ el.hidden = true; } document.documentElement.style.overflow = ''; }
 
 // Price one stay. mode: 'stay' (daily < 30 nights, monthly from 30) or 'lease' (12 months from ci).
-// Extra bed: THB 1,000 per bed per night for every stay type (owner decision 9 Oct 2026), no commission.
-// It is a service: added to the price, outside the partner commission and outside any commission-share discount.
 const EXTRA_BED = {night:1000};
-// Owner decisions 8–9 Oct 2026 (price source: Google Sheet Price List, see top):
 // - Stays of 30+ nights: peak nights (22 Dec–10 Jan) are charged at the daily peak rate less 30% (never below the monthly rate per night). Decision 8 Oct 2026.
 const PEAK_LONG_DISC = 0.30;
-// Length discounts (owner decision 9 Oct 2026): Net and the partner price never decrease with length.
-// The discount comes out of the markup only: it lowers the PUBLIC price, never below Net (the price list).
 // - Daily stays, green + shoulder nights only: public -4% from 7 nights, -8% from 14 nights.
 // - Stays of 30+ nights, monthly-rate part: public -4% from 90 nights, -8% from 180 nights.
 // - A stay never costs more than a longer stay from the same check-in (no cliff at 7/14/21/30/90/180 nights).
@@ -1131,9 +1143,9 @@ const LADDER_SEASONS = [0,1];
 // Long stays (decision 13 Oct 2026): 3 months -5%, 4-5 months -7%, 6+ months -10% off the sum of the seasonal monthly rates,
 // never below the 12-month rate per month; from 3 months peak/festive nights are billed at the monthly rate (no surcharge).
 const LONG_DISC = [[180,0.10],[120,0.07],[90,0.05]];
-const LONG_MIN = 90;                 // 3+ months: long-stay product (fixed client price, agent commission 10%)
-const LONG_COMM = 0.10;              // agent commission on 3+ month stays, % of the client price
-const LEASE_COMM = 1/12;             // 12-month lease: agent commission = one month's rent
+const LONG_MIN = 90;
+const LONG_COMM = 0.10;
+const LEASE_COMM = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
 function rentRaw(v, ci, nights){
@@ -1168,12 +1180,11 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     r.co = co; r.nights = nights;
     const raw = rentRaw(v, ci, nights), long = raw.long; r.kind = long?'monthly':'daily';
     r.segs = raw.segs;
-    // gross = full public price of the nights (sets Net); the cap keeps a stay no dearer than a longer one
     let gross = raw.gross, pubv = raw.rent, capT = 0;
     for(const t of TIERS){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
       if(alt.gross < gross){ gross = alt.gross; capT = t; } if(alt.rent < pubv) pubv = alt.rent; }
-    r.listNet = gross / PUBLIC_MULT;                          // price list = our floor
-    r.net = r.listNet * AGENT_NET;                            // agent Net
+    r.listNet = gross / PUBLIC_MULT;
+    r.net = r.listNet * AGENT_NET;
     r.longStay = nights >= LONG_MIN;
     r.public = Math.max(Math.min(pubv, gross), r.net * FLOOR_MULT);
     if(r.longStay) r.net = Math.max(r.public * (1 - LONG_COMM), r.listNet);   // 3+ months: agent earns 10% of the client price
@@ -1198,11 +1209,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
   r.rent = r.public; r.rentNet = r.net; r.rentList = r.listNet;
   r.public = r.rent + r.extra; r.net = r.rentNet + r.extra; r.list = r.rentList + r.extra;
   r.rec = r.rent;                                              // partner default: the public price
-  r.floor = r.rentNet;                                          // direct discounts never go below Net
-  // share >= 0: partner gives part of the commission (0 = public price, 1 = Net)
-  // share <= -1: direct client. -(1 + d) or -(3 + d) = public minus d, never below Net.
-  // share <= -5: our own channels (Sales desk, our posts, our client links). Public = price list + 30%,
-  // -(5 + d) = public minus d, never below the price list (decision 9 Oct 2026; agent Net +10% from 13 Oct 2026).
+  r.floor = r.rentNet;
   if(r.share <= -5){ const d = Math.min(Math.max(-r.share - 5, 0), 1), pub = r.rent;
     r.own = true; r.ownPublic = pub;
     r.price = Math.round(Math.max(pub * (1 - d), r.rentList)) + r.extra; }
@@ -1352,7 +1359,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;
 const bkk = new Date(Date.now() + 7*3600000);
 const TODAY = Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate());
 // availability snapshot (villa codes and dates only)
-const AVAIL = /*AVAIL*/{"asOf":"2026-10-15T07:01+07:00","src":"reservations_improved","units":{"2gr":["V1","V7"],"3gr":["V2","V3","V4","V5","V6"],"2sup":["A8","A9","A10","A11","A12","A13","A14","A15","A16","A17","A18","A19","B27","B28","B29"],"2gd":["B20","B21","B22","B24","B25","B26"],"3sup":["B23","GUY1","GUY2"],"3gd15":["G1","G2","G3","G4","G5"],"3gd67":["G6","G7"],"3gd8":["G8"]},"booked":{"V1":[["2026-10-22","2026-10-24",0],["2026-10-30","2026-10-31",0],["2026-11-01","2026-11-02",0],["2026-11-02","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-20","2026-12-28",0],["2026-12-29","2027-01-01",0],["2027-01-22","2027-01-25",0],["2027-02-03","2027-02-08",0],["2027-04-05","2027-04-07",0]],"A12":[["2026-10-24","2026-10-26",0],["2026-11-04","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-18","2026-12-21",0],["2026-12-21","2027-01-04",0],["2027-01-04","2027-02-04",0]],"A10":[["2026-10-24","2026-10-25",0],["2026-11-06","2026-11-14",0],["2026-12-18","2026-12-21",0],["2026-12-22","2026-12-25",0],["2027-01-03","2027-01-16",0],["2027-02-04","2027-02-08",0],["2027-02-12","2027-02-15",0],["2027-03-01","2027-03-03",0]],"A9":[["2026-11-07","2026-11-11",0],["2026-11-26","2026-11-30",0],["2026-12-17","2026-12-21",0]],"A14":[["2026-11-14","2026-11-22",0],["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-06",0]],"V7":[["2026-12-03","2026-12-07",0],["2026-12-17","2026-12-22",0],["2026-12-24","2027-01-10",0],["2027-02-04","2027-02-09",0]],"A15":[["2026-12-06","2026-12-10",0],["2026-12-17","2026-12-21",0]],"A11":[["2026-12-07","2026-12-09",0],["2026-12-09","2026-12-15",0],["2027-02-05","2027-02-21",0],["2027-04-05","2027-04-13",0],["2027-05-30","2027-06-02",0]],"A16":[["2026-12-12","2027-01-02",0]],"B20":[["2026-11-09","2026-11-11",0],["2026-12-16","2026-12-23",0],["2026-12-24","2027-01-24",0],["2027-02-04","2027-02-21",0]],"V2":[["2026-12-17","2026-12-21",0],["2026-12-24","2027-01-10",0],["2027-03-04","2027-03-08",0]],"V3":[["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-04",0]],"GUY2":[["2026-12-17","2026-12-21",0]],"G1":[["2026-12-17","2026-12-21",0],["2027-04-04","2027-04-08",0]],"V4":[["2026-12-17","2026-12-21",0],["2026-12-21","2027-01-14",0]],"G2":[["2026-12-17","2026-12-21",0]],"V5":[["2026-12-17","2026-12-21",0]],"V6":[["2026-12-17","2026-12-22",0]],"A18":[["2026-12-17","2026-12-21",0]],"A13":[["2026-12-17","2026-12-21",0]],"B27":[["2026-12-17","2026-12-21",0]],"G3":[["2026-12-17","2026-12-21",0]],"A19":[["2026-12-17","2026-12-21",0]],"A8":[["2026-12-17","2026-12-21",0]],"G4":[["2026-12-17","2026-12-21",0]],"GUY1":[["2026-12-18","2026-12-21",0]],"A17":[["2026-12-18","2026-12-21",0]],"B23":[["2026-12-19","2027-01-02",0]],"B21":[["2026-12-24","2027-01-24",0]],"G5":[["2026-12-17","2026-12-21",0]],"B26":[["2027-01-04","2027-02-03",0]],"G6":[["2026-12-20","2027-01-07",0],["2026-12-25","2027-01-08",0]],"G7":[["2026-12-25","2027-01-08",0]],"B28":[["2026-12-18","2026-12-21",0]],"B22":[["2026-12-18","2026-12-21",0]],"B29":[["2026-12-18","2026-12-21",0]]}}/*END*/;
+const AVAIL = /*AVAIL*/{"asOf":"2026-10-17T17:23+07:00","src":"reservations_improved","units":{"2gr":["V1","V7"],"3gr":["V2","V3","V4","V5","V6"],"2sup":["A8","A9","A10","A11","A12","A13","A14","A15","A16","A17","A18","A19","B27","B28","B29"],"2gd":["B20","B21","B22","B24","B25","B26"],"3sup":["B23","GUY1","GUY2"],"3gd15":["G1","G2","G3","G4","G5"],"3gd67":["G6","G7"],"3gd8":["G8"]},"booked":{"V1":[["2026-10-22","2026-10-24",0],["2026-10-30","2026-11-28",0],["2026-12-20","2026-12-28",0],["2026-12-29","2027-01-01",0],["2027-01-22","2027-01-25",0],["2027-02-03","2027-02-08",0],["2027-04-05","2027-04-07",0]],"A12":[["2026-10-24","2026-10-26",0],["2026-11-04","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-18","2026-12-21",0],["2026-12-21","2027-01-04",0],["2027-01-04","2027-02-04",0]],"A10":[["2026-10-24","2026-10-25",0],["2026-11-06","2026-11-14",0],["2026-12-18","2026-12-21",0],["2026-12-22","2026-12-25",0],["2027-01-03","2027-01-16",0],["2027-02-04","2027-02-08",0],["2027-02-12","2027-02-15",0],["2027-03-01","2027-03-03",0]],"A9":[["2026-11-07","2026-11-11",0],["2026-11-11","2026-11-18",0],["2026-11-26","2026-11-30",0],["2026-12-17","2026-12-21",0]],"A14":[["2026-10-30","2026-10-31",0],["2026-11-01","2026-11-02",0],["2026-11-14","2026-11-22",0],["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-06",0]],"V7":[["2026-12-03","2026-12-07",0],["2026-12-17","2026-12-22",0],["2026-12-24","2027-01-10",0],["2027-02-04","2027-02-09",0]],"A15":[["2026-12-06","2026-12-10",0],["2026-12-17","2026-12-21",0]],"A11":[["2026-12-07","2026-12-09",0],["2026-12-09","2026-12-15",0],["2027-02-05","2027-02-21",0],["2027-04-05","2027-04-13",0],["2027-05-30","2027-06-02",0]],"A16":[["2026-11-02","2026-11-08",0],["2026-12-12","2027-01-02",0]],"B20":[["2026-11-09","2026-11-11",0],["2026-12-16","2026-12-23",0],["2026-12-24","2027-01-24",0],["2027-02-04","2027-02-21",0]],"V2":[["2026-12-17","2026-12-21",0],["2026-12-24","2027-01-10",0],["2027-03-04","2027-03-08",0]],"V3":[["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-04",0]],"GUY2":[["2026-12-17","2026-12-21",0]],"G1":[["2026-12-17","2026-12-21",0],["2027-04-04","2027-04-08",0]],"V4":[["2026-12-17","2026-12-21",0],["2026-12-21","2027-01-14",0]],"G2":[["2026-12-17","2026-12-21",0]],"V5":[["2026-12-17","2026-12-21",0]],"V6":[["2026-12-17","2026-12-22",0]],"A18":[["2026-12-17","2026-12-21",0]],"A13":[["2026-12-17","2026-12-21",0]],"B27":[["2026-12-17","2026-12-21",0],["2026-12-25","2027-01-10",0]],"G3":[["2026-12-17","2026-12-21",0]],"A19":[["2026-12-17","2026-12-21",0]],"A8":[["2026-12-17","2026-12-21",0]],"G4":[["2026-12-17","2026-12-21",0]],"GUY1":[["2026-12-18","2026-12-21",0]],"A17":[["2026-12-18","2026-12-21",0]],"B23":[["2026-12-19","2027-01-02",0]],"B21":[["2026-12-24","2027-01-24",0]],"G5":[["2026-12-17","2026-12-21",0]],"B26":[["2027-01-04","2027-02-03",0]],"G6":[["2026-12-20","2027-01-07",0],["2026-12-25","2027-01-08",0]],"G7":[["2026-12-25","2027-01-08",0]],"B28":[["2026-12-18","2026-12-21",0],["2026-12-25","2027-01-10",0]],"B22":[["2026-12-18","2026-12-21",0]],"B29":[["2026-12-18","2026-12-21",0]],"B24":[["2027-01-11","2027-02-25",1]]}}/*END*/;
 const BOOKED = {};
 Object.entries(AVAIL.booked || {}).forEach(([u, arr]) => { const s = new Set(); arr.forEach(([a, b]) => { for (let x = parse(a); x < parse(b); x += DAY) s.add(x); }); BOOKED[u] = s; });
 const unitsOf = id => (AVAIL.units || {})[id] || [];

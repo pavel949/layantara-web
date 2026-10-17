@@ -594,18 +594,35 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
 .rp-lens{display:flex;flex-wrap:wrap;gap:6px}
 .rp-lens .btn[aria-pressed="true"]{background:var(--leaf);color:var(--leaf-ink);border-color:var(--leaf)}
 .rp-sum .rp-warn{display:block;margin-top:2px}
+/* workspaces (tabs) — partner desks and the Sales desk, 17 Oct 2026 */
+body.desk-tabs section.block{padding-block:40px 16px}
+body.desk-tabs .nav .navlinks{display:flex;gap:4px}
+.tabbtn{font:600 .9rem var(--body);border:0;background:transparent;color:var(--muted);padding:8px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.tabbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.tabbtn:not([aria-pressed="true"]):hover{color:var(--ink)}
+body.desk-tabs .tabbar .tabbtn{font-size:.78rem;padding:10px 4px;border-radius:10px;white-space:normal;line-height:1.15}
+.int-hide-links{display:none!important}
+.int-tabsnav{display:flex!important;gap:4px;margin-left:auto}
+section[data-tab][hidden]{display:none!important}
+@media (max-width:760px){.int-tabsnav{display:none!important}.int-tabsbar{display:grid!important;grid-template-columns:repeat(var(--tabs,3),1fr)}}
+@media (min-width:761px){.int-tabsbar{display:none!important}}
+/* folded blocks */
+details.more-d>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;padding:14px 18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);font-weight:600}
+details.more-d>summary::-webkit-details-marker{display:none}
+details.more-d>summary::before{content:"+";display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--ink);color:var(--bg);font-weight:700;flex:none}
+details.more-d[open]>summary::before{content:"−"}
+details.calc-d[open]>summary{margin-bottom:16px}
+/* range picker quick lengths wrap on phones */
+.rp-lens{flex-wrap:wrap}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
     <a class="brand" href="#top">LAYANTARA<small data-i="navSub">VILLA RESORT · FOR PARTNERS</small></a>
     <div class="navlinks">
       <a href="#search" data-i="navSearch">Search</a>
-      <a href="#howto" data-i="navHow">How it works</a>
       <a href="#villas" data-i="navVillas">Villas</a>
-      <a href="#availability" data-i="navAvail">Availability</a>
-      <a href="#rates" data-i="navRates">Rates</a>
       <a href="#terms" data-i="navTerms">Terms</a>
-      <a href="#calculator" class="cta" data-i="navQuote">Build an offer</a>
+      <a href="#offer" class="cta" data-i="navQuote">Build an offer</a>
     </div>
     <div class="langsw" role="group" aria-label="Language">
       <button type="button" data-ui="en" aria-pressed="true">EN</button>
@@ -628,7 +645,6 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
     <div class="actions">
       <a class="btn primary" href="#search" data-i="heroCta">Find a villa for your client</a>
       <button class="btn" id="playFilm" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span data-i="heroFilm">Watch the film</span></button>
-      <a class="btn" href="#howto" data-i="heroHow">How it works</a>
     </div>
     <div class="stats">
       <div><b>39</b><span data-i="st1">Private pool villas</span></div>
@@ -663,79 +679,6 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
     <div class="srsum" id="srSum" aria-live="polite"></div>
     <div class="srlist" id="srList"></div>
     <div class="srbar" id="srBar" hidden></div>
-  </div>
-</section>
-
-<section class="block" id="howto">
-  <div class="wrap">
-    <div class="sec-head">
-      <div>
-        <span class="eyebrow" data-i="howEyebrow">How it works</span>
-        <h2 data-i="howTitle">From question to booking in four steps</h2>
-      </div>
-    </div>
-    <div class="howto">
-      <ol class="steps">
-        <li><b data-i="s1t">Search</b><p data-i="s1p">Enter dates, guests and bedrooms. You instantly see what is available, the total price and the payment terms; if nothing is available, the nearest available dates.</p><a href="#search" data-i="s1a">Open search →</a></li>
-        <li><b data-i="s2t">Choose and add</b><p data-i="s2p">Add 1–8 options to the offer: a category or a specific villa. The offer builder shows the season breakdown, extra beds and the 12-month lease.</p><a href="#calculator" data-i="s2a">Open the offer builder →</a></li>
-        <li><b data-i="s3t">Send the offer</b><p data-i="s3p">Choose how: a short WhatsApp message with the details you tick, a link to a personal offer page with photos, video and a Book button, or a PDF. All of them carry only your contacts.</p><a href="#offer" data-i="s3a">See the offer →</a></li>
-        <li><b data-i="s4t">Book it</b><p data-i="s4p">When the client agrees, tap “Send booking request”. Reservations confirms the villa and sends payment details to you, not to the client.</p><a href="#book" data-i="s4a">Booking request →</a></li>
-      </ol>
-      <aside class="safe" aria-labelledby="safeTitle">
-        <h3 id="safeTitle" data-i="safeTitle">Your client stays your client</h3>
-        <ul>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i="safe1">The offer carries only your name and phone. Layantara phone numbers and emails never appear in it.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i="safe2">Partner Net and your margin stay on your screen. They are never part of the offer.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i="safe3">The location is a plain map pin, not our business listing. The resort website link, which shows our contacts, is off unless you switch it on.</span></li>
-          <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg><span data-i="safe4">Nothing you type here is sent anywhere. Your details are saved only in this browser, and Layantara sees a booking only when you send the request yourself.</span></li>
-        </ul>
-      </aside>
-    </div>
-  </div>
-</section>
-
-<section class="block" id="overview">
-  <div class="wrap overview">
-    <div>
-      <span class="eyebrow" data-i="ovEyebrow">What is Layantara</span>
-      <h2 style="margin-top:10px" data-i="ovTitle">Space, privacy and flexible stays in quiet Layan</h2>
-      <p class="lede" style="margin-top:14px" data-i="ovLede">Layantara is a gated resort of 39 villas, each with its own pool, set in a tropical garden near Layan Beach. Laguna and Bang Tao are close by, yet the resort itself is quiet and green. Guests live here as they would at home: their own kitchen and pool, with an on-site team that takes care of everyday details.</p>
-
-      <div class="where">
-        <span class="chip" data-i="c1">Laguna Phuket · 3 min</span><span class="chip" data-i="c2">Layan Beach · 7 min by shuttle</span><span class="chip" data-i="c3">Phuket Airport · 25 min</span>
-      </div>
-    </div>
-    <div class="mosaic">
-      <figure><img src="s6.jpg" alt="" loading="lazy"></figure>
-      <figure><img src="s9.jpg" alt="" loading="lazy"></figure>
-      <figure><img src="s45.jpg" alt="" loading="lazy"></figure>
-    </div>
-  </div>
-  <div class="wrap"><ul class="feat">
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5S16 16 18 16s2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8"/></svg><span data-i="f1">Private pool in every villa, with a pool view or a pool and garden view</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20V10l9-6 9 6v10M9 20v-6h6v6"/></svg><span data-i="f2">2 or 3 bedrooms, 116–403 m², a full kitchen: ready for a week or a season</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="f3">Daily, monthly and 12-month stays</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18v-6a8 8 0 0 1 16 0v6M4 18a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2zM20 18a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z"/></svg><span data-i="f4">Reception, restaurant and 24/7 concierge on site</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/></svg><span data-i="f5">Gated, guarded territory with private parking</span></li>
-    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 3 6 3s6-1 6-3c0-3-3-7-6-7z"/></svg><span data-i="f6">Pet friendly</span></li>
-  </ul></div>
-  <div class="wrap aud" style="margin-top:36px">
-    <span class="eyebrow" data-i="audEy">Who it suits best</span>
-    <div class="aud-grid">
-      <div class="aud-c"><b data-i="a1t">Families with children</b><p data-i="a1p">The pool is a few steps from the bedroom, inside a gated resort. Children swim where parents can see them, not in a crowded hotel pool. Two or three bedrooms and a kitchen, without hotel routines.</p></div>
-      <div class="aud-c"><b data-i="a2t">Two families or a group of friends</b><p data-i="a2p">Three-bedroom villas of up to 403 m²: a bedroom for every couple, a shared living room and pool. Need more space? Book two or three villas in the same resort and still holiday together.</p></div>
-      <div class="aud-c"><b data-i="a3t">Long stays and wintering</b><p data-i="a3p">Monthly and 12-month rates with a fixed price. Weekly cleaning and pool and garden care are included; utilities are paid by meter. A home in Phuket without buying one.</p></div>
-      <div class="aud-c"><b data-i="a4t">Couples</b><p data-i="a4p">Your own pool instead of a hotel room overlooking a shared pool. Two-bedroom villas from THB 7,280 a night for the whole villa.</p></div>
-      <div class="aud-c"><b data-i="a5t">Retreats and celebrations</b><p data-i="a5p">A cluster of villas on a closed territory, a restaurant on site and a concierge for logistics: yoga and wellness retreats, team trips, family celebrations.</p></div>
-    </div>
-  </div>
-  <div class="wrap pitch" style="margin-top:36px">
-    <span class="eyebrow" data-i="piEy">Talking points for your client</span>
-    <div class="pitch-grid">
-      <div class="pc"><b data-i="pi10">In 10 seconds</b><p id="p10"></p><button type="button" class="btn small" data-copyp="s10" data-i="piCopy">Copy</button></div>
-      <div class="pc"><b data-i="pi30">In 30 seconds</b><p id="p30"></p><button type="button" class="btn small" data-copyp="s30" data-i="piCopy">Copy</button></div>
-    </div>
-    <details class="obj"><summary data-i="objT">Answers to common objections</summary><div class="obj-list" id="objList"></div></details>
   </div>
 </section>
 
@@ -802,6 +745,53 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
   </div>
 </section>
 
+<section class="block" id="overview">
+  <div class="wrap overview">
+    <div>
+      <span class="eyebrow" data-i="ovEyebrow">What is Layantara</span>
+      <h2 style="margin-top:10px" data-i="ovTitle">Space, privacy and flexible stays in quiet Layan</h2>
+      <p class="lede" style="margin-top:14px" data-i="ovLede">Layantara is a gated resort of 39 villas, each with its own pool, set in a tropical garden near Layan Beach. Laguna and Bang Tao are close by, yet the resort itself is quiet and green. Guests live here as they would at home: their own kitchen and pool, with an on-site team that takes care of everyday details.</p>
+
+      <div class="where">
+        <span class="chip" data-i="c1">Laguna Phuket · 3 min</span><span class="chip" data-i="c2">Layan Beach · 7 min by shuttle</span><span class="chip" data-i="c3">Phuket Airport · 25 min</span>
+      </div>
+    </div>
+    <div class="mosaic">
+      <figure><img src="s6.jpg" alt="" loading="lazy"></figure>
+      <figure><img src="s9.jpg" alt="" loading="lazy"></figure>
+      <figure><img src="s45.jpg" alt="" loading="lazy"></figure>
+    </div>
+  </div>
+  <div class="wrap"><ul class="feat">
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 16c2 0 2-1.5 4-1.5S8 16 10 16s2-1.5 4-1.5S16 16 18 16s2-1.5 4-1.5M2 20c2 0 2-1.5 4-1.5S8 20 10 20s2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M8 13V5a2 2 0 0 1 4 0M16 13V5a2 2 0 0 0-4 0M8 8h8"/></svg><span data-i="f1">Private pool in every villa, with a pool view or a pool and garden view</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20V10l9-6 9 6v10M9 20v-6h6v6"/></svg><span data-i="f2">2 or 3 bedrooms, 116–403 m², a full kitchen: ready for a week or a season</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg><span data-i="f3">Daily, monthly and 12-month stays</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 18v-6a8 8 0 0 1 16 0v6M4 18a2 2 0 0 0 2 2h1v-6H6a2 2 0 0 0-2 2zM20 18a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2z"/></svg><span data-i="f4">Reception, restaurant and 24/7 concierge on site</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/></svg><span data-i="f5">Gated, guarded territory with private parking</span></li>
+    <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="10" r="2"/><circle cx="9" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M12 11c-3 0-6 4-6 7 0 2 2 3 6 3s6-1 6-3c0-3-3-7-6-7z"/></svg><span data-i="f6">Pet friendly</span></li>
+  </ul></div>
+  <details class="wrap more-d" style="margin-top:28px"><summary data-i="moreAud">Who it suits and talking points for your client</summary>
+  <div class="aud" style="margin-top:14px">
+    <span class="eyebrow" data-i="audEy">Who it suits best</span>
+    <div class="aud-grid">
+      <div class="aud-c"><b data-i="a1t">Families with children</b><p data-i="a1p">The pool is a few steps from the bedroom, inside a gated resort. Children swim where parents can see them, not in a crowded hotel pool. Two or three bedrooms and a kitchen, without hotel routines.</p></div>
+      <div class="aud-c"><b data-i="a2t">Two families or a group of friends</b><p data-i="a2p">Three-bedroom villas of up to 403 m²: a bedroom for every couple, a shared living room and pool. Need more space? Book two or three villas in the same resort and still holiday together.</p></div>
+      <div class="aud-c"><b data-i="a3t">Long stays and wintering</b><p data-i="a3p">Monthly and 12-month rates with a fixed price. Weekly cleaning and pool and garden care are included; utilities are paid by meter. A home in Phuket without buying one.</p></div>
+      <div class="aud-c"><b data-i="a4t">Couples</b><p data-i="a4p">Your own pool instead of a hotel room overlooking a shared pool. Two-bedroom villas from THB 7,280 a night for the whole villa.</p></div>
+      <div class="aud-c"><b data-i="a5t">Retreats and celebrations</b><p data-i="a5p">A cluster of villas on a closed territory, a restaurant on site and a concierge for logistics: yoga and wellness retreats, team trips, family celebrations.</p></div>
+    </div>
+  </div>
+  <div class="pitch" style="margin-top:24px">
+    <span class="eyebrow" data-i="piEy">Talking points for your client</span>
+    <div class="pitch-grid">
+      <div class="pc"><b data-i="pi10">In 10 seconds</b><p id="p10"></p><button type="button" class="btn small" data-copyp="s10" data-i="piCopy">Copy</button></div>
+      <div class="pc"><b data-i="pi30">In 30 seconds</b><p id="p30"></p><button type="button" class="btn small" data-copyp="s30" data-i="piCopy">Copy</button></div>
+    </div>
+    <details class="obj"><summary data-i="objT">Answers to common objections</summary><div class="obj-list" id="objList"></div></details>
+  </div>
+  </details>
+</section>
+
 <section class="block" id="rates">
   <div class="wrap">
     <div class="sec-head">
@@ -810,7 +800,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
         <h2 data-i="rTitle">Season rates</h2>
         <p class="lede" data-i="rLede">For stays under 30 nights, use the daily rates. From 30 nights, use the monthly rate, never daily × 30.</p>
       </div>
-      <label class="toggle" for="netToggle"><input type="checkbox" id="netToggle"><span data-i="netT">Show Partner Net (confidential)</span></label>
+      <input type="checkbox" id="netToggle" hidden>
     </div>
     <div class="tabs" role="tablist">
       <button type="button" role="tab" aria-selected="true" data-tab="daily" data-i="tDaily">Daily</button>
@@ -818,13 +808,6 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
       <button type="button" role="tab" aria-selected="false" data-tab="annual" data-i="tAnnual">12-month lease</button>
     </div>
     <div class="panel" id="ratePanel"></div>
-    <div class="callout">
-      <div><span data-i="k1">Public price (Net + 18%)</span><b class="num">130,000</b></div>
-      <div><span data-i="k2">Partner Net</span><b class="num">110,000</b></div>
-      <div><span data-i="k3">Your margin at the public price</span><b class="num">20,000</b></div>
-      <div><span data-i="k4">Margin, % of the client price</span><b class="num" style="color:var(--leaf)">15%</b></div>
-    </div>
-    <p class="note" style="margin-top:10px" data-i="kNote">You may lower the client price in a private deal, but never below Partner Net. In open channels (websites, listings, social media) do not publish below the public price. Partner Net is confidential and never appears in the client offer.</p>
   </div>
 </section>
 
@@ -834,9 +817,10 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
       <div>
         <span class="eyebrow" data-i="qEyebrow">Offer builder</span>
         <h2 data-i="qTitle">Price the stay</h2>
-        <p class="lede" data-i="qLede">Choose a villa and dates. Seasons, monthly pricing from 30 nights and payment terms are applied for you. Figures marked “partner only” never leave this screen.</p>
+        <p class="lede" data-i="qLede">Choose a villa and dates. Seasons, monthly pricing from 30 nights and payment terms are applied for you.</p>
       </div>
     </div>
+    <details class="more-d calc-d" id="calcDet"><summary data-i="calcSum">Exact quote: a specific villa, extra beds, 12-month lease</summary>
     <div class="calc">
       <form class="card form" id="calcForm" autocomplete="off">
         <div class="field full">
@@ -876,32 +860,12 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <label for="client" data-i="lClient">Client name</label>
           <input type="text" id="client" placeholder="Ivanov family">
         </div>
-        <div class="field full" id="markupField">
-          <label for="markup" data-i="lMarkup">Your markup over Partner Net, %</label>
-          <div class="mkrow"><input type="number" id="markup" min="0" max="18" step="1" value="18"><span class="mkchips"><button type="button" class="btn small" data-mk="18">18%</button><button type="button" class="btn small" data-mk="10">10%</button><button type="button" class="btn small" data-mk="5">5%</button><button type="button" class="btn small" data-mk="0">Net</button></span></div>
-          <span class="fieldnote" data-i="markupNote">18% = our public price, the minimum in open channels (sites, listings, social media, group chats). Lower only in a private message to your client, never below Net.</span>
-        </div>
+        <div hidden><input type="number" id="markup" min="0" max="18" step="1" value="18"></div>
         <div hidden><input type="range" id="share" min="0" max="100" step="0.1" value="0"><b id="shareVal">0%</b></div>
-        <div class="divider"><span class="lbl" data-i="lYou">Your details · shown on the offer as the only contact</span></div>
-        <div class="field">
-          <label for="agName" data-i="lName">Your name</label>
-          <input type="text" id="agName" placeholder="Anna Petrova">
-        </div>
-        <div class="field">
-          <label for="agCo" data-i="lCo">Company</label>
-          <input type="text" id="agCo" placeholder="Phuket Living Travel">
-        </div>
-        <div class="field">
-          <label for="agPh" data-i="lPh">Your phone / WhatsApp</label>
-          <input type="text" id="agPh" placeholder="+66 …">
-        </div>
-        <div class="field">
-          <label for="fx" data-i="lFx">THB per 1 USD (optional)</label>
-          <input type="number" id="fx" step="0.01" min="0" placeholder="32.5">
-        </div>
       </form>
       <div class="card result" id="result" aria-live="polite"></div>
     </div>
+    </details>
   </div>
 </section>
 
@@ -923,6 +887,34 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <button class="btn small" type="button" id="addOpt"><span data-i="addOpt">+ Add the current calculation</span></button>
           <span class="fieldnote" data-i="basketNote">Up to 4 villas or date options. With none added, the current calculation is used.</span>
         </div>
+        <div class="form" style="padding:0">
+        <div class="divider"><span class="lbl" data-i="lYou">Your details · shown on the offer as the only contact</span></div>
+        <div class="field">
+          <label for="agName" data-i="lName">Your name</label>
+          <input type="text" id="agName" placeholder="Anna Petrova">
+        </div>
+        <div class="field">
+          <label for="agCo" data-i="lCo">Company</label>
+          <input type="text" id="agCo" placeholder="Phuket Living Travel">
+        </div>
+        <div class="field">
+          <label for="agPh" data-i="lPh">Your phone / WhatsApp</label>
+          <input type="text" id="agPh" placeholder="+66 …">
+        </div>
+        <div class="field">
+          <label for="fx" data-i="lFx">THB per 1 USD (optional)</label>
+          <input type="number" id="fx" step="0.01" min="0" placeholder="32.5">
+        </div>
+        </div>
+        <div class="form" style="padding:0">
+          <div class="field">
+            <label for="clientWa" data-i="lWa">Client's WhatsApp (optional)</label>
+            <input type="tel" id="clientWa" placeholder="+7 916 123 45 67">
+          </div>
+        </div>
+        <span class="fieldnote" id="waNote" data-i="waNote">With the client's number, WhatsApp opens straight into your chat with them.</span>
+        <details class="more-d" id="offerOpts"><summary data-i="optSum">Offer settings: language, validity, what to show, your note</summary>
+        <div style="display:grid;gap:18px;margin-top:14px">
         <div class="form" style="padding:0">
           <div class="field">
             <span class="lbl" data-i="oLang">Offer language</span>
@@ -952,16 +944,13 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <textarea id="note" rows="2" placeholder="Happy to arrange airport transfer for you."></textarea>
         </div>
         <div class="form" style="padding:0">
-          <div class="field">
-            <label for="clientWa" data-i="lWa">Client's WhatsApp (optional)</label>
-            <input type="tel" id="clientWa" placeholder="+7 916 123 45 67">
-          </div>
           <div class="field" data-textonly-hide>
             <label for="agTg" data-i="lTg">Your Telegram (optional)</label>
             <input type="text" id="agTg" placeholder="@username">
           </div>
         </div>
-        <span class="fieldnote" id="waNote" data-i="waNote">With the client's number, WhatsApp opens straight into your chat with them.</span>
+        </div>
+        </details>
       </div>
 
       <div class="card" style="display:grid;gap:16px;align-content:start">
@@ -1016,8 +1005,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
               <label class="chip"><input type="checkbox" id="mResort" checked><span data-i="mResort">Resort, service, location</span></label>
               <label class="chip"><input type="checkbox" id="mTerms"><span data-i="mTerms">Payment terms</span></label>
               <label class="chip"><input type="checkbox" id="mLink"><span data-i="mLink">Offer page link</span></label>
-              <label class="chip"><input type="checkbox" id="mCoag"><span data-i="mCoag">For co-agents</span></label>
-              <input type="checkbox" id="mPhotos" checked hidden><input type="checkbox" id="mVideo" hidden><input type="checkbox" id="mMap" hidden>
+              <input type="checkbox" id="mCoag" hidden><input type="checkbox" id="mPhotos" checked hidden><input type="checkbox" id="mVideo" hidden><input type="checkbox" id="mMap" hidden>
             </div>
           </div>
           <div class="sendrow">
@@ -1033,16 +1021,17 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           </div>
           <p class="fieldnote" id="waHint" data-i="waHint">On a phone the button opens the share menu: pick WhatsApp and the chat or group, the photos and text go together. On a computer the text is copied and WhatsApp opens; drag the photos from the preview into the chat.</p>
           <a id="waEn" hidden></a><a id="waRu" hidden></a><a id="waTh" hidden></a>
-          <div class="chat"><div class="head" data-i="prevHead">Preview · what your client sees</div><div class="bubble wapost"><div class="album" id="waAlbum"></div><div id="bubble"></div></div></div>
+          <details class="more-d"><summary data-i="prevSum">Preview the message</summary><div class="chat" style="margin-top:12px"><div class="head" data-i="prevHead">Preview · what your client sees</div><div class="bubble wapost"><div class="album" id="waAlbum"></div><div id="bubble"></div></div></div></details>
         </div>
       </div>
     </div>
 
-    <div class="card" id="catalog" style="margin-top:22px;display:grid;gap:12px">
+    <details class="more-d" style="margin-top:22px"><summary data-i="catSum">Your personal catalog link: the client picks villas and dates</summary>
+    <div class="card" id="catalog" style="margin-top:14px;display:grid;gap:12px">
       <span class="eyebrow" data-i="catEy">Your personal client link</span>
       <h3 data-i="catTitle">Let clients choose for themselves</h3>
       <p class="note" data-i="catP">One link with your name on it. Clients browse all villa categories, pick dates, see availability and prices, select one or several villas, add special requests and send the request to you on WhatsApp or Telegram. Prices shown are public rates.</p>
-      <p class="alert warn" id="catWarn" hidden data-i="catWarn">Add your name and phone in the offer builder first, so client requests come to you.</p>
+      <p class="alert warn" id="catWarn" hidden data-i="catWarn">Add your name and phone in “Your details” above first, so client requests come to you.</p>
       <div class="sharebtns">
         <a class="btn wa" id="catWaEn" target="_blank" rel="noopener" href="#">WhatsApp · English</a>
         <a class="btn wa" id="catWaRu" target="_blank" rel="noopener" href="#">WhatsApp · Русский</a>
@@ -1050,12 +1039,13 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
         <a class="btn ext" id="catOpen" target="_blank" rel="noopener" href="#" data-i="openOffer">Open as the client sees it</a>
       </div>
     </div>
+    </details>
 
     <div class="book" id="book" style="margin-top:22px">
       <span class="agentnote" data-i="bookTag">Partner → Layantara · never sent to the client</span>
       <h3 data-i="bookTitle">Client said yes? Send the booking request</h3>
       <p class="note" data-i="bookP">Opens a WhatsApp chat with Layantara Reservations, filled in with the offer number, your name, the client, villa, dates and price. Reservations confirms the villa and replies to you with payment details. Send it before you take any payment.</p>
-      <p class="alert warn" id="bookWarn" hidden data-i="bookWarn">Add your name and company in the offer builder so Reservations knows the booking is yours.</p>
+      <p class="alert warn" id="bookWarn" hidden data-i="bookWarn">Add your name and company in “Your details” above, so Reservations knows the booking is yours.</p>
       <div class="field" style="max-width:420px">
         <label for="bookOpt" data-i="lBookOpt">Option the client chose</label>
         <select id="bookOpt"></select>
@@ -1083,7 +1073,7 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <div><dt data-i="td1t">Included &amp; villa service</dt><dd data-i="td1">Taxes, service charge and daily breakfast. Housekeeping every day; bed linen changed every 3 days, towels on request. Pool cleaned twice a week and checked daily, garden care twice a week, pest control twice a month. Electricity and water included.</dd></div>
           <div><dt data-i="td2t">Green season</dt><dd data-i="td2">50% prepayment to confirm, balance at check-in. Free cancellation up to 14 days before arrival. Within 14 days or no-show, the prepayment is kept.</dd></div>
           <div><dt data-i="td3t">Shoulder &amp; high season</dt><dd data-i="td3">50% prepayment to confirm, balance at check-in. The prepayment is non-refundable on cancellation or no-show. High season: minimum 5 nights.</dd></div>
-          <div><dt data-i="td8t">Longer stays</dt><dd data-i="td8">Green and shoulder nights: the public price is 4% lower from 7 nights and 8% lower from 14 nights. Partner Net does not change. A stay never costs more than a longer stay from the same date.</dd></div>
+          <div><dt data-i="td8t">Longer stays</dt><dd data-i="td8">Green and shoulder nights: the public price is 4% lower from 7 nights and 8% lower from 14 nights. A stay never costs more than a longer stay from the same date.</dd></div>
           <div><dt data-i="td4t">Peak, festive &amp; holidays</dt><dd data-i="td4">100% payment to confirm. Strictly non-refundable and non-amendable. Minimum stay: peak 5 nights, festive (17–21 Dec) 3 nights.</dd></div>
           <div><dt data-i="td5t">Check-in / out</dt><dd data-i="td5">Check-in from 15:00. Check-out by 12:00.</dd></div>
           <div><dt data-i="td6t">Security deposit</dt><dd data-i="td6">THB 3,000 or USD 100, refundable. With a pet, an additional THB 10,000.</dd></div>
@@ -1099,7 +1089,6 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <div><dt data-i="tm7t">Extra bed</dt><dd data-i="tm7">THB 1,000 per bed per night, on request.</dd></div>
           <div><dt data-i="tm4t">Services included</dt><dd data-i="tm4">Cleaning once a week, with bed linen and towels changed. Pool cleaned twice a week and checked daily. Garden care twice a week. Pest control twice a month.</dd></div>
           <div><dt data-i="tm5t">Utilities</dt><dd data-i="tm5">Paid separately. Electricity THB 8 per unit, water THB 50 per unit.</dd></div>
-          <div><dt data-i="tm6t">Commission</dt><dd data-i="tm6">1–2 months: your markup is the client price minus Net; at the public price it is 18% over Net (15% of the price). From 3 months: the client price is fixed and your commission is 10% of it, paid by Layantara as the client pays.</dd></div>
         </dl>
       </div>
       <div class="card term">
@@ -1109,7 +1098,6 @@ button.uc:hover{outline:2px solid var(--leaf);outline-offset:1px}
           <div><dt data-i="ty2t">Security deposit</dt><dd data-i="ty2">Two months' rent, refundable, due before check-in.</dd></div>
           <div><dt data-i="ty3t">Services included</dt><dd data-i="ty3">Same as monthly: cleaning and linen change once a week, pool twice a week, garden twice a week, pest control twice a month.</dd></div>
           <div><dt data-i="ty4t">Utilities</dt><dd data-i="ty4">Electricity THB 8 per unit, water THB 50 per unit.</dd></div>
-          <div><dt data-i="ty5t">Commission</dt><dd data-i="ty5">One month's rent, paid by Layantara.</dd></div>
           <div><dt data-i="ty6t">Extra discounts</dt><dd data-i="ty6">The 12-month rate is already the lowest; no further discounts.</dd></div>
         </dl>
       </div>
@@ -1197,21 +1185,18 @@ const VILLAS = [
  {id:'3gd8', name:'3BR Grand Deluxe G8', br:3, area:'402.6', img:'v43.jpg', gal:G('1DjD0I6vWMIXO6xytHRP4t3xJ12wuN3Wp'), d:[14200,15700,18500,23100,41400], m:[240000,330000,430000,200000],
   en:'The flagship Grand Deluxe villa and the largest villa in the current collection.', ru:'Флагманская категория Grand Deluxe и самая большая вилла в текущем коммерческом инвентаре.', th: 'วิลล่า Grand Deluxe ระดับเรือธง และเป็นวิลล่าที่ใหญ่ที่สุดในคอลเลกชันปัจจุบัน'}
 ];
-// Price source (decision 9 Oct 2026): Google Sheet "reservations_improved", tab "Price List" = single source of truth.
 // Pavel and Reyaa edit prices there; the refresh imports them (build_ssot.py -> rates.json -> RATES below).
 // d / m above are only a fallback copy of that tab (9 Oct 2026).
-// Ladder (decision 13 Oct 2026): price list = our floor (Google Sheet). Agent Net = price list + 10% (what the resort receives from an agent).
-// Public price = price list + 30% = agent Net + 18.2% (minimum for anyone in open channels). Agents set their own markup between Net and public.
 // Daily rates include VAT; monthly and 12-month rates are quoted without VAT and are grossed up by 7% here (rule 8 Oct 2026).
-const RATES = /*RATES*/{"asOf":"2026-10-15T07:01+07:00","cat":{"2gr":{"d":[5600,6200,7500,9500,16500],"m":[90000,120000,195000,80000]},"3gr":{"d":[8100,9000,10700,13500,23500],"m":[125000,170000,265000,115000]},"2sup":{"d":[6500,7200,8500,10500,18500],"m":[105000,145000,220000,95000]},"2gd":{"d":[7700,8500,10000,12500,22500],"m":[125000,175000,250000,115000]},"3sup":{"d":[8900,9900,11700,14500,25500],"m":[150000,210000,295000,140000]},"3gd15":{"d":[9700,10800,12700,16000,28000],"m":[180000,250000,340000,160000]},"3gd67":{"d":[13600,15000,17700,22100,39600],"m":[210000,285000,380000,180000]},"3gd8":{"d":[14200,15700,18500,23100,41400],"m":[240000,330000,430000,200000]}},"unit":{}}/*RATESEND*/;
+const RATES = /*RATES*/{"asOf":"2026-10-17T17:23+07:00","cat":{"2gr":{"d":[5600,6200,7500,9500,16500],"m":[90000,120000,195000,80000]},"3gr":{"d":[8100,9000,10700,13500,23500],"m":[125000,170000,265000,115000]},"2sup":{"d":[6500,7200,8500,10500,18500],"m":[105000,145000,220000,95000]},"2gd":{"d":[7700,8500,10000,12500,22500],"m":[125000,175000,250000,115000]},"3sup":{"d":[8900,9900,11700,14500,25500],"m":[150000,210000,295000,140000]},"3gd15":{"d":[9700,10800,12700,16000,28000],"m":[180000,250000,340000,160000]},"3gd67":{"d":[13600,15000,17700,22100,39600],"m":[210000,285000,380000,180000]},"3gd8":{"d":[14200,15700,18500,23100,41400],"m":[240000,330000,430000,200000]}},"unit":{}}/*RATESEND*/;
 const VAT = 0.07;
-const PUBLIC_MULT = 1.30;            // public / price list
-const AGENT_NET = 1.10;              // agent Net / price list (decision 13 Oct 2026: agent prices +10%, public unchanged)
-const AGENT_MK = PUBLIC_MULT / AGENT_NET; // public / agent Net ≈ 1.18
-const NET_K = 1 / PUBLIC_MULT;       // price list / public
-const FLOOR_MULT = 1;                // public price never below Net
+const PUBLIC_MULT = 1.30;
+const AGENT_NET = 1.10;
+const AGENT_MK = PUBLIC_MULT / AGENT_NET;
+const NET_K = 1 / PUBLIC_MULT;
+const FLOOR_MULT = 1;
 const REC_MULT = PUBLIC_MULT;        // default client price = public price
-const LEASE_NET = NET_K;             // 12-month lease: price list = public / 1.3
+const LEASE_NET = NET_K;
 const OWN_PUBLIC = PUBLIC_MULT;
 const applyRates = (o, src) => { const d = src.d.slice(), m = src.m.slice(); o.dList = d; o.mList = m; o.d = d.map(x => Math.round(x * PUBLIC_MULT)); o.m = m.map(x => Math.round(x * (1 + VAT) * PUBLIC_MULT)); return o; };
 VILLAS.forEach(v => applyRates(v, (RATES && RATES.cat && RATES.cat[v.id]) || v));
@@ -1496,14 +1481,9 @@ function renderSheet(){ const p = document.querySelector('#sheet .sheet-panel');
 function closeSheet(){ const el = document.getElementById('sheet'); if(el){ el.hidden = true; } document.documentElement.style.overflow = ''; }
 
 // Price one stay. mode: 'stay' (daily < 30 nights, monthly from 30) or 'lease' (12 months from ci).
-// Extra bed: THB 1,000 per bed per night for every stay type (owner decision 9 Oct 2026), no commission.
-// It is a service: added to the price, outside the partner commission and outside any commission-share discount.
 const EXTRA_BED = {night:1000};
-// Owner decisions 8–9 Oct 2026 (price source: Google Sheet Price List, see top):
 // - Stays of 30+ nights: peak nights (22 Dec–10 Jan) are charged at the daily peak rate less 30% (never below the monthly rate per night). Decision 8 Oct 2026.
 const PEAK_LONG_DISC = 0.30;
-// Length discounts (owner decision 9 Oct 2026): Net and the partner price never decrease with length.
-// The discount comes out of the markup only: it lowers the PUBLIC price, never below Net (the price list).
 // - Daily stays, green + shoulder nights only: public -4% from 7 nights, -8% from 14 nights.
 // - Stays of 30+ nights, monthly-rate part: public -4% from 90 nights, -8% from 180 nights.
 // - A stay never costs more than a longer stay from the same check-in (no cliff at 7/14/21/30/90/180 nights).
@@ -1512,9 +1492,9 @@ const LADDER_SEASONS = [0,1];
 // Long stays (decision 13 Oct 2026): 3 months -5%, 4-5 months -7%, 6+ months -10% off the sum of the seasonal monthly rates,
 // never below the 12-month rate per month; from 3 months peak/festive nights are billed at the monthly rate (no surcharge).
 const LONG_DISC = [[180,0.10],[120,0.07],[90,0.05]];
-const LONG_MIN = 90;                 // 3+ months: long-stay product (fixed client price, agent commission 10%)
-const LONG_COMM = 0.10;              // agent commission on 3+ month stays, % of the client price
-const LEASE_COMM = 1/12;             // 12-month lease: agent commission = one month's rent
+const LONG_MIN = 90;
+const LONG_COMM = 0.10;
+const LEASE_COMM = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
 function rentRaw(v, ci, nights){
@@ -1549,12 +1529,11 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     r.co = co; r.nights = nights;
     const raw = rentRaw(v, ci, nights), long = raw.long; r.kind = long?'monthly':'daily';
     r.segs = raw.segs;
-    // gross = full public price of the nights (sets Net); the cap keeps a stay no dearer than a longer one
     let gross = raw.gross, pubv = raw.rent, capT = 0;
     for(const t of TIERS){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
       if(alt.gross < gross){ gross = alt.gross; capT = t; } if(alt.rent < pubv) pubv = alt.rent; }
-    r.listNet = gross / PUBLIC_MULT;                          // price list = our floor
-    r.net = r.listNet * AGENT_NET;                            // agent Net
+    r.listNet = gross / PUBLIC_MULT;
+    r.net = r.listNet * AGENT_NET;
     r.longStay = nights >= LONG_MIN;
     r.public = Math.max(Math.min(pubv, gross), r.net * FLOOR_MULT);
     if(r.longStay) r.net = Math.max(r.public * (1 - LONG_COMM), r.listNet);   // 3+ months: agent earns 10% of the client price
@@ -1579,11 +1558,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
   r.rent = r.public; r.rentNet = r.net; r.rentList = r.listNet;
   r.public = r.rent + r.extra; r.net = r.rentNet + r.extra; r.list = r.rentList + r.extra;
   r.rec = r.rent;                                              // partner default: the public price
-  r.floor = r.rentNet;                                          // direct discounts never go below Net
-  // share >= 0: partner gives part of the commission (0 = public price, 1 = Net)
-  // share <= -1: direct client. -(1 + d) or -(3 + d) = public minus d, never below Net.
-  // share <= -5: our own channels (Sales desk, our posts, our client links). Public = price list + 30%,
-  // -(5 + d) = public minus d, never below the price list (decision 9 Oct 2026; agent Net +10% from 13 Oct 2026).
+  r.floor = r.rentNet;
   if(r.share <= -5){ const d = Math.min(Math.max(-r.share - 5, 0), 1), pub = r.rent;
     r.own = true; r.ownPublic = pub;
     r.price = Math.round(Math.max(pub * (1 - d), r.rentList)) + r.extra; }
@@ -1731,7 +1706,6 @@ function offerOptions(o){
 const DESK = {ru:'66954243332', en:'66961659119'};
 const REYAA_WA = '66961659119';
 
-// ---------- static UI translations (English is the markup itself) ----------
 const RU = {
  lUnit:'Вилла', unitNote:'Действует цена категории, если у виллы нет своей цены в прайсе. Оставьте «любую свободную» или выберите конкретную.', villasAv:'Виллы и наличие',
  navSearch:'Поиск', srEyebrow:'Шаг 1 · Поиск', srTitle:'Что свободно на даты клиента?', srLede:'Укажите даты и гостей. Сразу видны все категории: сколько вилл свободно, полная стоимость и условия оплаты. Нужные добавляются в предложение одним нажатием.', lBr:'Спальни', fAny:'Любые', lQty:'Сколько вилл нужно', lBud:'Бюджет, THB (необязательно)', tb0:'Поиск',
@@ -1747,7 +1721,7 @@ const RU = {
  s4t:'Забронируйте', s4p:'Когда клиент согласен, нажмите «Отправить запрос на бронь». Отдел бронирования подтвердит виллу и пришлёт реквизиты для оплаты вам, а не клиенту.', s4a:'Запрос на бронь →',
  safeTitle:'Ваш клиент остаётся вашим',
  safe1:'В предложении только ваше имя и телефон. Телефонов и почты Layantara в нём нет.',
- safe2:'Partner Net и ваша маржа видны только вам. В предложение они не попадают.',
+ safe2:'',
  safe3:'Локация отправляется простой меткой на карте, а не нашей карточкой компании. Ссылка на сайт курорта, где есть наши контакты, выключена, пока вы сами её не включите.',
  safe4:'Ничего из введённого здесь никуда не отправляется. Ваши данные сохраняются только в этом браузере, а Layantara увидит бронь, только когда вы сами отправите запрос.',
  ovEyebrow:'Что такое Layantara', ovTitle:'Простор, приватность и гибкие сроки в тихом Лаяне',
@@ -1768,11 +1742,11 @@ const RU = {
  gTitle:'Ближайшие 90 дней', lg3:'Почти всё свободно', lg2:'Есть свободные', lg1:'Последние виллы', lg0:'Всё занято', gNote:'Каждый квадрат — одна ночь. Нажмите на название категории, чтобы открыть её календарь ниже.',
  prev:'‹ Раньше', next:'Позже ›', cl1:'Свободно (сколько вилл свободно в эту ночь)', cl2:'Последняя вилла', cl3:'Всё занято', clear:'Сбросить', selQuote:'Рассчитать эти даты',
  rEyebrow:'Тарифы 2026–2027 · THB', rTitle:'Сезонные тарифы', rLede:'Для проживания до 30 ночей используйте посуточные тарифы. От 30 ночей — месячный тариф, а не посуточный × 30.',
- netT:'Показать Partner Net (конфиденциально)', tDaily:'Посуточно', tMonthly:'Помесячно', tAnnual:'Аренда на 12 месяцев',
- k1:'Публичная цена (Net + 18%)', k2:'Partner Net', k3:'Ваша маржа при публичной цене', k4:'Маржа, % от цены клиента', kNote:'В закрытой сделке цену для клиента можно снизить, но не ниже Partner Net. В открытых каналах (сайты, площадки, соцсети) не публикуйте цену ниже публичной. Partner Net конфиденциален и никогда не попадает в предложение клиенту.',
- qEyebrow:'Калькулятор', qTitle:'Рассчитайте проживание', qLede:'Выберите виллу и даты. Сезоны, месячный тариф от 30 ночей и условия оплаты применяются автоматически. Цифры с пометкой «только для партнёра» не покидают этот экран.',
+ netT:'', tDaily:'Посуточно', tMonthly:'Помесячно', tAnnual:'Аренда на 12 месяцев',
+ k1:'', k2:'', k3:'', k4:'', kNote:'',
+ qEyebrow:'Калькулятор', qTitle:'Рассчитайте проживание', qLede:'Выберите виллу и даты. Сезоны, месячный тариф от 30 ночей и условия оплаты применяются автоматически.',
  lVilla:'Категория виллы', lType:'Тип аренды', mStay:'Посуточно / помесячно', mLease:'Аренда на 12 месяцев', lIn:'Заезд', lOut:'Выезд', lGuests:'Гостей', lClient:'Имя клиента',
- lShare:'Какую часть комиссии отдать клиенту', lMarkup:'Ваша наценка к Partner Net, %', markupNote:'18% = наша публичная цена, минимум в открытых каналах (сайты, площадки, соцсети, групповые чаты). Ниже — только в личном сообщении клиенту и никогда ниже Net.', sh0:'0% · публичная цена', sh100:'100% · Partner Net',
+ lShare:'', lMarkup:'', markupNote:'', sh0:'0% · публичная цена', sh100:'',
  lYou:'Ваши данные · единственный контакт в предложении', lName:'Ваше имя', lCo:'Компания', lPh:'Ваш телефон / WhatsApp', lFx:'Курс: THB за 1 USD (необязательно)',
  oEyebrow:'Предложение клиенту', oTitle:'Отправьте в WhatsApp', oLede:'Справа — ровно то, что получит клиент. Выберите, что включить, и нажмите кнопку WhatsApp.',
  oLang:'Язык предложения', oInc:'Что включить', iBreak:'Цена по сезонам', iPhotos:'Ссылка на фото виллы', iVideo:'Ссылка на видео курорта',
@@ -1781,19 +1755,19 @@ const RU = {
  copy:'Копировать текст', edit:'Изменить текст', lEdit:'Правка перед отправкой (формат WhatsApp: *жирный*)', prevHead:'Предпросмотр · что увидит клиент',
  bookTag:'Партнёр → Layantara · клиенту не отправляется', bookTitle:'Клиент согласен? Отправьте запрос на бронь',
  bookP:'Откроется чат WhatsApp с отделом бронирования Layantara, уже с вашим именем, клиентом, виллой, датами и ценой. Отдел бронирования подтвердит виллу и пришлёт вам реквизиты для оплаты. Отправьте запрос до того, как брать оплату.',
- bookWarn:'Укажите своё имя и компанию в калькуляторе, чтобы отдел бронирования знал, что бронь ваша.',
+ bookWarn:'Укажите своё имя и компанию в блоке «Ваши данные» выше, чтобы отдел бронирования знал, что бронь ваша.',
  bookRu:'Запрос · Павел (русский / английский)', bookEn:'Запрос · Рейя (тайский / английский)',
  tEyebrow:'Условия бронирования', tTitle:'Что сказать клиенту до оплаты',
- td:'Посуточно', td1t:'Включено и обслуживание', td1:'Налоги, сервисный сбор и ежедневный завтрак. Уборка каждый день; смена постельного белья раз в 3 дня, полотенца по запросу. Чистка бассейна 2 раза в неделю и ежедневная проверка, уход за садом 2 раза в неделю, обработка от насекомых 2 раза в месяц. Электричество и вода включены.', td2t:'Зелёный сезон', td2:'Предоплата 50% для подтверждения, остаток при заезде. Бесплатная отмена не позднее чем за 14 дней до заезда. Позже или при неявке предоплата не возвращается.', td8t:'Длительное проживание', td8:'Ночи зелёного сезона и межсезонья: публичная цена ниже на 4% от 7 ночей и на 8% от 14 ночей. Partner Net не меняется. Проживание никогда не стоит дороже более длинного с той же даты.',
+ td:'Посуточно', td1t:'Включено и обслуживание', td1:'Налоги, сервисный сбор и ежедневный завтрак. Уборка каждый день; смена постельного белья раз в 3 дня, полотенца по запросу. Чистка бассейна 2 раза в неделю и ежедневная проверка, уход за садом 2 раза в неделю, обработка от насекомых 2 раза в месяц. Электричество и вода включены.', td2t:'Зелёный сезон', td2:'Предоплата 50% для подтверждения, остаток при заезде. Бесплатная отмена не позднее чем за 14 дней до заезда. Позже или при неявке предоплата не возвращается.', td8t:'Длительное проживание', td8:'Ночи зелёного сезона и межсезонья: публичная цена ниже на 4% от 7 ночей и на 8% от 14 ночей. Проживание никогда не стоит дороже более длинного с той же даты.',
  td3t:'Межсезонье и высокий сезон', td3:'Предоплата 50% для подтверждения, остаток при заезде. Предоплата не возвращается при отмене или неявке. Высокий сезон: минимум 5 ночей.',
  td4t:'Пик, праздники', td4:'100% оплата для подтверждения. Строго без возврата и без изменений. Минимум: пик 5 ночей, праздники (17–21 дек.) 3 ночи.',
  td7t:'Доп. кровать', td7:'1,000 THB за кровать в сутки, по запросу.', tm7t:'Доп. кровать', tm7:'1,000 THB за кровать в сутки, по запросу.', lBeds:'Доп. кровати', bedsNote:'1,000 THB за кровать в сутки',
  td5t:'Заезд / выезд', td5:'Заезд с 15:00. Выезд до 12:00.', td6t:'Залог (security deposit)', td6:'THB 3,000 или USD 100, возвращается. С питомцем — ещё THB 10,000.',
  tm:'Помесячно', tm1t:'Когда', tm1:'Проживание 30–89 ночей — по месячному тарифу (с НДС 7%); ночи пика (22 дек.–10 янв.) и праздников (17–21 дек.) — по дневному тарифу −30%. От 3 месяцев: месячный тариф каждого месяца проживания минус скидка за срок — 3 мес. −5%, 4–5 мес. −7%, 6 мес. −10%; не дешевле годового тарифа, без надбавки за пик.', tm2t:'Оплата', tm2:'1–2 месяца: 50% предоплата при бронировании (не возвращается), остаток до заезда. От 3 месяцев: первый месяц для брони (не возвращается), дальше помесячно — за 7 дней до начала каждого месяца; месяцы декабрь–февраль после оплаты не возвращаются; досрочный выезд — уведомление за 30 дней, иначе залог удерживается.',
  tm3t:'Залог (security deposit)', tm3:'THB 35,000 или USD 1,000, возвращается; от 6 месяцев — 1 месяц аренды. С питомцем — ещё THB 10,000.', tm4t:'Включено', tm4:'Уборка раз в неделю со сменой постельного белья и полотенец. Чистка бассейна 2 раза в неделю, ежедневная проверка. Уход за садом 2 раза в неделю. Обработка от насекомых 2 раза в месяц.',
- tm5t:'Коммунальные', tm5:'Оплачиваются отдельно. Электричество 8 THB/ед., вода 50 THB/ед.', tm6t:'Комиссия', tm6:'1–2 месяца: ваша наценка — цена клиента минус Net; при публичной цене 18% к Net (15% от цены). От 3 месяцев: цена клиента фиксированная, ваша комиссия — 10% от неё, Layantara выплачивает по мере оплат клиента.',
+ tm5t:'Коммунальные', tm5:'Оплачиваются отдельно. Электричество 8 THB/ед., вода 50 THB/ед.', tm6t:'', tm6:'',
  ty:'Аренда на 12 месяцев', ty1t:'Оплата', ty1:'Арендная плата за 1 месяц вперёд при подтверждении.', ty2t:'Залог', ty2:'Арендная плата за 2 месяца, возвращается, вносится до заезда.',
- ty3t:'Включено', ty3:'Как при помесячной: уборка и смена белья раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.', ty4t:'Коммунальные', ty4:'Электричество 8 THB/ед., вода 50 THB/ед.', ty5t:'Комиссия', ty5:'1 месяц аренды, выплачивает Layantara.',
+ ty3t:'Включено', ty3:'Как при помесячной: уборка и смена белья раз в неделю, бассейн и сад 2 раза в неделю, обработка от насекомых 2 раза в месяц.', ty4t:'Коммунальные', ty4:'Электричество 8 THB/ед., вода 50 THB/ед.', ty5t:'', ty5:'',
  ty6t:'Доп. скидки', ty6:'Годовой тариф уже самый низкий; дополнительных скидок нет.',
  ctEyebrow:'Только для партнёров', ctTitle:'Бронирование и просмотры', ctLede:'Эти номера — для вас. Пожалуйста, не пересылайте их клиентам. Подтверждайте наличие и условия у отдела бронирования до получения оплаты.',
  ct1:'Бронирование · Павел · русский / английский', ct2:'Бронирование · Рейя · тайский / английский', ct3:'Продажи · просмотр виллы', copyNum:'Скопировать номер',
@@ -1805,7 +1779,7 @@ const RU = {
  copyLink:'Скопировать ссылку', openOffer:'Открыть как клиент', pdfP:'Фирменный PDF: обложка, по странице на каждую виллу с фото, датами, ценой, условиями и кликабельными ссылками, и ваши контакты. Сохраните и прикрепите в WhatsApp или Telegram.',
  pdfEn:'PDF · English', pdfRu:'PDF · Русский', pdfOff:'Сохранение PDF недоступно в этом окне. Отправьте ссылку: в ней всё, что в PDF, плюс видео.', pdfWa:'Открыть чат клиента в WhatsApp',
  textP:'Всё предложение одним сообщением в WhatsApp — для клиентов, которые не любят открывать ссылки.', lBookOpt:'Вариант, который выбрал клиент',
- catEy:'Ваша персональная ссылка для клиентов', catTitle:'Пусть клиент выбирает сам', catP:'Одна ссылка с вашим именем. Клиент смотрит все категории вилл, выбирает даты, видит наличие и цены, отмечает одну или несколько вилл, добавляет особые пожелания и отправляет запрос вам в WhatsApp или Telegram. Цены — публичные.', catWarn:'Сначала укажите в калькуляторе своё имя и телефон, чтобы запросы клиентов приходили вам.',
+ catEy:'Ваша персональная ссылка для клиентов', catTitle:'Пусть клиент выбирает сам', catP:'Одна ссылка с вашим именем. Клиент смотрит все категории вилл, выбирает даты, видит наличие и цены, отмечает одну или несколько вилл, добавляет особые пожелания и отправляет запрос вам в WhatsApp или Telegram. Цены — публичные.', catWarn:'Сначала укажите имя и телефон в блоке «Ваши данные» выше, чтобы запросы клиентов приходили вам.',
  sText:'Короткое сообщение', sLink:'Страница-предложение', textP:'Обычное сообщение в WhatsApp с деталями брони. Отметьте, что в него включить.',
  mPrice:'Итоговая цена', mBreak:'Цена по сезонам', mResort:'Описание курорта', mDesc:'Описание виллы', mTerms:'Условия оплаты', mPhotos:'Ссылка на фото', mVideo:'Ссылка на видео', mMap:'Метка на карте', mLink:'Ссылка на страницу-предложение',
  oInc:'На странице-предложении и в PDF', lpT:'Что это за ссылка?',
@@ -1814,7 +1788,8 @@ const RU = {
  tb1:'Виллы', tb2:'Наличие', tb3:'Расчёт', tb4:'Отправить',
  foot1:'Layantara Villa Resort · Лаян, Пхукет · Гид для партнёров 2026–2027', foot2:'Цены в THB за виллу. Цены и наличие подтверждает отдел бронирования Layantara.'
 };
-const TH = {"lMarkup": "ส่วนบวกของคุณจาก Partner Net, %", "markupNote": "18% = ราคาสาธารณะของเรา ซึ่งเป็นราคาขั้นต่ำในช่องทางเปิด (เว็บไซต์ แพลตฟอร์ม โซเชียล กลุ่มแชท) ต่ำกว่านี้ได้เฉพาะในข้อความส่วนตัวถึงลูกค้า และห้ามต่ำกว่าเน็ต", "navSub": "VILLA RESORT · สำหรับพาร์ทเนอร์", "navSearch": "ค้นหา", "navHow": "วิธีใช้งาน", "navVillas": "วิลล่า", "navAvail": "ห้องว่าง", "navRates": "ราคา", "navTerms": "เงื่อนไข", "navQuote": "สร้างข้อเสนอ", "heroEyebrow": "คู่มือพาร์ทเนอร์ &amp; ราคา · 2026–2027", "heroTitle": "พูลวิลล่าส่วนตัวใกล้หาดลายัน ภูเก็ต", "heroSub": "วิลล่า 2 และ 3 ห้องนอน 39 หลัง ทุกหลังมีสระว่ายน้ำส่วนตัว เช็กห้องว่าง คำนวณราคา และส่งข้อเสนอพร้อมใช้ให้ลูกค้าทาง WhatsApp เป็นภาษาอังกฤษหรือรัสเซีย", "heroCta": "หาวิลล่าให้ลูกค้าของคุณ", "heroFilm": "ชมวิดีโอ", "heroHow": "วิธีใช้งาน", "st1": "พูลวิลล่าส่วนตัว", "st2": "ประเภทวิลล่า", "st3": "ห้องนอน", "st4": "m² พื้นที่รวม", "srEyebrow": "ขั้นตอนที่ 1 · ค้นหา", "srTitle": "มีอะไรว่างในวันที่ลูกค้าต้องการ", "srLede": "ใส่วันที่และจำนวนผู้เข้าพัก คุณจะเห็นทุกประเภทพร้อมกัน: จำนวนวิลล่าที่ว่าง ราคารวม และเงื่อนไขการชำระเงิน เพิ่มตัวเลือกที่ใช่ลงในข้อเสนอได้ในคลิกเดียว", "lIn": "เช็กอิน", "lOut": "เช็กเอาต์", "lGuests": "ผู้เข้าพัก", "lBr": "ห้องนอน", "fAny": "ทั้งหมด", "lQty": "จำนวนวิลล่าที่ต้องการ", "lBud": "งบประมาณ THB (ไม่บังคับ)", "howEyebrow": "วิธีใช้งาน", "howTitle": "จากคำถามถึงการจองใน 4 ขั้นตอน", "s1t": "ค้นหา", "s1p": "ใส่วันที่ จำนวนผู้เข้าพัก และจำนวนห้องนอน คุณจะเห็นทันทีว่ามีอะไรว่าง ราคารวม และเงื่อนไขการชำระเงิน หากไม่มีห้องว่าง ระบบจะแสดงวันที่ว่างที่ใกล้ที่สุด", "s1a": "เปิดการค้นหา →", "s2t": "เลือกและเพิ่ม", "s2p": "เพิ่ม 1–8 ตัวเลือกลงในข้อเสนอ: เลือกเป็นประเภทหรือวิลล่าเฉพาะหลัง ตัวสร้างข้อเสนอจะแสดงราคาแยกตามซีซั่น เตียงเสริม และการเช่า 12 เดือน", "s2a": "เปิดตัวสร้างข้อเสนอ →", "s3t": "ส่งข้อเสนอ", "s3p": "เลือกวิธีส่ง: ข้อความ WhatsApp สั้นๆ พร้อมรายละเอียดที่คุณเลือก ลิงก์หน้าข้อเสนอส่วนตัวพร้อมรูปภาพ วิดีโอ และปุ่มจอง หรือไฟล์ PDF ทุกแบบแสดงเฉพาะข้อมูลติดต่อของคุณ", "s3a": "ดูข้อเสนอ →", "s4t": "จอง", "s4p": "เมื่อลูกค้าตกลง กด “ส่งคำขอจอง” ฝ่ายสำรองห้องพักจะยืนยันวิลล่าและส่งรายละเอียดการชำระเงินให้คุณ ไม่ใช่ให้ลูกค้า", "s4a": "คำขอจอง →", "safeTitle": "ลูกค้าของคุณยังคงเป็นลูกค้าของคุณ", "safe1": "ข้อเสนอแสดงเฉพาะชื่อและเบอร์โทรของคุณ เบอร์โทรและอีเมลของ Layantara จะไม่ปรากฏในข้อเสนอ", "safe2": "Partner Net และกำไรของคุณแสดงเฉพาะบนหน้าจอของคุณ ไม่เคยรวมอยู่ในข้อเสนอ", "safe3": "ตำแหน่งที่ตั้งเป็นหมุดบนแผนที่ธรรมดา ไม่ใช่หน้าธุรกิจของเรา ลิงก์เว็บไซต์รีสอร์ตซึ่งแสดงข้อมูลติดต่อของเราจะปิดไว้ เว้นแต่คุณเปิดเอง", "safe4": "ข้อมูลที่คุณพิมพ์ที่นี่จะไม่ถูกส่งไปที่ใด ข้อมูลของคุณบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น และ Layantara จะเห็นการจองก็ต่อเมื่อคุณส่งคำขอเอง", "ovEyebrow": "Layantara คืออะไร", "ovTitle": "กว้างขวาง เป็นส่วนตัว และพักได้ยืดหยุ่น ในลายันที่เงียบสงบ", "ovLede": "Layantara เป็นรีสอร์ตที่มีรั้วรอบ มีวิลล่า 39 หลัง ทุกหลังมีสระว่ายน้ำส่วนตัว ตั้งอยู่ในสวนเขตร้อนใกล้หาดลายัน ใกล้ลากูน่าและบางเทา แต่ตัวรีสอร์ตเงียบสงบและร่มรื่น ผู้เข้าพักใช้ชีวิตที่นี่เหมือนอยู่บ้าน: มีครัวและสระของตัวเอง พร้อมทีมงานในรีสอร์ตที่ดูแลเรื่องในชีวิตประจำวัน", "c1": "ลากูน่า ภูเก็ต · 3 นาที", "c2": "หาดลายัน · 7 นาทีด้วยรถรับส่ง", "c3": "สนามบินภูเก็ต · 25 นาที", "f1": "สระว่ายน้ำส่วนตัวในทุกวิลล่า วิวสระหรือวิวสระและสวน", "f2": "2 ห้องนอน · 23", "f3": "3 ห้องนอน · 16", "f4": "แผนกต้อนรับ ร้านอาหาร และคอนเซียร์จ 24/7 ในรีสอร์ต", "f5": "พื้นที่ส่วนตัวมีรั้วรอบและรักษาความปลอดภัย พร้อมที่จอดรถส่วนตัว", "f6": "รับสัตว์เลี้ยง", "audEy": "เหมาะกับใครที่สุด", "a1t": "ครอบครัวที่มีเด็ก", "a1p": "สระอยู่ห่างจากห้องนอนเพียงไม่กี่ก้าว ภายในรีสอร์ตที่มีรั้วรอบ เด็กๆ ว่ายน้ำในสายตาพ่อแม่ ไม่ใช่ในสระโรงแรมที่แออัด มี 2 หรือ 3 ห้องนอนและครัว โดยไม่ต้องทำตามกฎแบบโรงแรม", "a2t": "สองครอบครัวหรือกลุ่มเพื่อน", "a2p": "วิลล่า 3 ห้องนอน พื้นที่สูงสุด 403 m²: ห้องนอนสำหรับทุกคู่ ห้องนั่งเล่นและสระร่วมกัน ต้องการพื้นที่มากขึ้น? จอง 2 หรือ 3 วิลล่าในรีสอร์ตเดียวกัน แล้วพักผ่อนด้วยกันได้", "a3t": "พักยาวและหนีหนาว", "a3p": "ราคารายเดือนและเช่า 12 เดือนแบบราคาคงที่ รวมทำความสะอาดรายสัปดาห์ ดูแลสระและสวน ค่าน้ำค่าไฟจ่ายตามมิเตอร์ มีบ้านในภูเก็ตโดยไม่ต้องซื้อ", "a4t": "คู่รัก", "a4p": "สระว่ายน้ำของคุณเอง แทนห้องโรงแรมที่มองเห็นสระส่วนกลาง วิลล่า 2 ห้องนอนเริ่มต้น THB 7,280 ต่อคืนสำหรับทั้งหลัง", "a5t": "รีทรีตและงานฉลอง", "a5p": "กลุ่มวิลล่าในพื้นที่ปิด มีร้านอาหารในรีสอร์ตและคอนเซียร์จดูแลการจัดการ: รีทรีตโยคะและเวลเนส ทริปทีม งานฉลองครอบครัว", "piEy": "ประเด็นสำหรับคุยกับลูกค้า", "pi10": "ใน 10 วินาที", "piCopy": "คัดลอก", "pi30": "ใน 30 วินาที", "objT": "คำตอบสำหรับข้อกังวลที่พบบ่อย", "vEyebrow": "คอลเลกชันวิลล่า", "vTitle": "8 ประเภท ทุกหลังมีสระว่ายน้ำส่วนตัว", "vLede": "ราคาที่แสดงเป็นราคาสาธารณะกรีนซีซั่นต่อวิลล่าต่อคืน ลิงก์แกลเลอรีแต่ละอันเปิดรูปภาพของประเภทนั้น", "fAll": "ทั้งหมด 39", "vNote": "รูปภาพแสดงแต่ละประเภท ปัดหรือใช้ลูกศรเพื่อดูเพิ่ม หรือเปิดแกลเลอรีรูปภาพทั้งหมด", "aEyebrow": "ห้องว่าง", "aTitle": "วิลล่าไหนว่าง และว่างเมื่อไร", "aLede": "ดึงข้อมูลจากระบบสำรองห้องพักของ Layantara การจองที่ยืนยันแล้วและรอยืนยันแสดงเป็นไม่ว่างทั้งคู่ แตะวันเช็กอิน แล้วแตะวันเช็กเอาต์ เพื่อคำนวณราคาวันที่นั้น", "gTitle": "ภาพรวม 90 วันข้างหน้า", "lg3": "ว่างเกือบทั้งหมด", "lg2": "ว่างบางส่วน", "lg1": "วิลล่าสุดท้าย", "lg0": "เต็ม", "gNote": "แต่ละช่องคือ 1 คืน แตะชื่อประเภทเพื่อเปิดปฏิทินด้านล่าง", "prev": "‹ ก่อนหน้า", "next": "ถัดไป ›", "cl1": "ว่าง (จำนวนวิลล่าที่ว่างในคืนนั้น)", "cl2": "วิลล่าสุดท้าย", "cl3": "เต็ม", "clear": "ล้าง", "selQuote": "คำนวณราคาวันที่นี้", "rEyebrow": "ราคา 2026–2027 · THB", "rTitle": "ราคาตามซีซั่น", "rLede": "สำหรับการเข้าพักน้อยกว่า 30 คืน ใช้ราคารายวัน ตั้งแต่ 30 คืนขึ้นไป ใช้ราคารายเดือน ห้ามใช้ราคารายวัน × 30", "netT": "แสดง Partner Net (ข้อมูลลับ)", "tDaily": "รายวัน", "tMonthly": "รายเดือน", "tAnnual": "เช่า 12 เดือน", "k1": "ราคาสาธารณะ (Net + 18%)", "k2": "Partner Net", "k3": "กำไรของคุณที่ราคาสาธารณะ", "k4": "กำไร คิดเป็น % ของราคาลูกค้า", "kNote": "ในดีลส่วนตัวคุณลดราคาให้ลูกค้าได้ แต่ห้ามต่ำกว่า Partner Net ในช่องทางเปิด (เว็บไซต์ แพลตฟอร์มประกาศ โซเชียลมีเดีย) ห้ามประกาศราคาต่ำกว่าราคาสาธารณะ ราคา Partner Net เป็นข้อมูลลับและไม่ปรากฏในข้อเสนอให้ลูกค้า", "qEyebrow": "ตัวสร้างข้อเสนอ", "qTitle": "คำนวณราคาการเข้าพัก", "qLede": "เลือกวิลล่าและวันที่ ระบบจะคำนวณซีซั่น ราคารายเดือนตั้งแต่ 30 คืน และเงื่อนไขการชำระเงินให้คุณ ตัวเลขที่มีป้าย “เฉพาะพาร์ทเนอร์” จะไม่ออกจากหน้าจอนี้", "lVilla": "ประเภทวิลล่า", "lUnit": "วิลล่า", "unitNote": "ใช้ราคาของประเภท เว้นแต่วิลล่านั้นมีราคาเฉพาะในตารางราคา เลือก “วิลล่าที่ว่างหลังใดก็ได้” หรือเลือกหลังที่ต้องการ", "villasAv": "วิลล่าและสถานะว่าง", "lType": "ประเภทการเช่า", "mStay": "พักรายวัน / รายเดือน", "mLease": "เช่า 12 เดือน", "lBeds": "เตียงเสริม", "bedsNote": "THB 1,000 ต่อเตียงต่อคืน", "lClient": "ชื่อลูกค้า", "lYou": "ข้อมูลของคุณ · แสดงในข้อเสนอเป็นช่องทางติดต่อเดียว", "lName": "ชื่อของคุณ", "lCo": "บริษัท", "lPh": "เบอร์โทร / WhatsApp ของคุณ", "lFx": "THB ต่อ 1 USD (ไม่บังคับ)", "oEyebrow": "ข้อเสนอสำหรับลูกค้า", "oTitle": "ส่งข้อเสนอ", "oLede": "เพิ่มวิลล่าหนึ่งหลังหรือมากกว่า แล้วส่งข้อเสนอเป็นลิงก์ PDF หรือข้อความ WhatsApp ไม่ว่าเลือกแบบใด ปุ่ม “จอง” และ “สอบถาม” ของลูกค้าจะส่งถึงคุณ", "oNo": "เลขที่ข้อเสนอ", "newOffer": "ข้อเสนอใหม่", "oVillas": "วิลล่าในข้อเสนอนี้", "addOpt": "+ เพิ่มการคำนวณปัจจุบัน", "basketNote": "สูงสุด 4 วิลล่าหรือตัวเลือกวันที่ หากยังไม่ได้เพิ่ม ระบบจะใช้การคำนวณปัจจุบัน", "oLang": "ภาษาของข้อเสนอ", "lValid": "ใช้ได้ถึง", "oInc": "ในหน้าข้อเสนอและใน PDF", "iBreak": "ราคาแยกตามซีซั่น", "iPhotos": "ลิงก์รูปวิลล่า", "iVideo": "วิดีโอรีสอร์ต", "iMap": "หมุดแผนที่<small>เฉพาะตำแหน่ง ไม่มีข้อมูลติดต่อ</small>", "iSite": "เว็บไซต์รีสอร์ต<small>แสดงข้อมูลติดต่อของ Layantara</small>", "lNote": "ข้อความส่วนตัว (ไม่บังคับ)", "lWa": "WhatsApp ของลูกค้า (ไม่บังคับ)", "lTg": "Telegram ของคุณ (ไม่บังคับ)", "waNote": "หากใส่เบอร์ลูกค้า WhatsApp จะเปิดแชทของคุณกับลูกค้าโดยตรง", "sText": "ข้อความสั้น", "sLink": "หน้าข้อเสนอ", "lpT": "ลิงก์นี้คืออะไร", "linkP": "ลิงก์นี้เปิดหน้าข้อเสนอส่วนตัวที่ทำขึ้นสำหรับลูกค้าของคุณ: วิลล่าที่คุณเลือกพร้อมแกลเลอรีรูปภาพ วันที่ ราคาและเงื่อนไข วิดีโอและบริการของรีสอร์ต รวมถึงวิลล่าอื่นที่ว่างในวันเดียวกัน หน้านี้ลงชื่อของคุณ ปุ่ม <b>จอง</b> และ <b>สอบถาม</b> จะเปิดแชท WhatsApp กับคุณ ไม่ใช่กับ Layantara ไม่ต้องล็อกอินหรือติดตั้งแอป เปิดได้บนทุกโทรศัพท์", "copyLink": "คัดลอกลิงก์", "openOffer": "เปิดดูแบบที่ลูกค้าเห็น", "prevHead": "ตัวอย่าง · สิ่งที่ลูกค้าของคุณเห็น", "pdfP": "PDF พร้อมแบรนด์: หน้าปก หนึ่งหน้าต่อวิลล่าพร้อมรูปภาพ วันที่ ราคา เงื่อนไข และลิงก์ที่คลิกได้ พร้อมข้อมูลติดต่อของคุณ บันทึกไฟล์แล้วแนบใน WhatsApp หรือ Telegram", "pdfEn": "บันทึก PDF · English", "pdfRu": "บันทึก PDF · Русский", "pdfOff": "ไม่สามารถบันทึก PDF ในมุมมองนี้ได้ ส่งลิงก์แทน: ลิงก์มีทุกอย่างที่อยู่ใน PDF พร้อมวิดีโอ", "pdfWa": "เปิดแชท WhatsApp ของลูกค้า", "textP": "ข้อความ WhatsApp ธรรมดาพร้อมรายละเอียดการจอง เลือกสิ่งที่ต้องการใส่", "mPrice": "ราคารวม", "mBreak": "ราคาแยกตามซีซั่น", "mResort": "คำอธิบายรีสอร์ต", "mDesc": "คำอธิบายวิลล่า", "mTerms": "เงื่อนไขการชำระเงิน", "mPhotos": "ลิงก์รูปภาพ", "mVideo": "ลิงก์วิดีโอ", "mMap": "หมุดแผนที่", "mLink": "ลิงก์หน้าข้อเสนอ", "copy": "คัดลอกข้อความ", "catEy": "ลิงก์ส่วนตัวสำหรับลูกค้าของคุณ", "catTitle": "ให้ลูกค้าเลือกเอง", "catP": "ลิงก์เดียวที่มีชื่อของคุณ ลูกค้าดูวิลล่าได้ทุกประเภท เลือกวันที่ ดูสถานะว่างและราคา เลือกวิลล่าหนึ่งหลังหรือหลายหลัง เพิ่มคำขอพิเศษ แล้วส่งคำขอถึงคุณทาง WhatsApp หรือ Telegram ราคาที่แสดงเป็นราคาสาธารณะ", "catWarn": "ใส่ชื่อและเบอร์โทรของคุณในตัวสร้างข้อเสนอก่อน เพื่อให้คำขอของลูกค้าส่งถึงคุณ", "bookTag": "พาร์ทเนอร์ → Layantara · ไม่ส่งถึงลูกค้า", "bookTitle": "ลูกค้าตกลงแล้ว? ส่งคำขอจอง", "bookP": "เปิดแชท WhatsApp กับฝ่ายสำรองห้องพักของ Layantara พร้อมกรอกเลขที่ข้อเสนอ ชื่อของคุณ ลูกค้า วิลล่า วันที่ และราคาไว้ให้ ฝ่ายสำรองห้องพักจะยืนยันวิลล่าและตอบกลับคุณพร้อมรายละเอียดการชำระเงิน ส่งคำขอก่อนรับชำระเงินใดๆ", "bookWarn": "ใส่ชื่อและบริษัทของคุณในตัวสร้างข้อเสนอ เพื่อให้ฝ่ายสำรองห้องพักรู้ว่าการจองนี้เป็นของคุณ", "lBookOpt": "ตัวเลือกที่ลูกค้าเลือก", "bookRu": "คำขอ · Pavel (รัสเซีย / อังกฤษ)", "bookEn": "คำขอ · Reyaa (ไทย / อังกฤษ)", "tEyebrow": "เงื่อนไขการจอง", "tTitle": "สิ่งที่ต้องแจ้งลูกค้าก่อนชำระเงิน", "td": "พักรายวัน", "td1t": "รวม", "td1": "ภาษีที่เกี่ยวข้อง ค่าบริการ และอาหารเช้าทุกวัน", "td2t": "กรีนซีซั่น", "td2": "ชำระเงินมัดจำ 50% เพื่อยืนยัน ยอดคงเหลือชำระเมื่อเช็กอิน ยกเลิกฟรีได้ถึง 14 วันก่อนเข้าพัก หากยกเลิกภายใน 14 วันหรือไม่มาเข้าพัก จะไม่คืนเงินมัดจำ", "td3t": "ชอลเดอร์ซีซั่น &amp; ไฮซีซั่น", "td3": "ชำระเงินมัดจำ 50% เพื่อยืนยัน ยอดคงเหลือชำระเมื่อเช็กอิน เงินมัดจำไม่คืนเงินเมื่อยกเลิกหรือไม่มาเข้าพัก ไฮซีซั่น: ขั้นต่ำ 5 คืน", "td8t": "พักนานขึ้น", "td8": "คืนในกรีนซีซั่นและชอลเดอร์ซีซั่น: ราคาสาธารณะลด 4% ตั้งแต่ 7 คืน และลด 8% ตั้งแต่ 14 คืน ราคาเน็ตพาร์ทเนอร์ไม่เปลี่ยน การพักที่สั้นกว่าจะไม่มีราคาสูงกว่าการพักที่ยาวกว่าซึ่งเริ่มวันเดียวกัน", "td4t": "พีคซีซั่น ช่วงเทศกาล &amp; วันหยุด", "td4": "ชำระเงิน 100% เพื่อยืนยัน ไม่คืนเงินและไม่สามารถแก้ไขได้ ขั้นต่ำ: พีคซีซั่น 5 คืน ช่วงเทศกาล (17–21 ธ.ค.) 3 คืน", "td5t": "เช็กอิน / เช็กเอาต์", "td5": "เช็กอินตั้งแต่ 15:00 น. เช็กเอาต์ภายใน 12:00 น.", "td6t": "เงินประกัน", "td6": "THB 3,000 หรือ USD 100 ได้รับคืน หากมีสัตว์เลี้ยง เพิ่มอีก THB 10,000", "td7t": "เตียงเสริม", "td7": "THB 1,000 ต่อเตียงต่อคืน ตามคำขอ", "tm": "พักรายเดือน", "tm1t": "เมื่อใช้", "tm1": "พัก 30–89 คืนใช้ราคารายเดือน (รวม VAT 7%) คืนพีค (22 ธ.ค.–10 ม.ค.) และเทศกาล (17–21 ธ.ค.) คิดราคารายวันลด 30% ตั้งแต่ 3 เดือน: ราคารายเดือนของแต่ละเดือนที่เข้าพัก หักส่วนลดตามระยะเวลา 3 เดือน −5% 4–5 เดือน −7% 6 เดือน −10% ไม่ต่ำกว่าราคาเช่า 12 เดือน ไม่มีค่าพีคเพิ่ม", "tm2t": "การชำระเงิน", "tm2": "1–2 เดือน: ชำระล่วงหน้า 50% เมื่อจอง (ไม่คืนเงิน) ยอดคงเหลือก่อนเช็กอิน ตั้งแต่ 3 เดือน: ชำระเดือนแรกเพื่อจอง (ไม่คืนเงิน) จากนั้นชำระรายเดือนก่อนเริ่มแต่ละเดือน 7 วัน เดือนธ.ค.–ก.พ. ที่ชำระแล้วไม่คืนเงิน ออกก่อนกำหนดต้องแจ้งล่วงหน้า 30 วัน มิฉะนั้นจะไม่คืนเงินประกัน", "tm3t": "เงินประกัน", "tm3": "THB 35,000 หรือ USD 1,000 ได้รับคืน ตั้งแต่ 6 เดือน เท่ากับค่าเช่า 1 เดือน หากมีสัตว์เลี้ยงเพิ่มอีก THB 10,000", "tm7t": "เตียงเสริม", "tm7": "THB 1,000 ต่อเตียงต่อคืน ตามคำขอ", "tm4t": "บริการที่รวมอยู่", "tm4": "ทำความสะอาดทุกสัปดาห์ ดูแลสระและสวนสัปดาห์ละ 2 ครั้ง กำจัดแมลงเดือนละ 2 ครั้ง", "tm5t": "ค่าน้ำค่าไฟ", "tm5": "ชำระแยกต่างหาก ค่าไฟ THB 8 ต่อหน่วย ค่าน้ำ THB 50 ต่อหน่วย", "tm6t": "ค่าคอมมิชชั่น", "tm6": "1–2 เดือน: ส่วนบวกของคุณคือราคาลูกค้าลบเน็ต ที่ราคาสาธารณะคือ 18% จากเน็ต (15% ของราคา) ตั้งแต่ 3 เดือน: ราคาลูกค้าคงที่ ค่าคอมมิชชั่นของคุณ 10% ของราคา Layantara จ่ายตามที่ลูกค้าชำระ", "ty": "เช่า 12 เดือน", "ty1t": "การชำระเงิน", "ty1": "ค่าเช่าล่วงหน้า 1 เดือนเมื่อยืนยัน", "ty2t": "เงินประกัน", "ty2": "ค่าเช่า 2 เดือน ได้รับคืน ชำระก่อนเช็กอิน", "ty3t": "บริการที่รวมอยู่", "ty3": "เหมือนรายเดือน: ทำความสะอาด ดูแลสระ สวน และกำจัดแมลง", "ty4t": "ค่าน้ำค่าไฟ", "ty4": "ค่าไฟ THB 8 ต่อหน่วย ค่าน้ำ THB 50 ต่อหน่วย", "ty5t": "ค่าคอมมิชชั่น", "ty5": "ค่าเช่า 1 เดือน Layantara เป็นผู้จ่าย", "ty6t": "ส่วนลดเพิ่มเติม", "ty6": "ราคาเช่า 12 เดือนเป็นราคาต่ำสุดแล้ว ไม่มีส่วนลดเพิ่มเติม", "ctEyebrow": "สำหรับพาร์ทเนอร์เท่านั้น", "ctTitle": "ฝ่ายสำรองห้องพักและการเยี่ยมชมสถานที่", "ctLede": "เบอร์เหล่านี้สำหรับคุณ กรุณาอย่าส่งต่อให้ลูกค้า ยืนยันสถานะว่างและเงื่อนไขสุดท้ายกับฝ่ายสำรองห้องพักก่อนรับชำระเงิน", "ct1": "ฝ่ายสำรองห้องพัก · Pavel · รัสเซีย / อังกฤษ", "copyNum": "คัดลอกเบอร์", "ct2": "ฝ่ายสำรองห้องพัก · Reyaa · ไทย / อังกฤษ", "ct3": "ฝ่ายขาย · เยี่ยมชมสถานที่", "filmFolder": "โฟลเดอร์วิดีโอรีสอร์ต", "playHere": "เล่นวิดีโอที่นี่", "foot1": "Layantara Villa Resort · ลายัน ภูเก็ต · คู่มือพาร์ทเนอร์ 2026–2027", "foot2": "ราคาเป็น THB ต่อวิลล่า ราคาและสถานะว่างต้องได้รับการยืนยันจากฝ่ายสำรองห้องพักของ Layantara", "tb0": "ค้นหา", "tb1": "วิลล่า", "tb2": "ห้องว่าง", "tb3": "ราคา", "tb4": "ส่ง"};
+Object.assign(RU, {prevSum:'Предпросмотр сообщения', moreAud:'Кому подходит и аргументы для клиента', calcSum:'Точный расчёт: конкретная вилла, доп. кровати, аренда на 12 месяцев', optSum:'Настройки предложения: язык, срок действия, что показать, ваша заметка', catSum:'Ваша ссылка-каталог: клиент сам выбирает виллы и даты'});
+const TH = {"lMarkup": "", "markupNote": "", "navSub": "VILLA RESORT · สำหรับพาร์ทเนอร์", "navSearch": "ค้นหา", "navHow": "วิธีใช้งาน", "navVillas": "วิลล่า", "navAvail": "ห้องว่าง", "navRates": "ราคา", "navTerms": "เงื่อนไข", "navQuote": "สร้างข้อเสนอ", "heroEyebrow": "คู่มือพาร์ทเนอร์ &amp; ราคา · 2026–2027", "heroTitle": "พูลวิลล่าส่วนตัวใกล้หาดลายัน ภูเก็ต", "heroSub": "วิลล่า 2 และ 3 ห้องนอน 39 หลัง ทุกหลังมีสระว่ายน้ำส่วนตัว เช็กห้องว่าง คำนวณราคา และส่งข้อเสนอพร้อมใช้ให้ลูกค้าทาง WhatsApp เป็นภาษาอังกฤษหรือรัสเซีย", "heroCta": "หาวิลล่าให้ลูกค้าของคุณ", "heroFilm": "ชมวิดีโอ", "heroHow": "วิธีใช้งาน", "st1": "พูลวิลล่าส่วนตัว", "st2": "ประเภทวิลล่า", "st3": "ห้องนอน", "st4": "m² พื้นที่รวม", "srEyebrow": "ขั้นตอนที่ 1 · ค้นหา", "srTitle": "มีอะไรว่างในวันที่ลูกค้าต้องการ", "srLede": "ใส่วันที่และจำนวนผู้เข้าพัก คุณจะเห็นทุกประเภทพร้อมกัน: จำนวนวิลล่าที่ว่าง ราคารวม และเงื่อนไขการชำระเงิน เพิ่มตัวเลือกที่ใช่ลงในข้อเสนอได้ในคลิกเดียว", "lIn": "เช็กอิน", "lOut": "เช็กเอาต์", "lGuests": "ผู้เข้าพัก", "lBr": "ห้องนอน", "fAny": "ทั้งหมด", "lQty": "จำนวนวิลล่าที่ต้องการ", "lBud": "งบประมาณ THB (ไม่บังคับ)", "howEyebrow": "วิธีใช้งาน", "howTitle": "จากคำถามถึงการจองใน 4 ขั้นตอน", "s1t": "ค้นหา", "s1p": "ใส่วันที่ จำนวนผู้เข้าพัก และจำนวนห้องนอน คุณจะเห็นทันทีว่ามีอะไรว่าง ราคารวม และเงื่อนไขการชำระเงิน หากไม่มีห้องว่าง ระบบจะแสดงวันที่ว่างที่ใกล้ที่สุด", "s1a": "เปิดการค้นหา →", "s2t": "เลือกและเพิ่ม", "s2p": "เพิ่ม 1–8 ตัวเลือกลงในข้อเสนอ: เลือกเป็นประเภทหรือวิลล่าเฉพาะหลัง ตัวสร้างข้อเสนอจะแสดงราคาแยกตามซีซั่น เตียงเสริม และการเช่า 12 เดือน", "s2a": "เปิดตัวสร้างข้อเสนอ →", "s3t": "ส่งข้อเสนอ", "s3p": "เลือกวิธีส่ง: ข้อความ WhatsApp สั้นๆ พร้อมรายละเอียดที่คุณเลือก ลิงก์หน้าข้อเสนอส่วนตัวพร้อมรูปภาพ วิดีโอ และปุ่มจอง หรือไฟล์ PDF ทุกแบบแสดงเฉพาะข้อมูลติดต่อของคุณ", "s3a": "ดูข้อเสนอ →", "s4t": "จอง", "s4p": "เมื่อลูกค้าตกลง กด “ส่งคำขอจอง” ฝ่ายสำรองห้องพักจะยืนยันวิลล่าและส่งรายละเอียดการชำระเงินให้คุณ ไม่ใช่ให้ลูกค้า", "s4a": "คำขอจอง →", "safeTitle": "ลูกค้าของคุณยังคงเป็นลูกค้าของคุณ", "safe1": "ข้อเสนอแสดงเฉพาะชื่อและเบอร์โทรของคุณ เบอร์โทรและอีเมลของ Layantara จะไม่ปรากฏในข้อเสนอ", "safe2": "", "safe3": "ตำแหน่งที่ตั้งเป็นหมุดบนแผนที่ธรรมดา ไม่ใช่หน้าธุรกิจของเรา ลิงก์เว็บไซต์รีสอร์ตซึ่งแสดงข้อมูลติดต่อของเราจะปิดไว้ เว้นแต่คุณเปิดเอง", "safe4": "ข้อมูลที่คุณพิมพ์ที่นี่จะไม่ถูกส่งไปที่ใด ข้อมูลของคุณบันทึกไว้ในเบราว์เซอร์นี้เท่านั้น และ Layantara จะเห็นการจองก็ต่อเมื่อคุณส่งคำขอเอง", "ovEyebrow": "Layantara คืออะไร", "ovTitle": "กว้างขวาง เป็นส่วนตัว และพักได้ยืดหยุ่น ในลายันที่เงียบสงบ", "ovLede": "Layantara เป็นรีสอร์ตที่มีรั้วรอบ มีวิลล่า 39 หลัง ทุกหลังมีสระว่ายน้ำส่วนตัว ตั้งอยู่ในสวนเขตร้อนใกล้หาดลายัน ใกล้ลากูน่าและบางเทา แต่ตัวรีสอร์ตเงียบสงบและร่มรื่น ผู้เข้าพักใช้ชีวิตที่นี่เหมือนอยู่บ้าน: มีครัวและสระของตัวเอง พร้อมทีมงานในรีสอร์ตที่ดูแลเรื่องในชีวิตประจำวัน", "c1": "ลากูน่า ภูเก็ต · 3 นาที", "c2": "หาดลายัน · 7 นาทีด้วยรถรับส่ง", "c3": "สนามบินภูเก็ต · 25 นาที", "f1": "สระว่ายน้ำส่วนตัวในทุกวิลล่า วิวสระหรือวิวสระและสวน", "f2": "2 ห้องนอน · 23", "f3": "3 ห้องนอน · 16", "f4": "แผนกต้อนรับ ร้านอาหาร และคอนเซียร์จ 24/7 ในรีสอร์ต", "f5": "พื้นที่ส่วนตัวมีรั้วรอบและรักษาความปลอดภัย พร้อมที่จอดรถส่วนตัว", "f6": "รับสัตว์เลี้ยง", "audEy": "เหมาะกับใครที่สุด", "a1t": "ครอบครัวที่มีเด็ก", "a1p": "สระอยู่ห่างจากห้องนอนเพียงไม่กี่ก้าว ภายในรีสอร์ตที่มีรั้วรอบ เด็กๆ ว่ายน้ำในสายตาพ่อแม่ ไม่ใช่ในสระโรงแรมที่แออัด มี 2 หรือ 3 ห้องนอนและครัว โดยไม่ต้องทำตามกฎแบบโรงแรม", "a2t": "สองครอบครัวหรือกลุ่มเพื่อน", "a2p": "วิลล่า 3 ห้องนอน พื้นที่สูงสุด 403 m²: ห้องนอนสำหรับทุกคู่ ห้องนั่งเล่นและสระร่วมกัน ต้องการพื้นที่มากขึ้น? จอง 2 หรือ 3 วิลล่าในรีสอร์ตเดียวกัน แล้วพักผ่อนด้วยกันได้", "a3t": "พักยาวและหนีหนาว", "a3p": "ราคารายเดือนและเช่า 12 เดือนแบบราคาคงที่ รวมทำความสะอาดรายสัปดาห์ ดูแลสระและสวน ค่าน้ำค่าไฟจ่ายตามมิเตอร์ มีบ้านในภูเก็ตโดยไม่ต้องซื้อ", "a4t": "คู่รัก", "a4p": "สระว่ายน้ำของคุณเอง แทนห้องโรงแรมที่มองเห็นสระส่วนกลาง วิลล่า 2 ห้องนอนเริ่มต้น THB 7,280 ต่อคืนสำหรับทั้งหลัง", "a5t": "รีทรีตและงานฉลอง", "a5p": "กลุ่มวิลล่าในพื้นที่ปิด มีร้านอาหารในรีสอร์ตและคอนเซียร์จดูแลการจัดการ: รีทรีตโยคะและเวลเนส ทริปทีม งานฉลองครอบครัว", "piEy": "ประเด็นสำหรับคุยกับลูกค้า", "pi10": "ใน 10 วินาที", "piCopy": "คัดลอก", "pi30": "ใน 30 วินาที", "objT": "คำตอบสำหรับข้อกังวลที่พบบ่อย", "vEyebrow": "คอลเลกชันวิลล่า", "vTitle": "8 ประเภท ทุกหลังมีสระว่ายน้ำส่วนตัว", "vLede": "ราคาที่แสดงเป็นราคาสาธารณะกรีนซีซั่นต่อวิลล่าต่อคืน ลิงก์แกลเลอรีแต่ละอันเปิดรูปภาพของประเภทนั้น", "fAll": "ทั้งหมด 39", "vNote": "รูปภาพแสดงแต่ละประเภท ปัดหรือใช้ลูกศรเพื่อดูเพิ่ม หรือเปิดแกลเลอรีรูปภาพทั้งหมด", "aEyebrow": "ห้องว่าง", "aTitle": "วิลล่าไหนว่าง และว่างเมื่อไร", "aLede": "ดึงข้อมูลจากระบบสำรองห้องพักของ Layantara การจองที่ยืนยันแล้วและรอยืนยันแสดงเป็นไม่ว่างทั้งคู่ แตะวันเช็กอิน แล้วแตะวันเช็กเอาต์ เพื่อคำนวณราคาวันที่นั้น", "gTitle": "ภาพรวม 90 วันข้างหน้า", "lg3": "ว่างเกือบทั้งหมด", "lg2": "ว่างบางส่วน", "lg1": "วิลล่าสุดท้าย", "lg0": "เต็ม", "gNote": "แต่ละช่องคือ 1 คืน แตะชื่อประเภทเพื่อเปิดปฏิทินด้านล่าง", "prev": "‹ ก่อนหน้า", "next": "ถัดไป ›", "cl1": "ว่าง (จำนวนวิลล่าที่ว่างในคืนนั้น)", "cl2": "วิลล่าสุดท้าย", "cl3": "เต็ม", "clear": "ล้าง", "selQuote": "คำนวณราคาวันที่นี้", "rEyebrow": "ราคา 2026–2027 · THB", "rTitle": "ราคาตามซีซั่น", "rLede": "สำหรับการเข้าพักน้อยกว่า 30 คืน ใช้ราคารายวัน ตั้งแต่ 30 คืนขึ้นไป ใช้ราคารายเดือน ห้ามใช้ราคารายวัน × 30", "netT": "", "tDaily": "รายวัน", "tMonthly": "รายเดือน", "tAnnual": "เช่า 12 เดือน", "k1": "", "k2": "", "k3": "", "k4": "", "kNote": "", "qEyebrow": "ตัวสร้างข้อเสนอ", "qTitle": "คำนวณราคาการเข้าพัก", "qLede": "เลือกวิลล่าและวันที่ ระบบจะคำนวณซีซั่น ราคารายเดือนตั้งแต่ 30 คืน และเงื่อนไขการชำระเงินให้คุณ", "lVilla": "ประเภทวิลล่า", "lUnit": "วิลล่า", "unitNote": "ใช้ราคาของประเภท เว้นแต่วิลล่านั้นมีราคาเฉพาะในตารางราคา เลือก “วิลล่าที่ว่างหลังใดก็ได้” หรือเลือกหลังที่ต้องการ", "villasAv": "วิลล่าและสถานะว่าง", "lType": "ประเภทการเช่า", "mStay": "พักรายวัน / รายเดือน", "mLease": "เช่า 12 เดือน", "lBeds": "เตียงเสริม", "bedsNote": "THB 1,000 ต่อเตียงต่อคืน", "lClient": "ชื่อลูกค้า", "lYou": "ข้อมูลของคุณ · แสดงในข้อเสนอเป็นช่องทางติดต่อเดียว", "lName": "ชื่อของคุณ", "lCo": "บริษัท", "lPh": "เบอร์โทร / WhatsApp ของคุณ", "lFx": "THB ต่อ 1 USD (ไม่บังคับ)", "oEyebrow": "ข้อเสนอสำหรับลูกค้า", "oTitle": "ส่งข้อเสนอ", "oLede": "เพิ่มวิลล่าหนึ่งหลังหรือมากกว่า แล้วส่งข้อเสนอเป็นลิงก์ PDF หรือข้อความ WhatsApp ไม่ว่าเลือกแบบใด ปุ่ม “จอง” และ “สอบถาม” ของลูกค้าจะส่งถึงคุณ", "oNo": "เลขที่ข้อเสนอ", "newOffer": "ข้อเสนอใหม่", "oVillas": "วิลล่าในข้อเสนอนี้", "addOpt": "+ เพิ่มการคำนวณปัจจุบัน", "basketNote": "สูงสุด 4 วิลล่าหรือตัวเลือกวันที่ หากยังไม่ได้เพิ่ม ระบบจะใช้การคำนวณปัจจุบัน", "oLang": "ภาษาของข้อเสนอ", "lValid": "ใช้ได้ถึง", "oInc": "ในหน้าข้อเสนอและใน PDF", "iBreak": "ราคาแยกตามซีซั่น", "iPhotos": "ลิงก์รูปวิลล่า", "iVideo": "วิดีโอรีสอร์ต", "iMap": "หมุดแผนที่<small>เฉพาะตำแหน่ง ไม่มีข้อมูลติดต่อ</small>", "iSite": "เว็บไซต์รีสอร์ต<small>แสดงข้อมูลติดต่อของ Layantara</small>", "lNote": "ข้อความส่วนตัว (ไม่บังคับ)", "lWa": "WhatsApp ของลูกค้า (ไม่บังคับ)", "lTg": "Telegram ของคุณ (ไม่บังคับ)", "waNote": "หากใส่เบอร์ลูกค้า WhatsApp จะเปิดแชทของคุณกับลูกค้าโดยตรง", "sText": "ข้อความสั้น", "sLink": "หน้าข้อเสนอ", "lpT": "ลิงก์นี้คืออะไร", "linkP": "ลิงก์นี้เปิดหน้าข้อเสนอส่วนตัวที่ทำขึ้นสำหรับลูกค้าของคุณ: วิลล่าที่คุณเลือกพร้อมแกลเลอรีรูปภาพ วันที่ ราคาและเงื่อนไข วิดีโอและบริการของรีสอร์ต รวมถึงวิลล่าอื่นที่ว่างในวันเดียวกัน หน้านี้ลงชื่อของคุณ ปุ่ม <b>จอง</b> และ <b>สอบถาม</b> จะเปิดแชท WhatsApp กับคุณ ไม่ใช่กับ Layantara ไม่ต้องล็อกอินหรือติดตั้งแอป เปิดได้บนทุกโทรศัพท์", "copyLink": "คัดลอกลิงก์", "openOffer": "เปิดดูแบบที่ลูกค้าเห็น", "prevHead": "ตัวอย่าง · สิ่งที่ลูกค้าของคุณเห็น", "pdfP": "PDF พร้อมแบรนด์: หน้าปก หนึ่งหน้าต่อวิลล่าพร้อมรูปภาพ วันที่ ราคา เงื่อนไข และลิงก์ที่คลิกได้ พร้อมข้อมูลติดต่อของคุณ บันทึกไฟล์แล้วแนบใน WhatsApp หรือ Telegram", "pdfEn": "บันทึก PDF · English", "pdfRu": "บันทึก PDF · Русский", "pdfOff": "ไม่สามารถบันทึก PDF ในมุมมองนี้ได้ ส่งลิงก์แทน: ลิงก์มีทุกอย่างที่อยู่ใน PDF พร้อมวิดีโอ", "pdfWa": "เปิดแชท WhatsApp ของลูกค้า", "textP": "ข้อความ WhatsApp ธรรมดาพร้อมรายละเอียดการจอง เลือกสิ่งที่ต้องการใส่", "mPrice": "ราคารวม", "mBreak": "ราคาแยกตามซีซั่น", "mResort": "คำอธิบายรีสอร์ต", "mDesc": "คำอธิบายวิลล่า", "mTerms": "เงื่อนไขการชำระเงิน", "mPhotos": "ลิงก์รูปภาพ", "mVideo": "ลิงก์วิดีโอ", "mMap": "หมุดแผนที่", "mLink": "ลิงก์หน้าข้อเสนอ", "copy": "คัดลอกข้อความ", "catEy": "ลิงก์ส่วนตัวสำหรับลูกค้าของคุณ", "catTitle": "ให้ลูกค้าเลือกเอง", "catP": "ลิงก์เดียวที่มีชื่อของคุณ ลูกค้าดูวิลล่าได้ทุกประเภท เลือกวันที่ ดูสถานะว่างและราคา เลือกวิลล่าหนึ่งหลังหรือหลายหลัง เพิ่มคำขอพิเศษ แล้วส่งคำขอถึงคุณทาง WhatsApp หรือ Telegram ราคาที่แสดงเป็นราคาสาธารณะ", "catWarn": "กรอกชื่อและเบอร์โทรในส่วน “ข้อมูลของคุณ” ด้านบนก่อน เพื่อให้คำขอของลูกค้าส่งถึงคุณ", "bookTag": "พาร์ทเนอร์ → Layantara · ไม่ส่งถึงลูกค้า", "bookTitle": "ลูกค้าตกลงแล้ว? ส่งคำขอจอง", "bookP": "เปิดแชท WhatsApp กับฝ่ายสำรองห้องพักของ Layantara พร้อมกรอกเลขที่ข้อเสนอ ชื่อของคุณ ลูกค้า วิลล่า วันที่ และราคาไว้ให้ ฝ่ายสำรองห้องพักจะยืนยันวิลล่าและตอบกลับคุณพร้อมรายละเอียดการชำระเงิน ส่งคำขอก่อนรับชำระเงินใดๆ", "bookWarn": "กรอกชื่อและบริษัทของคุณในส่วน “ข้อมูลของคุณ” ด้านบน เพื่อให้ฝ่ายจองทราบว่าเป็นการจองของคุณ", "lBookOpt": "ตัวเลือกที่ลูกค้าเลือก", "bookRu": "คำขอ · Pavel (รัสเซีย / อังกฤษ)", "bookEn": "คำขอ · Reyaa (ไทย / อังกฤษ)", "tEyebrow": "เงื่อนไขการจอง", "tTitle": "สิ่งที่ต้องแจ้งลูกค้าก่อนชำระเงิน", "td": "พักรายวัน", "td1t": "รวม", "td1": "ภาษีที่เกี่ยวข้อง ค่าบริการ และอาหารเช้าทุกวัน", "td2t": "กรีนซีซั่น", "td2": "ชำระเงินมัดจำ 50% เพื่อยืนยัน ยอดคงเหลือชำระเมื่อเช็กอิน ยกเลิกฟรีได้ถึง 14 วันก่อนเข้าพัก หากยกเลิกภายใน 14 วันหรือไม่มาเข้าพัก จะไม่คืนเงินมัดจำ", "td3t": "ชอลเดอร์ซีซั่น &amp; ไฮซีซั่น", "td3": "ชำระเงินมัดจำ 50% เพื่อยืนยัน ยอดคงเหลือชำระเมื่อเช็กอิน เงินมัดจำไม่คืนเงินเมื่อยกเลิกหรือไม่มาเข้าพัก ไฮซีซั่น: ขั้นต่ำ 5 คืน", "td8t": "พักนานขึ้น", "td8": "คืนในกรีนซีซั่นและชอลเดอร์ซีซั่น: ราคาสาธารณะลด 4% ตั้งแต่ 7 คืน และลด 8% ตั้งแต่ 14 คืน การพักที่สั้นกว่าจะไม่มีราคาสูงกว่าการพักที่ยาวกว่าซึ่งเริ่มวันเดียวกัน", "td4t": "พีคซีซั่น ช่วงเทศกาล &amp; วันหยุด", "td4": "ชำระเงิน 100% เพื่อยืนยัน ไม่คืนเงินและไม่สามารถแก้ไขได้ ขั้นต่ำ: พีคซีซั่น 5 คืน ช่วงเทศกาล (17–21 ธ.ค.) 3 คืน", "td5t": "เช็กอิน / เช็กเอาต์", "td5": "เช็กอินตั้งแต่ 15:00 น. เช็กเอาต์ภายใน 12:00 น.", "td6t": "เงินประกัน", "td6": "THB 3,000 หรือ USD 100 ได้รับคืน หากมีสัตว์เลี้ยง เพิ่มอีก THB 10,000", "td7t": "เตียงเสริม", "td7": "THB 1,000 ต่อเตียงต่อคืน ตามคำขอ", "tm": "พักรายเดือน", "tm1t": "เมื่อใช้", "tm1": "พัก 30–89 คืนใช้ราคารายเดือน (รวม VAT 7%) คืนพีค (22 ธ.ค.–10 ม.ค.) และเทศกาล (17–21 ธ.ค.) คิดราคารายวันลด 30% ตั้งแต่ 3 เดือน: ราคารายเดือนของแต่ละเดือนที่เข้าพัก หักส่วนลดตามระยะเวลา 3 เดือน −5% 4–5 เดือน −7% 6 เดือน −10% ไม่ต่ำกว่าราคาเช่า 12 เดือน ไม่มีค่าพีคเพิ่ม", "tm2t": "การชำระเงิน", "tm2": "1–2 เดือน: ชำระล่วงหน้า 50% เมื่อจอง (ไม่คืนเงิน) ยอดคงเหลือก่อนเช็กอิน ตั้งแต่ 3 เดือน: ชำระเดือนแรกเพื่อจอง (ไม่คืนเงิน) จากนั้นชำระรายเดือนก่อนเริ่มแต่ละเดือน 7 วัน เดือนธ.ค.–ก.พ. ที่ชำระแล้วไม่คืนเงิน ออกก่อนกำหนดต้องแจ้งล่วงหน้า 30 วัน มิฉะนั้นจะไม่คืนเงินประกัน", "tm3t": "เงินประกัน", "tm3": "THB 35,000 หรือ USD 1,000 ได้รับคืน ตั้งแต่ 6 เดือน เท่ากับค่าเช่า 1 เดือน หากมีสัตว์เลี้ยงเพิ่มอีก THB 10,000", "tm7t": "เตียงเสริม", "tm7": "THB 1,000 ต่อเตียงต่อคืน ตามคำขอ", "tm4t": "บริการที่รวมอยู่", "tm4": "ทำความสะอาดทุกสัปดาห์ ดูแลสระและสวนสัปดาห์ละ 2 ครั้ง กำจัดแมลงเดือนละ 2 ครั้ง", "tm5t": "ค่าน้ำค่าไฟ", "tm5": "ชำระแยกต่างหาก ค่าไฟ THB 8 ต่อหน่วย ค่าน้ำ THB 50 ต่อหน่วย", "tm6t": "", "tm6": "", "ty": "เช่า 12 เดือน", "ty1t": "การชำระเงิน", "ty1": "ค่าเช่าล่วงหน้า 1 เดือนเมื่อยืนยัน", "ty2t": "เงินประกัน", "ty2": "ค่าเช่า 2 เดือน ได้รับคืน ชำระก่อนเช็กอิน", "ty3t": "บริการที่รวมอยู่", "ty3": "เหมือนรายเดือน: ทำความสะอาด ดูแลสระ สวน และกำจัดแมลง", "ty4t": "ค่าน้ำค่าไฟ", "ty4": "ค่าไฟ THB 8 ต่อหน่วย ค่าน้ำ THB 50 ต่อหน่วย", "ty5t": "", "ty5": "", "ty6t": "ส่วนลดเพิ่มเติม", "ty6": "ราคาเช่า 12 เดือนเป็นราคาต่ำสุดแล้ว ไม่มีส่วนลดเพิ่มเติม", "ctEyebrow": "สำหรับพาร์ทเนอร์เท่านั้น", "ctTitle": "ฝ่ายสำรองห้องพักและการเยี่ยมชมสถานที่", "ctLede": "เบอร์เหล่านี้สำหรับคุณ กรุณาอย่าส่งต่อให้ลูกค้า ยืนยันสถานะว่างและเงื่อนไขสุดท้ายกับฝ่ายสำรองห้องพักก่อนรับชำระเงิน", "ct1": "ฝ่ายสำรองห้องพัก · Pavel · รัสเซีย / อังกฤษ", "copyNum": "คัดลอกเบอร์", "ct2": "ฝ่ายสำรองห้องพัก · Reyaa · ไทย / อังกฤษ", "ct3": "ฝ่ายขาย · เยี่ยมชมสถานที่", "filmFolder": "โฟลเดอร์วิดีโอรีสอร์ต", "playHere": "เล่นวิดีโอที่นี่", "foot1": "Layantara Villa Resort · ลายัน ภูเก็ต · คู่มือพาร์ทเนอร์ 2026–2027", "foot2": "ราคาเป็น THB ต่อวิลล่า ราคาและสถานะว่างต้องได้รับการยืนยันจากฝ่ายสำรองห้องพักของ Layantara", "tb0": "ค้นหา", "tb1": "วิลล่า", "tb2": "ห้องว่าง", "tb3": "ราคา", "tb4": "ส่ง"};
 const STATIC = Array.from(document.querySelectorAll('[data-i],[data-ih]'));
 STATIC.forEach(el => el.dataset.en = el.innerHTML);
 function applyStatic(){
@@ -1833,11 +1808,11 @@ function applyStatic(){
 // ---------- dynamic UI strings ----------
 const D = {
  en:{bedrooms:'bedrooms', pool:'Private pool', from:'From', night:'/ night', gallery:'Photo gallery', quote:'Price this villa', villa:'villa', villas:'villas',
-   pub:'Public rate, THB per villa', net:'Partner Net, THB per villa', villaCol:'Villa', perNight:'/ night', perMonth:'/ month',
+   pub:'Public rate, THB per villa', net:'Public rate, THB per villa', villaCol:'Villa', perNight:'/ night', perMonth:'/ month',
    dailyNote:'Includes applicable taxes, service charge and daily breakfast. Minimum stay: High and Peak 5 nights, festive 3 nights.',
-   monthNote:'For stays of 30+ nights. Public monthly rates incl. 7% VAT. 1–2 months: public = Net + 18%. From 3 months: −5% / −7% / −10% for 3 / 4–5 / 6 months, fixed client price, your commission 10%. Below public only in a private message to your client. Utilities are extra: electricity THB 8/unit, water THB 50/unit.',
-   leaseNote:"Prices include 7% VAT. Your commission is one month's rent, paid by Layantara. The client pays one month in advance and a two-month refundable security deposit.",
-   rentM:'Rent / month', netM:'Net / month', yearT:'Year total', yourComm:'Your commission', allGD:'3BR Grand Deluxe (all G1–G8)',
+   monthNote:'For stays of 30+ nights. Monthly rates incl. 7% VAT. From 3 months: −5% / −7% / −10% for 3 / 4–5 / 6 months, never below the 12-month rate. Utilities are extra: electricity THB 8/unit, water THB 50/unit.',
+   leaseNote:"Prices include 7% VAT. The client pays one month in advance and a two-month refundable security deposit. Utilities are extra: electricity THB 8/unit, water THB 50/unit.",
+   rentM:'Rent / month', netM:'Rent / month', yearT:'Year total', yourComm:'', allGD:'3BR Grand Deluxe (all G1–G8)',
    wd:['Mo','Tu','We','Th','Fr','Sa','Su'], free:'available', full:'full', of:'of',
    selNone:'Tap a check-in date.', selA:d=>`Check-in ${d}. Now tap the check-out date.`, nightsW:n=>`${n} night${n>1?'s':''}`,
    selOk:(f,n)=>`${f} of ${n} available for the whole stay`, selNo:'no villa in this category is available for every night',
@@ -1846,15 +1821,15 @@ const D = {
    avOk:(f,n,d)=>`Available: ${f} of ${n} ${n===1?'villa':'villas'} available for every night of this stay (as of ${d}).`,
    avNo:(v,d)=>`No ${v} villa is available for all of these nights (as of ${d}). Available instead:`, avNone:'Try other dates in the availability calendar.',
    staleW:a=>`This availability is ${a} days old. Check with Reservations before sending the offer.`,
-   past:'Check-in is in the past. Choose a future date.', minP:'Peak dates (22 Dec–10 Jan) need a minimum stay of 5 nights.', minE:'Festive dates (17–21 Dec) need a minimum stay of 3 nights.', minH:'High season needs a minimum stay of 5 nights.', belowPub:'Below our public price: use only in a private message to this client, never in open channels.',
+   past:'Check-in is in the past. Choose a future date.', minP:'Peak dates (22 Dec–10 Jan) need a minimum stay of 5 nights.', minE:'Festive dates (17–21 Dec) need a minimum stay of 3 nights.', minH:'High season needs a minimum stay of 5 nights.', belowPub:'',
    peakMonthly:'This 30+ night stay includes festive nights (17–21 Dec) priced at the monthly rate. Peak nights are already at the daily peak rate less 30%. Confirm the price with Reservations before quoting.',
    near30:'At 30 nights this stay switches to the monthly rate. A longer stay may be better value for the client.',
-   pubP:'Public price', cliP:'Client price', agentOnly:'Partner only · never shown in the offer', pNet:'Partner Net', pMargin:'Your margin', pGiven:'Given to client',
+   pubP:'Public price', cliP:'Client price', agentOnly:'', pNet:'', pMargin:'', pGiven:'',
    payH:'Payment terms that apply', toOffer:'Go to the offer ↓', lease:'Lease', copied:'Copied', copyFail:'Press Ctrl/Cmd + C to copy',
    waNum:p=>`Opens your chat with +${p}.`, errIn:'Choose a check-in date.', errOut:'Choose a check-out date.', errOrder:'Check-out must be after check-in.',
    villasN:n=>`${n} ${n===1?'villa':'villas'}`, usingCurrent:'Current calculation (not added yet)', added:'Added to the offer', fresh:'New offer started', addToOffer:'+ Add to offer', srNeed:'Choose check-in and check-out.', srNone:'Nothing fits these dates.', srFlex:'Nearest dates that work:', srNoFlex:'No available villa within ±10 days. Try other dates or fewer villas.', srCats:n=>`${n} ${n===1?'category':'categories'}`,
    srQty:n=>`${n} villas`, srFree:(n,m)=>`${n} of ${m} categories available`, srAsOf:d=>`· availability as of ${d}`, srFreeU:(f,n)=>`${f} of ${n} available`, srShort:q=>`fewer than ${q} available`, srOver:'over budget',
-   srComm:'Your commission ≈', srAdded:'✓ In the offer', srAdd:'+ Add to offer', optMax:n=>`Up to ${n} options per offer. Remove one or start a new offer.`, srCalc:'Details', srInOffer:n=>`In the offer: ${n} ${n===1?'option':'options'}`, srSend:'Send the offer →', perNightS:'/ night',
+   srComm:'', srAdded:'✓ In the offer', srAdd:'+ Add to offer', optMax:n=>`Up to ${n} options per offer. Remove one or start a new offer.`, srCalc:'Details', srInOffer:n=>`In the offer: ${n} ${n===1?'option':'options'}`, srSend:'Send the offer →', perNightS:'/ night',
    pbF:'50% prepayment · free cancellation up to 14 days', pbH:'50% prepayment · non-refundable', pbP:'100% upfront · non-refundable', pbM:'Monthly: 50% advance · deposit THB 35,000',
    uFor:(a,b)=>`${a} → ${b}`, uTonight:'Tonight', uFree:(f,n)=>`${f} of ${n} available`, uOk:'Available', uNo:'Booked', soldOut:'Sold out · other dates', villasAv:'Villas and availability',
    anyUnit:(f,n,sel)=> sel ? `Any available villa of the category · ${f} of ${n} available` : `Any available villa of the category (${n})`, unitAreas:'Areas:', anyNote:'Any available villa of the category. Reservations assign the villa number at confirmation.',
@@ -1863,11 +1838,11 @@ const D = {
    polT:'Choosing a villa', pol:[['Price','The category rate and terms, unless a villa has its own price in the price list.'],['Category booking','The client books the category; Reservations assign an available villa and give the number at confirmation. Fastest to confirm.'],['Specific villa','The client picks a villa by its number (e.g. B24). Once Reservations confirm, that villa is fixed for the stay.'],['Before you confirm','Check availability, price and the villa number with Reservations. The snapshot here is updated daily but is not a live hold.']],
    g8note:'Resort view · G8 photos are in the gallery', pdfLib:'PDF tools are still loading. Try again in a moment.', pdfMaking:'Making the PDF…', pdfSaved:'Saved. Now attach the PDF in WhatsApp or Telegram.', pdfDeclined:'Save cancelled.', pdfFail:'The PDF could not be made. Send the link instead.'},
  ru:{bedrooms:'спальни', pool:'Частный бассейн', from:'От', night:'/ ночь', gallery:'Фотогалерея', quote:'Рассчитать виллу', villa:'вилла', villas:'вилл',
-   pub:'Публичный тариф, THB за виллу', net:'Partner Net, THB за виллу', villaCol:'Вилла', perNight:'/ ночь', perMonth:'/ мес.',
+   pub:'Публичный тариф, THB за виллу', net:'Публичный тариф, THB за виллу', villaCol:'Вилла', perNight:'/ ночь', perMonth:'/ мес.',
    dailyNote:'Включены налоги, сервисный сбор и ежедневный завтрак. Минимум: высокий сезон и пик 5 ночей, праздники 3 ночи.',
-   monthNote:'Для проживания от 30 ночей. Публичные месячные тарифы с НДС 7%. 1–2 мес.: публичная = Net + 18%. От 3 мес.: −5% / −7% / −10% за 3 / 4–5 / 6 мес., цена клиента фиксированная, ваша комиссия 10%. Ниже публичной — только в личном сообщении клиенту. Коммунальные отдельно: электричество 8 THB/ед., вода 50 THB/ед.',
-   leaseNote:'Цены включают НДС 7%. Ваша комиссия — 1 месяц аренды, выплачивает Layantara. Клиент платит 1 месяц вперёд и залог за 2 месяца.',
-   rentM:'Аренда / мес.', netM:'Net / мес.', yearT:'За год', yourComm:'Ваша комиссия', allGD:'3BR Grand Deluxe (все G1–G8)',
+   monthNote:'Для проживания от 30 ночей. Месячные тарифы с НДС 7%. От 3 мес.: −5% / −7% / −10% за 3 / 4–5 / 6 мес., но не ниже годового тарифа. Коммунальные отдельно: электричество 8 THB/ед., вода 50 THB/ед.',
+   leaseNote:'Цены включают НДС 7%. Клиент платит 1 месяц вперёд и возвратный залог за 2 месяца. Коммунальные отдельно: электричество 8 THB/ед., вода 50 THB/ед.',
+   rentM:'Аренда / мес.', netM:'Аренда / мес.', yearT:'За год', yourComm:'', allGD:'3BR Grand Deluxe (все G1–G8)',
    wd:['Пн','Вт','Ср','Чт','Пт','Сб','Вс'], free:'своб.', full:'занято', of:'из',
    selNone:'Нажмите дату заезда.', selA:d=>`Заезд ${d}. Теперь нажмите дату выезда.`, nightsW:n=>`${n} ${plural(n,['ночь','ночи','ночей'])}`,
    selOk:(f,n)=>`свободно ${f} из ${n} на весь срок`, selNo:'в этой категории нет виллы, свободной на все ночи',
@@ -1876,15 +1851,15 @@ const D = {
    avOk:(f,n,d)=>`Свободно: ${f} из ${n} на все ночи этого проживания (на ${d}).`,
    avNo:(v,d)=>`Нет свободной виллы ${v} на все эти ночи (на ${d}). Свободны:`, avNone:'Попробуйте другие даты в календаре наличия.',
    staleW:a=>`Данным о наличии ${a} дн. Уточните у отдела бронирования перед отправкой.`,
-   past:'Дата заезда в прошлом. Выберите будущую дату.', minP:'В пик (22 дек.–10 янв.) минимум 5 ночей.', minE:'В праздники (17–21 дек.) минимум 3 ночи.', minH:'В высокий сезон минимум 5 ночей.', belowPub:'Ниже нашей публичной цены: только в личном сообщении этому клиенту, не в открытых каналах.',
+   past:'Дата заезда в прошлом. Выберите будущую дату.', minP:'В пик (22 дек.–10 янв.) минимум 5 ночей.', minE:'В праздники (17–21 дек.) минимум 3 ночи.', minH:'В высокий сезон минимум 5 ночей.', belowPub:'',
    peakMonthly:'Проживание от 30 ночей захватывает праздничные ночи (17–21 дек.) по месячному тарифу. Пиковые ночи уже считаются по дневному тарифу пика со скидкой 30%. Подтвердите цену с отделом бронирования, прежде чем называть её клиенту.',
    near30:'От 30 ночей действует месячный тариф. Клиенту может быть выгоднее остаться дольше.',
-   pubP:'Публичная цена', cliP:'Цена клиенту', agentOnly:'Только для партнёра · не попадает в предложение', pNet:'Partner Net', pMargin:'Ваша маржа', pGiven:'Отдано клиенту',
+   pubP:'Публичная цена', cliP:'Цена клиенту', agentOnly:'', pNet:'', pMargin:'', pGiven:'',
    payH:'Условия оплаты', toOffer:'К предложению ↓', lease:'Аренда', copied:'Скопировано', copyFail:'Нажмите Ctrl/Cmd + C, чтобы скопировать',
    waNum:p=>`Откроется ваш чат с +${p}.`, errIn:'Выберите дату заезда.', errOut:'Выберите дату выезда.', errOrder:'Дата выезда должна быть позже заезда.',
    villasN:n=>`${n} ${plural(n,['вилла','виллы','вилл'])}`, usingCurrent:'Текущий расчёт (ещё не добавлен)', added:'Добавлено в предложение', fresh:'Новое предложение', addToOffer:'+ Добавить в предложение', srNeed:'Укажите даты заезда и выезда.', srNone:'На эти даты ничего не подходит.', srFlex:'Ближайшие подходящие даты:', srNoFlex:'В пределах ±10 дней свободных вилл нет. Попробуйте другие даты или меньше вилл.', srCats:n=>`${n} ${plural(n,['категория','категории','категорий'])}`,
    srQty:n=>`${n} ${plural(n,['вилла','виллы','вилл'])}`, srFree:(n,m)=>`свободно ${n} из ${m} категорий`, srAsOf:d=>`· наличие на ${d}`, srFreeU:(f,n)=>`свободно ${f} из ${n}`, srShort:q=>`свободно меньше ${q}`, srOver:'выше бюджета',
-   srComm:'Ваша комиссия ≈', srAdded:'✓ В предложении', srAdd:'+ В предложение', optMax:n=>`В предложении максимум ${n} вариантов. Удалите один или начните новое предложение.`, srCalc:'Подробнее', srInOffer:n=>`В предложении: ${n} ${plural(n,['вариант','варианта','вариантов'])}`, srSend:'Отправить →', perNightS:'/ ночь',
+   srComm:'', srAdded:'✓ В предложении', srAdd:'+ В предложение', optMax:n=>`В предложении максимум ${n} вариантов. Удалите один или начните новое предложение.`, srCalc:'Подробнее', srInOffer:n=>`В предложении: ${n} ${plural(n,['вариант','варианта','вариантов'])}`, srSend:'Отправить →', perNightS:'/ ночь',
    pbF:'Предоплата 50% · отмена до 14 дней', pbH:'Предоплата 50% · без возврата', pbP:'100% сразу · без возврата', pbM:'Помесячно: 50% вперёд · залог 35,000',
    uFor:(a,b)=>`${a} → ${b}`, uTonight:'Сегодня', uFree:(f,n)=>`свободно ${f} из ${n}`, uOk:'Свободна', uNo:'Занята', soldOut:'Мест нет · другие даты', villasAv:'Виллы и наличие',
    anyUnit:(f,n,sel)=> sel ? `Любая свободная вилла категории · свободно ${f} из ${n}` : `Любая свободная вилла категории (${n})`, unitAreas:'Площади:', anyNote:'Любая свободная вилла категории. Номер виллы отдел бронирования назначит при подтверждении.',
@@ -1892,12 +1867,13 @@ const D = {
    soldTitle:'Мест нет.', altCats:'Другие категории, свободные на эти даты:', nearT:(u,nw)=> u ? `Ближайшие даты, когда вилла ${u} свободна на ${nw}:` : `Ближайшие свободные даты на ${nw} в этой категории:`,
    polT:'Выбор виллы', pol:[['Цена','По тарифу и условиям категории, если у виллы нет своей цены в прайсе.'],['Бронь категории','Клиент бронирует категорию; отдел бронирования назначает свободную виллу и сообщает номер при подтверждении. Быстрее всего подтверждается.'],['Конкретная вилла','Клиент выбирает виллу по номеру (например, B24). После подтверждения отделом бронирования вилла закрепляется за ним на весь срок.'],['Перед подтверждением','Сверьте наличие, цену и номер виллы с отделом бронирования. Данные здесь обновляются ежедневно, но это не живая блокировка.']],
    g8note:'Вид курорта · фото G8 в галерее', pdfLib:'Инструменты PDF ещё загружаются. Попробуйте через секунду.', pdfMaking:'Готовлю PDF…', pdfSaved:'Сохранено. Прикрепите PDF в WhatsApp или Telegram.', pdfDeclined:'Сохранение отменено.', pdfFail:'Не удалось сделать PDF. Отправьте ссылку.'},
- th:{bedrooms:'ห้องนอน', pool:'สระว่ายน้ำส่วนตัว', from:'เริ่มต้น', night:'/ คืน', gallery:'แกลเลอรีภาพ', quote:'คำนวณราคาวิลล่านี้', villa:'วิลล่า', villas:'วิลล่า', pub:'ราคาสาธารณะ, THB ต่อวิลล่า', net:'Partner Net, THB ต่อวิลล่า', villaCol:'วิลล่า', perNight:'/ คืน', perMonth:'/ เดือน', dailyNote:'รวมภาษีที่เกี่ยวข้อง ค่าบริการ และอาหารเช้าทุกวัน ระยะเข้าพักขั้นต่ำ: ไฮซีซั่นและพีคซีซั่น 5 คืน ช่วงเทศกาล 3 คืน', monthNote:'สำหรับการเข้าพัก 30 คืนขึ้นไป ราคาสาธารณะรายเดือนรวม VAT 7% 1–2 เดือน: ราคาสาธารณะ = เน็ต + 18% ตั้งแต่ 3 เดือน: −5% / −7% / −10% สำหรับ 3 / 4–5 / 6 เดือน ราคาลูกค้าคงที่ ค่าคอมมิชชั่นของคุณ 10% ต่ำกว่าราคาสาธารณะได้เฉพาะในข้อความส่วนตัวถึงลูกค้า ค่าสาธารณูปโภคคิดแยก: ค่าไฟ THB 8/หน่วย ค่าน้ำ THB 50/หน่วย', leaseNote:"ราคารวม VAT 7% ค่าคอมมิชชั่นของคุณคือค่าเช่า 1 เดือน Layantara เป็นผู้จ่าย ลูกค้าชำระค่าเช่าล่วงหน้า 1 เดือน และเงินประกัน 2 เดือนซึ่งได้รับคืน", rentM:'ค่าเช่า / เดือน', netM:'Net / เดือน', yearT:'รวมทั้งปี', yourComm:'ค่าคอมมิชชั่นของคุณ', allGD:'3BR Grand Deluxe (ทั้งหมด G1–G8)', wd:['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'], free:'ว่าง', full:'เต็ม', of:'จาก', selNone:'แตะเลือกวันเช็กอิน', selA:d=>`เช็กอิน ${d} จากนั้นแตะเลือกวันเช็กเอาต์`, nightsW:n=>`${n} คืน`, selOk:(f,n)=>`ว่าง ${f} จาก ${n} หลังตลอดการเข้าพัก`, selNo:'ไม่มีวิลล่าในหมวดนี้ที่ว่างครบทุกคืน', upd:d=>`อัปเดตสถานะว่างเมื่อ ${d} (เวลากรุงเทพฯ)`, stale:(d,a)=>`สถานะว่าง ณ ${d} · ผ่านมาแล้ว ${a} วัน โปรดยืนยันกับฝ่ายสำรองห้องพัก`, kDaily:n=>`ราคารายวัน · ${n}`, kMonthly:n=>`ราคารายเดือน · ${n} คิดตามสัดส่วน`, kLease:'เช่า 12 เดือน', avOk:(f,n,d)=>`ว่าง: ${f} จาก ${n} วิลล่า ว่างครบทุกคืนของการเข้าพักนี้ (ณ ${d})`, avNo:(v,d)=>`ไม่มีวิลล่า ${v} ที่ว่างครบทุกคืนเหล่านี้ (ณ ${d}) ตัวเลือกที่ว่างแทน:`, avNone:'ลองเลือกวันอื่นในปฏิทินห้องว่าง', staleW:a=>`ข้อมูลห้องว่างนี้ผ่านมาแล้ว ${a} วัน โปรดตรวจสอบกับฝ่ายสำรองห้องพักก่อนส่งข้อเสนอ`, past:'วันเช็กอินผ่านไปแล้ว โปรดเลือกวันในอนาคต', minP:'พีคซีซั่น (22 ธ.ค.–10 ม.ค.) ต้องเข้าพักขั้นต่ำ 5 คืน', minE:'ช่วงเทศกาล (17–21 ธ.ค.) ต้องเข้าพักขั้นต่ำ 3 คืน', minH:'ไฮซีซั่นต้องเข้าพักขั้นต่ำ 5 คืน', belowPub:'ต่ำกว่าราคาสาธารณะของเรา: ใช้ได้เฉพาะในข้อความส่วนตัวถึงลูกค้ารายนี้ ห้ามใช้ในช่องทางเปิด', peakMonthly:'การเข้าพัก 30 คืนขึ้นไปนี้รวมคืนช่วงเทศกาล (17–21 ธ.ค.) ซึ่งคิดตามราคารายเดือน ส่วนคืนพีคซีซั่นคิดตามราคารายวันพีคซีซั่นหัก 30% แล้ว โปรดยืนยันราคากับฝ่ายสำรองห้องพักก่อนเสนอราคา', near30:'เมื่อเข้าพักครบ 30 คืน จะเปลี่ยนเป็นราคารายเดือน การเข้าพักนานขึ้นอาจคุ้มค่ากว่าสำหรับลูกค้า', pubP:'ราคาสาธารณะ', cliP:'ราคาสำหรับลูกค้า', agentOnly:'สำหรับพาร์ทเนอร์เท่านั้น · ไม่แสดงในข้อเสนอ', pNet:'Partner Net', pMargin:'กำไรของคุณ', pGiven:'ส่วนลดให้ลูกค้า', payH:'เงื่อนไขการชำระเงินที่ใช้', toOffer:'ไปที่ข้อเสนอ ↓', lease:'เช่าระยะยาว', copied:'คัดลอกแล้ว', copyFail:'กด Ctrl/Cmd + C เพื่อคัดลอก', waNum:p=>`เปิดแชตของคุณกับ +${p}`, errIn:'โปรดเลือกวันเช็กอิน', errOut:'โปรดเลือกวันเช็กเอาต์', errOrder:'วันเช็กเอาต์ต้องอยู่หลังวันเช็กอิน', villasN:n=>`${n} วิลล่า`, usingCurrent:'การคำนวณปัจจุบัน (ยังไม่ได้เพิ่ม)', added:'เพิ่มในข้อเสนอแล้ว', fresh:'เริ่มข้อเสนอใหม่แล้ว', addToOffer:'+ เพิ่มในข้อเสนอ', srNeed:'โปรดเลือกวันเช็กอินและเช็กเอาต์', srNone:'ไม่มีตัวเลือกที่ตรงกับวันที่เหล่านี้', srFlex:'วันที่ใกล้ที่สุดที่ว่าง:', srNoFlex:'ไม่มีวิลล่าว่างภายใน ±10 วัน ลองเลือกวันอื่นหรือลดจำนวนวิลล่า', srCats:n=>`${n} หมวด`, srQty:n=>`${n} วิลล่า`, srFree:(n,m)=>`ว่าง ${n} จาก ${m} หมวด`, srAsOf:d=>`· สถานะว่าง ณ ${d}`, srFreeU:(f,n)=>`ว่าง ${f} จาก ${n}`, srShort:q=>`ว่างน้อยกว่า ${q}`, srOver:'เกินงบประมาณ', srComm:'ค่าคอมมิชชั่นของคุณ ≈', srAdded:'✓ อยู่ในข้อเสนอ', srAdd:'+ เพิ่มในข้อเสนอ', optMax:n=>`ข้อเสนอหนึ่งรายการมีได้สูงสุด ${n} ตัวเลือก ลบออกหนึ่งรายการหรือเริ่มข้อเสนอใหม่`, srCalc:'รายละเอียด', srInOffer:n=>`ในข้อเสนอ: ${n} ตัวเลือก`, srSend:'ส่งข้อเสนอ →', perNightS:'/ คืน', pbF:'เงินมัดจำ 50% · ยกเลิกฟรีถึง 14 วันก่อนเข้าพัก', pbH:'เงินมัดจำ 50% · ไม่คืนเงิน', pbP:'ชำระเต็ม 100% ล่วงหน้า · ไม่คืนเงิน', pbM:'รายเดือน: ชำระล่วงหน้า 50% · เงินประกัน THB 35,000', uFor:(a,b)=>`${a} → ${b}`, uTonight:'คืนนี้', uFree:(f,n)=>`ว่าง ${f} จาก ${n}`, uOk:'ว่าง', uNo:'ไม่ว่าง (จองแล้ว)', soldOut:'เต็ม · ดูวันอื่น', villasAv:'วิลล่าและสถานะว่าง', anyUnit:(f,n,sel)=> sel ? `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ · ว่าง ${f} จาก ${n}` : `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ (${n})`, unitAreas:'พื้นที่:', anyNote:'วิลล่าใดก็ได้ที่ว่างในหมวดนี้ ฝ่ายสำรองห้องพักจะกำหนดหมายเลขวิลล่าเมื่อยืนยันการจอง', unitOk:(u,d)=>`วิลล่า ${u} ว่างครบทุกคืนเหล่านี้ (ณ ${d})`, unitNo:u=>`วิลล่า ${u} ไม่ว่างในบางคืน วิลล่าที่ว่างในหมวดนี้:`, anyShort:'วิลล่าใดก็ได้ที่ว่าง', soldTitle:'เต็ม', altCats:'หมวดอื่นที่ว่างในวันที่เหล่านี้:', nearT:(u,nw)=> u ? `วันที่ใกล้ที่สุดที่วิลล่า ${u} ว่างสำหรับ ${nw}:` : `วันที่ใกล้ที่สุดที่ว่างสำหรับ ${nw} ในหมวดนี้:`, polT:'การเลือกวิลล่า', pol:[['ราคา','ใช้ราคาและเงื่อนไขของหมวด เว้นแต่วิลล่านั้นมีราคาเฉพาะในตารางราคา'],['จองตามหมวด','ลูกค้าจองหมวด ฝ่ายสำรองห้องพักจะจัดวิลล่าที่ว่างและแจ้งหมายเลขเมื่อยืนยัน ยืนยันได้เร็วที่สุด'],['เลือกวิลล่าเฉพาะหลัง','ลูกค้าเลือกวิลล่าตามหมายเลข (เช่น B24) เมื่อฝ่ายสำรองห้องพักยืนยันแล้ว วิลล่านั้นจะถูกกำหนดไว้ตลอดการเข้าพัก'],['ก่อนยืนยัน','ตรวจสอบสถานะว่าง ราคา และหมายเลขวิลล่ากับฝ่ายสำรองห้องพัก ข้อมูลที่นี่อัปเดตทุกวันแต่ไม่ใช่การกันห้องแบบเรียลไทม์']], g8note:'วิวรีสอร์ต · ดูภาพ G8 ในแกลเลอรี', pdfLib:'เครื่องมือ PDF ยังโหลดไม่เสร็จ โปรดลองอีกครั้งในอีกสักครู่', pdfMaking:'กำลังสร้าง PDF…', pdfSaved:'บันทึกแล้ว แนบไฟล์ PDF ใน WhatsApp หรือ Telegram ได้เลย', pdfDeclined:'ยกเลิกการบันทึกแล้ว', pdfFail:'ไม่สามารถสร้าง PDF ได้ โปรดส่งลิงก์แทน'}
+ th:{bedrooms:'ห้องนอน', pool:'สระว่ายน้ำส่วนตัว', from:'เริ่มต้น', night:'/ คืน', gallery:'แกลเลอรีภาพ', quote:'คำนวณราคาวิลล่านี้', villa:'วิลล่า', villas:'วิลล่า', pub:'ราคาสาธารณะ, THB ต่อวิลล่า', net:'ราคาสาธารณะ THB ต่อวิลล่า', villaCol:'วิลล่า', perNight:'/ คืน', perMonth:'/ เดือน', dailyNote:'รวมภาษีที่เกี่ยวข้อง ค่าบริการ และอาหารเช้าทุกวัน ระยะเข้าพักขั้นต่ำ: ไฮซีซั่นและพีคซีซั่น 5 คืน ช่วงเทศกาล 3 คืน', monthNote:'สำหรับการเข้าพัก 30 คืนขึ้นไป ราคารายเดือนรวม VAT 7% ตั้งแต่ 3 เดือน: −5% / −7% / −10% สำหรับ 3 / 4–5 / 6 เดือน แต่ไม่ต่ำกว่าราคาเช่ารายปี ค่าสาธารณูปโภคคิดแยก: ค่าไฟ THB 8/หน่วย ค่าน้ำ THB 50/หน่วย', leaseNote:"ราคารวม VAT 7% ลูกค้าชำระค่าเช่าล่วงหน้า 1 เดือน และเงินประกัน 2 เดือนซึ่งได้รับคืน ค่าสาธารณูปโภคคิดแยก: ค่าไฟ THB 8/หน่วย ค่าน้ำ THB 50/หน่วย", rentM:'ค่าเช่า / เดือน', netM:'ค่าเช่า / เดือน', yearT:'รวมทั้งปี', yourComm:'', allGD:'3BR Grand Deluxe (ทั้งหมด G1–G8)', wd:['จ.','อ.','พ.','พฤ.','ศ.','ส.','อา.'], free:'ว่าง', full:'เต็ม', of:'จาก', selNone:'แตะเลือกวันเช็กอิน', selA:d=>`เช็กอิน ${d} จากนั้นแตะเลือกวันเช็กเอาต์`, nightsW:n=>`${n} คืน`, selOk:(f,n)=>`ว่าง ${f} จาก ${n} หลังตลอดการเข้าพัก`, selNo:'ไม่มีวิลล่าในหมวดนี้ที่ว่างครบทุกคืน', upd:d=>`อัปเดตสถานะว่างเมื่อ ${d} (เวลากรุงเทพฯ)`, stale:(d,a)=>`สถานะว่าง ณ ${d} · ผ่านมาแล้ว ${a} วัน โปรดยืนยันกับฝ่ายสำรองห้องพัก`, kDaily:n=>`ราคารายวัน · ${n}`, kMonthly:n=>`ราคารายเดือน · ${n} คิดตามสัดส่วน`, kLease:'เช่า 12 เดือน', avOk:(f,n,d)=>`ว่าง: ${f} จาก ${n} วิลล่า ว่างครบทุกคืนของการเข้าพักนี้ (ณ ${d})`, avNo:(v,d)=>`ไม่มีวิลล่า ${v} ที่ว่างครบทุกคืนเหล่านี้ (ณ ${d}) ตัวเลือกที่ว่างแทน:`, avNone:'ลองเลือกวันอื่นในปฏิทินห้องว่าง', staleW:a=>`ข้อมูลห้องว่างนี้ผ่านมาแล้ว ${a} วัน โปรดตรวจสอบกับฝ่ายสำรองห้องพักก่อนส่งข้อเสนอ`, past:'วันเช็กอินผ่านไปแล้ว โปรดเลือกวันในอนาคต', minP:'พีคซีซั่น (22 ธ.ค.–10 ม.ค.) ต้องเข้าพักขั้นต่ำ 5 คืน', minE:'ช่วงเทศกาล (17–21 ธ.ค.) ต้องเข้าพักขั้นต่ำ 3 คืน', minH:'ไฮซีซั่นต้องเข้าพักขั้นต่ำ 5 คืน', belowPub:'', peakMonthly:'การเข้าพัก 30 คืนขึ้นไปนี้รวมคืนช่วงเทศกาล (17–21 ธ.ค.) ซึ่งคิดตามราคารายเดือน ส่วนคืนพีคซีซั่นคิดตามราคารายวันพีคซีซั่นหัก 30% แล้ว โปรดยืนยันราคากับฝ่ายสำรองห้องพักก่อนเสนอราคา', near30:'เมื่อเข้าพักครบ 30 คืน จะเปลี่ยนเป็นราคารายเดือน การเข้าพักนานขึ้นอาจคุ้มค่ากว่าสำหรับลูกค้า', pubP:'ราคาสาธารณะ', cliP:'ราคาสำหรับลูกค้า', agentOnly:'', pNet:'', pMargin:'', pGiven:'', payH:'เงื่อนไขการชำระเงินที่ใช้', toOffer:'ไปที่ข้อเสนอ ↓', lease:'เช่าระยะยาว', copied:'คัดลอกแล้ว', copyFail:'กด Ctrl/Cmd + C เพื่อคัดลอก', waNum:p=>`เปิดแชตของคุณกับ +${p}`, errIn:'โปรดเลือกวันเช็กอิน', errOut:'โปรดเลือกวันเช็กเอาต์', errOrder:'วันเช็กเอาต์ต้องอยู่หลังวันเช็กอิน', villasN:n=>`${n} วิลล่า`, usingCurrent:'การคำนวณปัจจุบัน (ยังไม่ได้เพิ่ม)', added:'เพิ่มในข้อเสนอแล้ว', fresh:'เริ่มข้อเสนอใหม่แล้ว', addToOffer:'+ เพิ่มในข้อเสนอ', srNeed:'โปรดเลือกวันเช็กอินและเช็กเอาต์', srNone:'ไม่มีตัวเลือกที่ตรงกับวันที่เหล่านี้', srFlex:'วันที่ใกล้ที่สุดที่ว่าง:', srNoFlex:'ไม่มีวิลล่าว่างภายใน ±10 วัน ลองเลือกวันอื่นหรือลดจำนวนวิลล่า', srCats:n=>`${n} หมวด`, srQty:n=>`${n} วิลล่า`, srFree:(n,m)=>`ว่าง ${n} จาก ${m} หมวด`, srAsOf:d=>`· สถานะว่าง ณ ${d}`, srFreeU:(f,n)=>`ว่าง ${f} จาก ${n}`, srShort:q=>`ว่างน้อยกว่า ${q}`, srOver:'เกินงบประมาณ', srComm:'', srAdded:'✓ อยู่ในข้อเสนอ', srAdd:'+ เพิ่มในข้อเสนอ', optMax:n=>`ข้อเสนอหนึ่งรายการมีได้สูงสุด ${n} ตัวเลือก ลบออกหนึ่งรายการหรือเริ่มข้อเสนอใหม่`, srCalc:'รายละเอียด', srInOffer:n=>`ในข้อเสนอ: ${n} ตัวเลือก`, srSend:'ส่งข้อเสนอ →', perNightS:'/ คืน', pbF:'เงินมัดจำ 50% · ยกเลิกฟรีถึง 14 วันก่อนเข้าพัก', pbH:'เงินมัดจำ 50% · ไม่คืนเงิน', pbP:'ชำระเต็ม 100% ล่วงหน้า · ไม่คืนเงิน', pbM:'รายเดือน: ชำระล่วงหน้า 50% · เงินประกัน THB 35,000', uFor:(a,b)=>`${a} → ${b}`, uTonight:'คืนนี้', uFree:(f,n)=>`ว่าง ${f} จาก ${n}`, uOk:'ว่าง', uNo:'ไม่ว่าง (จองแล้ว)', soldOut:'เต็ม · ดูวันอื่น', villasAv:'วิลล่าและสถานะว่าง', anyUnit:(f,n,sel)=> sel ? `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ · ว่าง ${f} จาก ${n}` : `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ (${n})`, unitAreas:'พื้นที่:', anyNote:'วิลล่าใดก็ได้ที่ว่างในหมวดนี้ ฝ่ายสำรองห้องพักจะกำหนดหมายเลขวิลล่าเมื่อยืนยันการจอง', unitOk:(u,d)=>`วิลล่า ${u} ว่างครบทุกคืนเหล่านี้ (ณ ${d})`, unitNo:u=>`วิลล่า ${u} ไม่ว่างในบางคืน วิลล่าที่ว่างในหมวดนี้:`, anyShort:'วิลล่าใดก็ได้ที่ว่าง', soldTitle:'เต็ม', altCats:'หมวดอื่นที่ว่างในวันที่เหล่านี้:', nearT:(u,nw)=> u ? `วันที่ใกล้ที่สุดที่วิลล่า ${u} ว่างสำหรับ ${nw}:` : `วันที่ใกล้ที่สุดที่ว่างสำหรับ ${nw} ในหมวดนี้:`, polT:'การเลือกวิลล่า', pol:[['ราคา','ใช้ราคาและเงื่อนไขของหมวด เว้นแต่วิลล่านั้นมีราคาเฉพาะในตารางราคา'],['จองตามหมวด','ลูกค้าจองหมวด ฝ่ายสำรองห้องพักจะจัดวิลล่าที่ว่างและแจ้งหมายเลขเมื่อยืนยัน ยืนยันได้เร็วที่สุด'],['เลือกวิลล่าเฉพาะหลัง','ลูกค้าเลือกวิลล่าตามหมายเลข (เช่น B24) เมื่อฝ่ายสำรองห้องพักยืนยันแล้ว วิลล่านั้นจะถูกกำหนดไว้ตลอดการเข้าพัก'],['ก่อนยืนยัน','ตรวจสอบสถานะว่าง ราคา และหมายเลขวิลล่ากับฝ่ายสำรองห้องพัก ข้อมูลที่นี่อัปเดตทุกวันแต่ไม่ใช่การกันห้องแบบเรียลไทม์']], g8note:'วิวรีสอร์ต · ดูภาพ G8 ในแกลเลอรี', pdfLib:'เครื่องมือ PDF ยังโหลดไม่เสร็จ โปรดลองอีกครั้งในอีกสักครู่', pdfMaking:'กำลังสร้าง PDF…', pdfSaved:'บันทึกแล้ว แนบไฟล์ PDF ใน WhatsApp หรือ Telegram ได้เลย', pdfDeclined:'ยกเลิกการบันทึกแล้ว', pdfFail:'ไม่สามารถสร้าง PDF ได้ โปรดส่งลิงก์แทน'}
 };
 Object.assign(D.en, {waMax:'Up to 10 photos. Untick one first.', waFallback:'Text copied. WhatsApp is open: paste or check the text, then drag the photos from the preview into the chat.', waNoSave:'Saving is not available here. Drag the photos from the preview instead.', waShareFail:'Sharing photos is blocked here. Press the button again: WhatsApp opens with the text; add the photos from the preview.'});
 Object.assign(D.ru, {waMax:'Не больше 10 фото. Сначала снимите одно.', waFallback:'Текст скопирован. WhatsApp открыт: проверьте текст и перетащите фото из превью в чат.', waNoSave:'Сохранение здесь недоступно. Перетащите фото из превью.', waShareFail:'Отправка фото здесь заблокирована. Нажмите кнопку ещё раз: откроется WhatsApp с текстом, фото добавьте из превью.'});
 Object.assign(D.th, {waMax:'เลือกได้สูงสุด 10 รูป โปรดยกเลิกรูปหนึ่งก่อน', waFallback:'คัดลอกข้อความแล้ว WhatsApp เปิดแล้ว ตรวจข้อความ แล้วลากรูปจากตัวอย่างไปที่แชต', waNoSave:'บันทึกไม่ได้ในหน้านี้ ลากรูปจากตัวอย่างแทน', waShareFail:'แชร์รูปจากหน้านี้ไม่ได้ กดปุ่มอีกครั้งเพื่อเปิด WhatsApp พร้อมข้อความ แล้วเพิ่มรูปจากตัวอย่าง'});
 Object.assign(RU, {sText:'WhatsApp', textP:'Пост как в агентских группах: до 10 фото, выбранные детали и ссылка на все фото.', waPhL:'Фото · выберите до 10', waInL:'В сообщении', mPrice:'Цена', mBreak:'Цена по сезонам', mDesc:'Описание виллы', mResort:'Курорт, сервис, локация', mCoag:'Для коллег-агентов', mTerms:'Условия оплаты', mLink:'Ссылка на страницу предложения', waSend:'Отправить в WhatsApp', waSave:'Сохранить фото', copy:'Скопировать текст', waHint:'На телефоне кнопка откроет меню «Поделиться»: выберите WhatsApp и чат или группу — фото и текст уйдут вместе. На компьютере текст скопируется и откроется WhatsApp; фото перетащите из превью в чат.'});
+Object.assign(TH, {prevSum:'ดูตัวอย่างข้อความ', moreAud:'เหมาะกับใครและประเด็นสำหรับลูกค้า', calcSum:'คำนวณแบบละเอียด: เลือกวิลล่า เตียงเสริม เช่า 12 เดือน', optSum:'ตั้งค่าข้อเสนอ: ภาษา วันหมดอายุ สิ่งที่แสดง โน้ตของคุณ', catSum:'ลิงก์แคตตาล็อกส่วนตัว: ลูกค้าเลือกวิลล่าและวันที่เอง'});
 Object.assign(TH, {sText:'WhatsApp', textP:'โพสต์แบบในกลุ่มเอเจนต์: รูปสูงสุด 10 รูป รายละเอียดที่เลือก และลิงก์รูปทั้งหมด', waPhL:'รูปภาพ · เลือกได้สูงสุด 10 รูป', waInL:'ในข้อความ', mPrice:'ราคา', mBreak:'ราคาตามฤดูกาล', mDesc:'คำอธิบายวิลล่า', mResort:'รีสอร์ต บริการ ที่ตั้ง', mCoag:'สำหรับเอเจนต์', mTerms:'เงื่อนไขการชำระเงิน', mLink:'ลิงก์หน้าข้อเสนอ', waSend:'ส่งไปที่ WhatsApp', waSave:'บันทึกรูป', waHint:'บนมือถือ ปุ่มจะเปิดเมนูแชร์: เลือก WhatsApp และแชตหรือกลุ่ม รูปและข้อความจะส่งไปพร้อมกัน บนคอมพิวเตอร์ ข้อความจะถูกคัดลอกและเปิด WhatsApp ลากรูปจากตัวอย่างไปที่แชต'});
 const t = k => D[UIL][k];
 
@@ -1906,7 +1882,7 @@ const $$ = s => Array.from(document.querySelectorAll(s));
 const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 // ---------- availability snapshot ----------
-const AVAIL = /*AVAIL*/{"asOf":"2026-10-15T07:01+07:00","src":"reservations_improved","units":{"2gr":["V1","V7"],"3gr":["V2","V3","V4","V5","V6"],"2sup":["A8","A9","A10","A11","A12","A13","A14","A15","A16","A17","A18","A19","B27","B28","B29"],"2gd":["B20","B21","B22","B24","B25","B26"],"3sup":["B23","GUY1","GUY2"],"3gd15":["G1","G2","G3","G4","G5"],"3gd67":["G6","G7"],"3gd8":["G8"]},"booked":{"V1":[["2026-10-22","2026-10-24",0],["2026-10-30","2026-10-31",0],["2026-11-01","2026-11-02",0],["2026-11-02","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-20","2026-12-28",0],["2026-12-29","2027-01-01",0],["2027-01-22","2027-01-25",0],["2027-02-03","2027-02-08",0],["2027-04-05","2027-04-07",0]],"A12":[["2026-10-24","2026-10-26",0],["2026-11-04","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-18","2026-12-21",0],["2026-12-21","2027-01-04",0],["2027-01-04","2027-02-04",0]],"A10":[["2026-10-24","2026-10-25",0],["2026-11-06","2026-11-14",0],["2026-12-18","2026-12-21",0],["2026-12-22","2026-12-25",0],["2027-01-03","2027-01-16",0],["2027-02-04","2027-02-08",0],["2027-02-12","2027-02-15",0],["2027-03-01","2027-03-03",0]],"A9":[["2026-11-07","2026-11-11",0],["2026-11-26","2026-11-30",0],["2026-12-17","2026-12-21",0]],"A14":[["2026-11-14","2026-11-22",0],["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-06",0]],"V7":[["2026-12-03","2026-12-07",0],["2026-12-17","2026-12-22",0],["2026-12-24","2027-01-10",0],["2027-02-04","2027-02-09",0]],"A15":[["2026-12-06","2026-12-10",0],["2026-12-17","2026-12-21",0]],"A11":[["2026-12-07","2026-12-09",0],["2026-12-09","2026-12-15",0],["2027-02-05","2027-02-21",0],["2027-04-05","2027-04-13",0],["2027-05-30","2027-06-02",0]],"A16":[["2026-12-12","2027-01-02",0]],"B20":[["2026-11-09","2026-11-11",0],["2026-12-16","2026-12-23",0],["2026-12-24","2027-01-24",0],["2027-02-04","2027-02-21",0]],"V2":[["2026-12-17","2026-12-21",0],["2026-12-24","2027-01-10",0],["2027-03-04","2027-03-08",0]],"V3":[["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-04",0]],"GUY2":[["2026-12-17","2026-12-21",0]],"G1":[["2026-12-17","2026-12-21",0],["2027-04-04","2027-04-08",0]],"V4":[["2026-12-17","2026-12-21",0],["2026-12-21","2027-01-14",0]],"G2":[["2026-12-17","2026-12-21",0]],"V5":[["2026-12-17","2026-12-21",0]],"V6":[["2026-12-17","2026-12-22",0]],"A18":[["2026-12-17","2026-12-21",0]],"A13":[["2026-12-17","2026-12-21",0]],"B27":[["2026-12-17","2026-12-21",0]],"G3":[["2026-12-17","2026-12-21",0]],"A19":[["2026-12-17","2026-12-21",0]],"A8":[["2026-12-17","2026-12-21",0]],"G4":[["2026-12-17","2026-12-21",0]],"GUY1":[["2026-12-18","2026-12-21",0]],"A17":[["2026-12-18","2026-12-21",0]],"B23":[["2026-12-19","2027-01-02",0]],"B21":[["2026-12-24","2027-01-24",0]],"G5":[["2026-12-17","2026-12-21",0]],"B26":[["2027-01-04","2027-02-03",0]],"G6":[["2026-12-20","2027-01-07",0],["2026-12-25","2027-01-08",0]],"G7":[["2026-12-25","2027-01-08",0]],"B28":[["2026-12-18","2026-12-21",0]],"B22":[["2026-12-18","2026-12-21",0]],"B29":[["2026-12-18","2026-12-21",0]]}}/*END*/;
+const AVAIL = /*AVAIL*/{"asOf":"2026-10-17T17:23+07:00","src":"reservations_improved","units":{"2gr":["V1","V7"],"3gr":["V2","V3","V4","V5","V6"],"2sup":["A8","A9","A10","A11","A12","A13","A14","A15","A16","A17","A18","A19","B27","B28","B29"],"2gd":["B20","B21","B22","B24","B25","B26"],"3sup":["B23","GUY1","GUY2"],"3gd15":["G1","G2","G3","G4","G5"],"3gd67":["G6","G7"],"3gd8":["G8"]},"booked":{"V1":[["2026-10-22","2026-10-24",0],["2026-10-30","2026-11-28",0],["2026-12-20","2026-12-28",0],["2026-12-29","2027-01-01",0],["2027-01-22","2027-01-25",0],["2027-02-03","2027-02-08",0],["2027-04-05","2027-04-07",0]],"A12":[["2026-10-24","2026-10-26",0],["2026-11-04","2026-11-08",0],["2026-11-11","2026-11-18",0],["2026-12-18","2026-12-21",0],["2026-12-21","2027-01-04",0],["2027-01-04","2027-02-04",0]],"A10":[["2026-10-24","2026-10-25",0],["2026-11-06","2026-11-14",0],["2026-12-18","2026-12-21",0],["2026-12-22","2026-12-25",0],["2027-01-03","2027-01-16",0],["2027-02-04","2027-02-08",0],["2027-02-12","2027-02-15",0],["2027-03-01","2027-03-03",0]],"A9":[["2026-11-07","2026-11-11",0],["2026-11-11","2026-11-18",0],["2026-11-26","2026-11-30",0],["2026-12-17","2026-12-21",0]],"A14":[["2026-10-30","2026-10-31",0],["2026-11-01","2026-11-02",0],["2026-11-14","2026-11-22",0],["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-06",0]],"V7":[["2026-12-03","2026-12-07",0],["2026-12-17","2026-12-22",0],["2026-12-24","2027-01-10",0],["2027-02-04","2027-02-09",0]],"A15":[["2026-12-06","2026-12-10",0],["2026-12-17","2026-12-21",0]],"A11":[["2026-12-07","2026-12-09",0],["2026-12-09","2026-12-15",0],["2027-02-05","2027-02-21",0],["2027-04-05","2027-04-13",0],["2027-05-30","2027-06-02",0]],"A16":[["2026-11-02","2026-11-08",0],["2026-12-12","2027-01-02",0]],"B20":[["2026-11-09","2026-11-11",0],["2026-12-16","2026-12-23",0],["2026-12-24","2027-01-24",0],["2027-02-04","2027-02-21",0]],"V2":[["2026-12-17","2026-12-21",0],["2026-12-24","2027-01-10",0],["2027-03-04","2027-03-08",0]],"V3":[["2026-12-17","2026-12-21",0],["2026-12-31","2027-01-04",0]],"GUY2":[["2026-12-17","2026-12-21",0]],"G1":[["2026-12-17","2026-12-21",0],["2027-04-04","2027-04-08",0]],"V4":[["2026-12-17","2026-12-21",0],["2026-12-21","2027-01-14",0]],"G2":[["2026-12-17","2026-12-21",0]],"V5":[["2026-12-17","2026-12-21",0]],"V6":[["2026-12-17","2026-12-22",0]],"A18":[["2026-12-17","2026-12-21",0]],"A13":[["2026-12-17","2026-12-21",0]],"B27":[["2026-12-17","2026-12-21",0],["2026-12-25","2027-01-10",0]],"G3":[["2026-12-17","2026-12-21",0]],"A19":[["2026-12-17","2026-12-21",0]],"A8":[["2026-12-17","2026-12-21",0]],"G4":[["2026-12-17","2026-12-21",0]],"GUY1":[["2026-12-18","2026-12-21",0]],"A17":[["2026-12-18","2026-12-21",0]],"B23":[["2026-12-19","2027-01-02",0]],"B21":[["2026-12-24","2027-01-24",0]],"G5":[["2026-12-17","2026-12-21",0]],"B26":[["2027-01-04","2027-02-03",0]],"G6":[["2026-12-20","2027-01-07",0],["2026-12-25","2027-01-08",0]],"G7":[["2026-12-25","2027-01-08",0]],"B28":[["2026-12-18","2026-12-21",0],["2026-12-25","2027-01-10",0]],"B22":[["2026-12-18","2026-12-21",0]],"B29":[["2026-12-18","2026-12-21",0]],"B24":[["2027-01-11","2027-02-25",1]]}}/*END*/;
 const BOOKED = {};
 Object.entries(AVAIL.booked || {}).forEach(([u, arr]) => { const s = new Set(); arr.forEach(([a, b]) => { for (let x = parse(a); x < parse(b); x += DAY) s.add(x); }); BOOKED[u] = s; });
 const unitsOf = id => (AVAIL.units || {})[id] || [];
@@ -2016,7 +1992,7 @@ function renderSearch(){
         ${near.length ? `<div class="alts">${near.map(x=>`<button type="button" class="btn small" data-srnear="${x}">${fshort(x,UIL)} – ${fshort(x+nights*DAY,UIL)}</button>`).join('')}</div>` : ''}
       </div>
       <div class="sr-side">
-        <div class="sr-price"><b class="num">THB ${fmt(tot)}</b><span class="note">${S.qty>1?`${S.qty} × ${fmt(r.price)} · `:''}≈ ${fmt(r.price/nights)} ${t('perNightS')}</span><span class="note">${window.__direct && window.__direct() ? TU('Above Net','Сверх Net','ส่วนเกินจากเน็ต') : t('srComm')} ${fmt((r.price-r.net)*S.qty)}</span></div>
+        <div class="sr-price"><b class="num">THB ${fmt(tot)}</b><span class="note">${S.qty>1?`${S.qty} × ${fmt(r.price)} · `:''}≈ ${fmt(r.price/nights)} ${t('perNightS')}</span></div>
         <div class="sr-acts">
           ${sold ? '' : added ? `<button type="button" class="btn small primary" disabled>${t('srAdded')}</button>` : `<button type="button" class="btn small primary" data-sradd="${v.id}" >${t('srAdd')}</button>`}
           <button type="button" class="btn small" data-open="${v.id}">${t('villasAv')}</button>
@@ -2041,13 +2017,12 @@ document.addEventListener('click', e => {
 });
 window.__sr = 1;
 
-// ---------- partner markup over Net (0–18%; 18% = our public price) ----------
 const MK_MAX = Math.round((AGENT_MK - 1) * 100);
 function setMarkup(m){ m = Math.max(0, Math.min(MK_MAX, Math.round(+m || 0))); $('#markup').value = m; $('#share').value = Math.round((1 - m/MK_MAX) * 1000)/10;
   $$('[data-mk]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.mk === m)); try{ localStorage.setItem('lt-mk', m); }catch(e){} }
 $('#markup').addEventListener('input', () => { setMarkup($('#markup').value); update(); if(window.__sr) renderSearch(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-mk]'); if(b){ setMarkup(b.dataset.mk); update(); if(window.__sr) renderSearch(); } });
-try{ const m = localStorage.getItem('lt-mk'); setMarkup(m === null ? MK_MAX : m); }catch(e){ setMarkup(MK_MAX); }
+setMarkup(MK_MAX);
 
 // ---------- rates ----------
 let rateTab = 'daily';
@@ -2079,8 +2054,8 @@ function renderRates(){
   } else {
     p.innerHTML = `
       <div class="tablewrap"><table>
-        <thead><tr><th>${t('villaCol')}</th><th>${net?t('netM'):t('rentM')}</th><th>${t('yearT')}</th><th>${t('yourComm')}</th></tr></thead>
-        <tbody>${VILLAS.map(v=>{const r=v.m[3]*(net?LEASE_NET:1), c=v.m[3]*12*(1-LEASE_NET);return `<tr><td class="v">${v.name}</td><td class="price">${fmt(r)}</td><td>${fmt(r*12)}</td><td style="color:var(--leaf);font-weight:600">${fmt(c)}</td></tr>`}).join('')}</tbody>
+        <thead><tr><th>${t('villaCol')}</th><th>${t('rentM')}</th><th>${t('yearT')}</th></tr></thead>
+        <tbody>${VILLAS.map(v=>{const r=v.m[3];return `<tr><td class="v">${v.name}</td><td class="price">${fmt(r)}</td><td>${fmt(r*12)}</td></tr>`}).join('')}</tbody>
       </table></div>
       <p class="note" style="margin-top:12px">${t('leaseNote')}</p>`;
   }
@@ -2144,6 +2119,8 @@ const monthsFrom = (t0, t1) => { const a = new Date(t0), b = new Date(t1); retur
 const dLab = x => { const d = new Date(x), o = {timeZone:'UTC'};
   const y = d.getUTCFullYear() !== new Date(TODAY).getUTCFullYear();
   return d.toLocaleDateString(loc(UIL),{...o, day:'numeric', month:'short', ...(y ? {year:'numeric'} : {})}).replace(/\s?г\.$/,''); };
+// check-out N calendar months after check-in, and never fewer than 30 nights a month (1 Feb + 1 month = 3 Mar, not 1 Mar)
+const addMon = (a, m) => { const d = new Date(a), x = Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m, Math.min(d.getUTCDate(), new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + m + 1, 0)).getUTCDate())); return Math.max(x, a + 30*m*DAY); };
 function rpRange(k){ const P = RP[k], a = parse($(P.a).value), d0 = new Date(a);
   const b = isLease(k) ? (isNaN(a) ? NaN : Date.UTC(d0.getUTCFullYear()+1, d0.getUTCMonth(), d0.getUTCDate())) : parse($(P.b).value); return [a, b]; }
 // the visible fields that replace the browser date inputs
@@ -2198,7 +2175,7 @@ function rpRender(k){
     + (clash ? `<span class="rp-warn">⚠ ${uSel ? TU(`${uSel} is booked on ${clash} of these nights`,`${uSel} занята ${clash} ноч. из этих дат`,`${uSel} ไม่ว่าง ${clash} คืน`) : TU(`No free villa of this type on ${clash} of these nights`,`Нет свободных вилл этого типа ${clash} ноч.`,`ไม่มีวิลล่าว่าง ${clash} คืน`)}</span>` : '')
     + (P.msg ? `<span class="rp-warn">${P.msg}</span>` : '');
   P.msg = '';
-  const lens = lease || isNaN(a) ? '' : `<div class="rp-lens">${[7,14,30,90].map(d => `<button type="button" class="btn small" data-rplen="${d}" aria-pressed="${n===d}">${d===30 ? TU('1 month','1 мес.','1 เดือน') : d===90 ? TU('3 months','3 мес.','3 เดือน') : nightsW(d, UIL)}</button>`).join('')}</div>`;
+  const lens = lease || isNaN(a) ? '' : `<div class="rp-lens">${[7,14].map(d => `<button type="button" class="btn small" data-rplen="${d}" aria-pressed="${n===d}">${nightsW(d, UIL)}</button>`).join('')}${[1,2,3,6].map(m => `<button type="button" class="btn small" data-rpmon="${m}" aria-pressed="${!isNaN(b) && b===addMon(a, m)}">${TU(`${m} mo`,`${m} мес.`,`${m} เดือน`)}</button>`).join('')}</div>`;
   const occLeg = k==='search' ? '' : `<span><i class="occ-i"></i>${$('#unitSel') && $('#unitSel').value ? TU('booked','занято','ไม่ว่าง') : TU('type sold out','тип занят','เต็ม')}</span>`;
   P.host.innerHTML = `<div class="rp-top"><div class="rp-sum"><b class="rp-h">${head}</b><span>${sum}</span></div>
       <div class="rp-nav"><button type="button" class="rp-arrow" data-rpnav="-1" ${P.off<=0?'disabled':''} aria-label="‹">‹</button><button type="button" class="rp-arrow" data-rpnav="1" aria-label="›">›</button></div></div>
@@ -2222,6 +2199,7 @@ document.addEventListener('click', e => {
   const P = RP[k];
   if(e.target.closest('[data-rpdone]')){ rpClose(); return; }
   const nv = e.target.closest('[data-rpnav]'); if(nv){ P.off = Math.max(0, P.off + (+nv.dataset.rpnav)); rpRender(k); return; }
+  const mo = e.target.closest('[data-rpmon]'); if(mo){ const [a0] = rpRange(k); if(!isNaN(a0)){ const b1 = addMon(a0, +mo.dataset.rpmon); $(P.b).value = isoD(b1); P.phase = 'a'; P.off = Math.max(0, monthsFrom(TODAY, b1) - 1); $(P.a).dispatchEvent(new Event('input', {bubbles:true})); rpRender(k); } return; }
   const ln = e.target.closest('[data-rplen]'); if(ln){ const [a0] = rpRange(k); if(!isNaN(a0)){ $(P.b).value = isoD(a0 + (+ln.dataset.rplen)*DAY); P.phase = 'a'; $(P.a).dispatchEvent(new Event('input', {bubbles:true})); rpRender(k); } return; }
   const c = e.target.closest('[data-rpt]'); if(!c || c.disabled) return;
   const x = +c.dataset.rpt, A = $(P.a), B = $(P.b), [a, b] = rpRange(k);
@@ -2273,13 +2251,8 @@ function renderResult(){
       ${r.extra ? (()=>{ const b = bedLine(r, UIL); return `<div class="row"><span class="pill" style="background:var(--sand)">+</span><span>${b.when}<small class="num">${b.what}</small></span><b class="num">${fmt(b.sub)}</b></div>`; })() : ''}
     </div>
     <div class="totals">
-      <div class="t"><span>${t('pubP')}</span><span class="num">THB ${fmt(r.public)}</span></div>
+      ${r.price < r.public - 0.5 ? `<div class="t"><span>${t('pubP')}</span><span class="num">THB ${fmt(r.public)}</span></div>` : ''}
       <div class="t big"><span>${t('cliP')}</span><span style="display:grid;justify-items:end"><b class="num">THB ${fmt(r.price)}</b>${usd}</span></div>
-    </div>
-    <div class="agentonly">
-      <div class="hd"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>${t('agentOnly')}</div>
-      <div><span>${t('pNet')}</span><b class="num">${fmt(r.net)}</b></div>
-      <div class="mg"><span>${t('pMargin')}</span><b class="num">${fmt(r.margin)}</b></div>
     </div>
     <div><span class="lbl">${t('payH')}</span><ul class="paylist" style="margin-top:8px">${r.payment[UIL].map(x=>`<li><span>${x}</span></li>`).join('')}</ul></div>
     <div class="sharebtns"><button class="btn primary" type="button" id="addOpt2">${t('addToOffer')}</button><a class="btn" href="#offer">${t('toOffer')}</a></div>
@@ -2305,6 +2278,8 @@ function offerObj(L){
     note: $('#note').value.trim(), inc: (inc('incBreak')?'b':'')+(inc('incPhotos')?'p':'')+(inc('incVideo')?'v':'')+(inc('incMap')?'m':'')+(inc('incSite')?'s':''),
     x: optionsRaw(), pt: PAYOVR || null, ds: DESCOVR };
 }
+// Google Maps pin in every WhatsApp text: partners send a plain location pin (no Layantara contacts); our own desk sends the resort's Google Maps listing
+const mapLink = () => (window.__direct && window.__direct()) ? 'https://maps.app.goo.gl/pi7fJYrRNxS89kuu9' : PIN;
 const offerLink = L => OFFER_URL ? OFFER_URL + '#' + encodeOffer(offerObj(L)) : '';
 const priced = () => offerOptions({x: optionsRaw()});
 const optLabel = (r, L) => r.kind==='lease' ? `${vTitle(r,L)} · ${fdate(r.ci,L)} · 12 ${L==='ru'?'мес.':L==='th'?'เดือน':'months'}` : `${vTitle(r,L)} · ${fshort(r.ci,L)}–${fshort(r.co,L)} · ${nightsW(r.nights,L)}`;
@@ -2332,7 +2307,8 @@ function linkText(L){
   out.push(c ? T(`Dear ${c},`, `${c}, здравствуйте!`, `เรียน ${c}`) : T('Hello,', 'Здравствуйте!', 'สวัสดี'));
   out.push(T(`here is your villa offer *${OFFER_NO}* at Layantara Villa Resort, Phuket.`, `Ваше предложение *${OFFER_NO}*: Layantara Villa Resort, Пхукет.`, `นี่คือข้อเสนอวิลล่าของคุณ *${OFFER_NO}* ที่ Layantara Villa Resort ภูเก็ต`));
   out.push('');
-  rs.forEach((r,i) => out.push(`${rs.length>1?`${i+1}. `:''}🏡 ${optLabel(r, L)} · *THB ${fmt(r.price)}*`));
+  rs.forEach((r,i) => out.push(`${rs.length>1?`${i+1}. `:''}🏡 ${optLabel(r, L)} · *THB ${fmt(r.price)}* ${T('incl. VAT','с НДС','รวม VAT')}`));
+  out.push(`📍 Layantara Villa Resort, ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}: ${mapLink()}`);
   out.push('');
   out.push(T('Photos, video, prices and booking:', 'Фото, видео, цены и бронирование:', 'รูปภาพ วิดีโอ ราคา และการจอง:'));
   out.push(url || T('(online link not set up yet)', '(ссылка ещё не настроена)', '(ยังไม่ได้ตั้งค่าลิงก์ออนไลน์)'));
@@ -2351,7 +2327,6 @@ function offerText(L){
   out.push(`✨ *${allFree ? T('Available now! ','Свободно! ','ว่างแล้ว! ') : ''}${cats}* – Layantara Villa Resort, ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}`);
   if(c) out.push(T(`${c}, hello!`, `${c}, здравствуйте!`, `สวัสดีค่ะ ${c}`));
   if(note) out.push(note);
-  if(m('mCoag')) { out.push(''); out.push(T('🤝 Welcome, co-agents!','🤝 Коллеги-агенты, добро пожаловать!','🤝 ยินดีต้อนรับเอเจนต์ทุกท่าน!')); }
   rs.forEach((r,i) => {
     const v = r.v;
     out.push('');
@@ -2359,7 +2334,7 @@ function offerText(L){
     if(r.kind==='lease') out.push(`📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`);
     else out.push(`📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}`);
     if(m('mPrice')){
-      const inc = r.kind==='daily' ? T(' incl. breakfast',' с завтраком',' รวมอาหารเช้า') : r.kind==='lease' ? T(' per year',' за год',' ต่อปี') : '';
+      const inc = r.kind==='daily' ? T(' incl. VAT and breakfast',' с НДС и завтраком',' รวม VAT และอาหารเช้า') : r.kind==='lease' ? T(' per year, incl. VAT',' за год, с НДС',' ต่อปี รวม VAT') : T(' incl. VAT',' с НДС',' รวม VAT');
       if(r.price < r.public*0.98) out.push(`💰 *THB ${fmt(r.price)}* ~${fmt(r.public)}~${inc}`);
       else out.push(`💰 *THB ${fmt(r.price)}*${inc}`);
       if(r.kind==='lease' && r.monthly) out.push(`   (THB ${fmt(r.monthly)} ${T('per month','в месяц','ต่อเดือน')})`);
@@ -2372,7 +2347,7 @@ function offerText(L){
   });
   out.push('');
   out.push(`🐶 ${am('pets')} (${T('refundable deposit THB 10,000','возвратный депозит THB 10 000','เงินประกันคืนได้ THB 10,000')})`);
-  out.push(`📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}`);
+  out.push(`📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')} · Google Maps: ${mapLink()}`);
   if(!many){ const r = rs[0], v = r.v;
     out.push(''); out.push(`*${T('Villa','Вилла','วิลล่า')}:*`);
     out.push(`• ${v.br} ${T('bedrooms','спальни','ห้องนอน')}`);
@@ -2396,7 +2371,6 @@ function offerText(L){
   const svcK = [...new Set(rs.map(svcKind))];
   svcK.forEach(k => { out.push(`🧹 *${T('Villa service','Обслуживание виллы','บริการดูแลวิลล่า')}${svcK.length>1 ? (k==='daily' ? T(' (daily stays)',' (посуточно)',' (รายวัน)') : T(' (monthly)',' (помесячно)',' (รายเดือน)')) : ''}:*`); svcList(k, L).forEach(x => out.push(`• ${x}`)); });
   if(m('mLink') && OFFER_URL){ out.push(''); out.push(`👉 ${T('Offer page (video, booking)','Страница предложения (видео, бронирование)','หน้าข้อเสนอ (วิดีโอ การจอง)')}: ${offerLink(L)}`); }
-  if(m('mCoag')){ out.push(''); out.push('*****'); out.push(T('🤝 Co-agents: agent rate on request in private messages.','🤝 Агентам: агентская цена — по запросу в личные сообщения.','🤝 เอเจนต์: ราคาเอเจนต์สอบถามทางข้อความส่วนตัว')); }
   out.push('');
   out.push(`_${T('Prices include VAT. ','Цены с НДС. ','ราคารวม VAT ')}${DISCL.client[L]}_`);
   const name = $('#agName').value.trim(), ph = $('#agPh').value.trim();
@@ -2542,7 +2516,6 @@ function bookText(L){
   out.push(r.kind==='lease' ? `${T('Lease','Аренда', 'การเช่า')}: ${fdate(r.ci,L)} → ${fdate(r.co,L)} (12 ${T('months','мес.', 'เดือน')})` : `${T('Dates','Даты', 'วันที่')}: ${fdate(r.ci,L)} → ${fdate(r.co,L)} (${nightsW(r.nights,L)})`);
   if(r.beds) out.push(`${T('Extra beds','Доп. кровати', 'เตียงเสริม')}: ${r.beds} (THB ${fmt(r.extra)})`);
   out.push(`${T('Price quoted to client','Цена для клиента', 'ราคาที่เสนอลูกค้า')}: THB ${fmt(r.price)}`);
-  out.push(`Partner Net: THB ${fmt(r.net)}`);
   out.push('');
   out.push(T('Please confirm availability, the price and the villa number, and send me the payment details.','Пожалуйста, подтвердите наличие, цену и номер виллы и пришлите мне реквизиты для оплаты.', 'กรุณายืนยันสถานะว่าง ราคา และหมายเลขวิลล่า พร้อมส่งรายละเอียดการชำระเงินมาให้ด้วย'));
   return out.join('\n');
@@ -2727,6 +2700,7 @@ $('#pdfTh').addEventListener('click', () => savePdf('th'));
 function saveAgent(){ try{ localStorage.setItem('lt-agent', JSON.stringify({n:$('#agName').value,c:$('#agCo').value,p:$('#agPh').value,tg:$('#agTg').value,fx:$('#fx').value})); }catch(e){} }
 function savePrefs(){ try{ localStorage.setItem('lt-inc2', JSON.stringify(['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag'].map(id=>$('#'+id).checked))); }catch(e){} }
 try{ const a=JSON.parse(localStorage.getItem('lt-agent')||'null'); if(a){ $('#agName').value=a.n||''; $('#agCo').value=a.c||''; $('#agPh').value=a.p||''; $('#agTg').value=a.tg||''; $('#fx').value=a.fx||''; } }catch(e){}
+$('#mCoag').checked = false;
 try{ const p=JSON.parse(localStorage.getItem('lt-inc2')||'null'); if(p) ['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag'].forEach((id,i)=>$('#'+id).checked=!!p[i]); }catch(e){}
 
 ['#villaSel','#unitSel','#inDate','#outDate','#guests','#beds','#client','#share','#agName','#agCo','#agPh','#fx'].forEach(s=>$(s).addEventListener('input', update));
@@ -2814,8 +2788,46 @@ function renderPolicy(){
 function renderAll(){ applyStatic(); renderPolicy(); if(window.__sr) renderSearch(); renderAsOf(); renderGlance(); renderCal(); renderVillas(); renderRates(); update(); }
 $$('[data-ui]').forEach(b => b.addEventListener('click', () => { UIL = b.dataset.ui; setLangSilently(UIL); renderAll(); }));
 function setLangSilently(L){ lang = L; $$('[data-lang]').forEach(x => x.setAttribute('aria-pressed', x.dataset.lang===L)); }
+// ---------- workspaces: the page is split into a few tabs; the Sales desk sets its own DESK_TABS before initTabs() ----------
+var DESK_TABS = [
+  ['find',   () => TU('Find & send','Подбор и отправка','ค้นหาและส่ง'), ['search','calculator','offer'], true],
+  ['villas', () => TU('Villas','Виллы','วิลล่า'), ['villas','availability','overview']],
+  ['terms',  () => TU('Rates & terms','Тарифы и условия','ราคาและเงื่อนไข'), ['rates','terms','contacts']]
+], DESK_TAB_KEY = 'lt-ptab';
+function initTabs(){
+  const TABS = DESK_TABS, secTab = {};
+  TABS.forEach(([k,,ids]) => ids.forEach(id => { secTab[id] = k; const el = document.getElementById(id); if(el) el.dataset.tab = k; }));
+  document.body.classList.add('desk-tabs');
+  let cur = TABS[0][0]; try{ cur = localStorage.getItem(DESK_TAB_KEY) || cur; }catch(e){}
+  const nav = document.querySelector('.nav .navlinks'), bar = document.querySelector('.tabbar');
+  const mk = (host, cls) => { if(!host) return null; host.classList.add('int-hide-links'); const d = document.createElement('div'); d.className = cls; d.style.setProperty('--tabs', TABS.length); host.after(d); return d; };
+  const navT = mk(nav, 'navlinks int-tabsnav'), barT = mk(bar, 'tabbar int-tabsbar');
+  function paint(){ const h = TABS.map(([k,l]) => `<button type="button" class="tabbtn" data-tabbtn="${k}" aria-pressed="${k===cur}">${l()}</button>`).join(''); if(navT) navT.innerHTML = h; if(barT) barT.innerHTML = h; }
+  function activate(k, noScroll){
+    const tab = TABS.find(x => x[0]===k) || TABS[0]; k = tab[0]; const changed = k !== cur; cur = k; try{ localStorage.setItem(DESK_TAB_KEY, k); }catch(e){}
+    document.querySelectorAll('section[data-tab]').forEach(s => { s.hidden = s.dataset.tab !== k; });
+    const hero = document.getElementById('top'); if(hero) hero.hidden = !tab[3];
+    document.querySelectorAll('[data-tabbtn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tabbtn === k));
+    if(changed && !noScroll) window.scrollTo({top:0});
+  }
+  window.__tab = activate;
+  // scrolling to anything in another tab switches to it first, and opens a folded block it sits in (e.g. the exact quote)
+  const sIV = Element.prototype.scrollIntoView;
+  Element.prototype.scrollIntoView = function(...a){ const s = this.closest && this.closest('section[data-tab]'); if(s && s.hidden) activate(s.dataset.tab, true);
+    const d = this.closest && this.closest('details'); if(d) d.open = true; if(this.id==='calculator'){ const c = document.getElementById('calcDet'); if(c) c.open = true; }
+    return sIV.apply(this, a); };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tabbtn]'); if(b){ activate(b.dataset.tabbtn); return; }
+    const a = e.target.closest('a[href^="#"]'); if(!a) return; const id = a.getAttribute('href').slice(1); const el = id && document.getElementById(id);
+    if(!el) return; const s = el.closest('section[data-tab]') || el; if(s.dataset && s.dataset.tab && s.hidden){ e.preventDefault(); activate(s.dataset.tab, true); el.scrollIntoView({block:'start'}); }
+  }, true);
+  const _as = applyStatic; applyStatic = function(){ _as(); paint(); activate(cur, true); };
+  paint(); activate(cur, true);
+  const h = (location.hash||'').slice(1); if(h && secTab[h]) activate(secTab[h], true);
+}
 setLangSilently(UIL);
 renderAll();
+initTabs();
 })();
 </script>
 
