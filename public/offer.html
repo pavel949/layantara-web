@@ -612,6 +612,12 @@ details.more-d[open]>summary::before{content:"−"}
 details.calc-d[open]>summary{margin-bottom:16px}
 /* range picker quick lengths wrap on phones */
 .rp-lens{flex-wrap:wrap}
+/* WhatsApp preview: always open, copy button on top (17 Oct 2026) */
+.waprev{padding:12px 12px 14px;overflow:visible}
+.waprev-top{position:sticky;top:64px;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-2px 0 10px;padding:6px 4px;background:var(--chat-bg);border-radius:12px}
+.waprev-top .head{margin:0;text-align:left}
+.field label.chip{font:500 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-height:34px;padding:0 12px}
+.field label.chip:has(input:checked){color:var(--leaf-ink)}
 </style>
 <style>
 .ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
