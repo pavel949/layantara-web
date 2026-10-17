@@ -848,8 +848,8 @@ const VILLAS = [
 const RATES = /*RATES*/{"asOf":"2026-10-17T17:23+07:00","cat":{"2gr":{"d":[5600,6200,7500,9500,16500],"m":[90000,120000,195000,80000]},"3gr":{"d":[8100,9000,10700,13500,23500],"m":[125000,170000,265000,115000]},"2sup":{"d":[6500,7200,8500,10500,18500],"m":[105000,145000,220000,95000]},"2gd":{"d":[7700,8500,10000,12500,22500],"m":[125000,175000,250000,115000]},"3sup":{"d":[8900,9900,11700,14500,25500],"m":[150000,210000,295000,140000]},"3gd15":{"d":[9700,10800,12700,16000,28000],"m":[180000,250000,340000,160000]},"3gd67":{"d":[13600,15000,17700,22100,39600],"m":[210000,285000,380000,180000]},"3gd8":{"d":[14200,15700,18500,23100,41400],"m":[240000,330000,430000,200000]}},"unit":{}}/*RATESEND*/;
 const VAT = 0.07;
 const PUBLIC_MULT = 1.30;
-const AGENT_NET = 1.10;
-const AGENT_MK = PUBLIC_MULT / AGENT_NET;
+const K_N = 1.10;
+const K_M = PUBLIC_MULT / K_N;
 const NET_K = 1 / PUBLIC_MULT;
 const FLOOR_MULT = 1;
 const REC_MULT = PUBLIC_MULT;        // default client price = public price
@@ -1150,9 +1150,9 @@ const LADDER_SEASONS = [0,1];
 // never below the 12-month rate per month; from 3 months peak/festive nights are billed at the monthly rate (no surcharge).
 const LONG_DISC = [[180,0.10],[120,0.07],[90,0.05]];
 const LONG_MIN = 90;
-const LONG_COMM = 0.10;
-const AGENT_COMM = 0.10;
-const LEASE_COMM = 1/12;
+const K_L = 0.10;
+const K_A = 0.10;
+const K_Y = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
 function rentRaw(v, ci, nights){
@@ -1178,7 +1178,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
   if(mode==='lease'){
     const rent = v.m[3], d0 = new Date(ci);
     r.kind='lease'; r.co = Date.UTC(d0.getUTCFullYear()+1, d0.getUTCMonth(), d0.getUTCDate());
-    r.public = rent*12; r.listNet = r.public * LEASE_NET; r.net = Math.max(r.public * (1 - LEASE_COMM), r.listNet); r.monthly = rent; r.longStay = true;
+    r.public = rent*12; r.listNet = r.public * LEASE_NET; r.net = Math.max(r.public * (1 - K_Y), r.listNet); r.monthly = rent; r.longStay = true;
     r.segs = [{lab:{en:'12 months',ru:'12 месяцев', th: '12 เดือน'}, rateTxt:{en:`THB ${fmt(rent)} / month`,ru:`THB ${fmt(rent)} / мес.`, th: `THB ${fmt(rent)} / เดือน`}, sub:rent*12}];
   } else {
     if(isNaN(co)) { r.err='errOut'; return r; }
@@ -1193,7 +1193,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     r.listNet = gross / PUBLIC_MULT;
     r.longStay = nights >= LONG_MIN;
     r.public = Math.max(Math.min(pubv, gross), r.listNet);
-    r.net = Math.max(r.public * (1 - AGENT_COMM), r.listNet);
+    r.net = Math.max(r.public * (1 - K_A), r.listNet);
     if(capT) r.adj.push({en:`Capped at the ${capT}-night price`, ru:`Не дороже проживания на ${capT} ночей`, th: `ไม่เกินราคา ${capT} คืน`, sub:-(raw.gross-gross)});
     const dsc = gross - r.public;
     const mo = t => t>=180 ? '6' : t>=120 ? '4' : '3';
