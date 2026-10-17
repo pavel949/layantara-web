@@ -620,6 +620,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .waprev-top .head{margin:0;text-align:left}
 .field label.chip{font:500 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-height:34px;padding:0 12px}
 .field label.chip:has(input:checked){color:var(--leaf-ink)}
+.sr-split{display:grid;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok-ink);font-size:.86rem}.sr-split .btn{justify-self:start;margin-top:4px}.sr.is-sold .sr-split{opacity:1}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
@@ -1386,7 +1387,7 @@ const photoNote = (u, L) => { const p = unitPhotos(u); if(p.kind==='own') return
   return p.kind==='ref' ? (L==='ru' ? `Фото виллы-образца ${p.ref} этой же категории. Фото виллы ${u} готовятся; отделка и вид могут немного отличаться.` : L==='th' ? `ภาพวิลล่าตัวอย่าง ${p.ref} ในหมวดเดียวกัน ภาพของวิลล่า ${u} กำลังจัดเตรียม` : `Photos of reference villa ${p.ref} in the same category. Photos of villa ${u} are coming; finishes and views may differ slightly.`)
     : (L==='ru' ? `Фото категории. Фото виллы ${u} готовятся.` : L==='th' ? `ภาพของหมวดวิลล่า ภาพของวิลล่า ${u} กำลังจัดเตรียม` : `Category photos. Photos of villa ${u} are coming.`); };
 const unitArea = (u, L) => { const x = UNITS[u]; if(!x) return ''; return L==='th' ? `${m2(x.tot)} m² (ภายใน ${m2(x.in)} + ภายนอก ${m2(x.ex)})` : L==='ru' ? `${m2(x.tot)} м² (внутри ${m2(x.in)} + снаружи ${m2(x.ex)})` : `${m2(x.tot)} m² (${m2(x.in)} indoor + ${m2(x.ex)} outdoor)`; };
-const vTitle = (r, L) => r.unit ? `${r.v.name} · ${L==='ru'?'Вилла':L==='th'?'วิลล่า':'Villa'} ${r.unit}` : r.v.name;
+const vTitle = (r, L) => r.split ? [...new Set(r.legs.map(x => x.v.name))].join(' + ') + ` · ${r.legs.map(x => x.unit).join(' → ')}` : r.unit ? `${r.v.name} · ${L==='ru'?'Вилла':L==='th'?'วิลล่า':'Villa'} ${r.unit}` : r.v.name;
 const unitChoice = (u, L) => u ? (L==='ru' ? `конкретная вилла ${u}` : L==='th' ? `เฉพาะวิลล่า ${u}` : `specific villa ${u}`) : (L==='ru' ? 'любая свободная вилла категории' : L==='th' ? 'วิลล่าว่างหลังใดก็ได้ในหมวดนี้' : 'any available villa in the category');
 const areaTxt = (r, L) => r.unit && UNITS[r.unit] ? unitArea(r.unit, L) : `${r.v.area} ${L==='ru'?'м²':'m²'}`;
 const DISCL = {
@@ -1427,6 +1428,49 @@ function nearDates(id, ci, nights, from, unit){
   for(let k=1; k<=60 && res.length<4; k++) for(const s of [-k, k]){ const x = ci + s*DAY; if(x < from || res.length>=4) continue; if(ok(x) && res.every(y => Math.abs(y-x) >= 3*DAY)) res.push(x); }
   return res.sort((a,b) => a-b);
 }
+
+// ---- split stays (17 Oct 2026): when no single villa is free for the whole stay, cover it with up to 3 villas in a row.
+// Plan: greedy "farthest reach" (fewest moves). Tiers: the requested category first, then other categories with the same
+// bedrooms, then larger ones. Price: every leg at its own villa's rates, but the tariff regime and length discounts come from
+// the WHOLE stay (35 nights in two villas = a 35-night monthly stay), so splitting never makes a stay dearer for the guest.
+const SPLIT_MAX = 3, SPLIT_MIN_LEG = 1; let SPLIT_NOFLOOR = false;
+function planSplit(cat, ci, co, maxLegs){
+  maxLegs = maxLegs || SPLIT_MAX; const v0 = villaById(cat); if(!v0 || !(co > ci)) return null;
+  const tiers = [[cat], VILLAS.filter(v => v.br===v0.br && v.id!==cat).map(v => v.id), VILLAS.filter(v => v.br > v0.br).map(v => v.id)];
+  const reach = (u, from) => { let x = from; while(x < co && !(BOOKED[u] && BOOKED[u].has(x))) x += DAY; return x; };
+  let allowed = [];
+  for(const t of tiers){ allowed = allowed.concat(t); if(!t.length) continue;
+    const pool = allowed.flatMap(c => unitsOf(c).map(u => ({u, c})));
+    const legs = []; let x = ci, prev = '';
+    while(x < co && legs.length < maxLegs){
+      let best = null;
+      for(const p of pool){ const end = reach(p.u, x); if(end <= x) continue;
+        const sc = [end, p.c===cat ? 1 : 0, p.u===prev ? 1 : 0];
+        if(!best || sc[0] > best.sc[0] || (sc[0]===best.sc[0] && (sc[1] > best.sc[1] || (sc[1]===best.sc[1] && sc[2] > best.sc[2])))) best = {p, end, sc}; }
+      if(!best) break;
+      legs.push({u: best.p.u, c: best.p.c, i: x, o: best.end}); x = best.end; prev = best.p.u;
+    }
+    if(x >= co && legs.length > 1) return legs;
+    if(x >= co) return null; // a single villa covers it: not a split
+  }
+  return null;
+}
+function priceSplit(legs, share, beds, guests){
+  const ci = legs[0].i, co = legs[legs.length-1].o, tot = Math.round((co - ci)/DAY);
+  SPLIT_NOFLOOR = true; let rs; try { rs = legs.map(l => priceStay(villaById(l.c), l.i, l.o, 'stay', share, beds, l.u, tot)); } finally { SPLIT_NOFLOOR = false; }
+  if(rs.some(r => r.err)) return null;
+  if(tot >= LONG_MIN){ const fl = legs.reduce((a, l) => a + villaById(l.c).m[3] / 30 * Math.round((l.o - l.i)/DAY), 0), cur = rs.reduce((a, r) => a + r.rent, 0);
+    if(cur < fl){ const k = fl / cur; rs.forEach(r => { const add = Math.round(r.rent * (k - 1)); r.rent += add; r.public += add; r.price += add; r.net = Math.max(r.public * (1 - K_A), r.rentList + r.extra); }); } }
+  rs.forEach((r, k) => { r.unit = legs[k].u; r.segs.forEach(s => { s.mr = r.v.m[s.idx]; s.u = legs[k].u; }); });
+  const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
+  const r = Object.assign({}, rs[0], {split: true, legs: rs, ci, co, nights: tot, kind: tot >= 30 ? 'monthly' : 'daily', unit: '',
+    price: sum('price'), public: sum('public'), net: sum('net'), list: sum('list'), extra: sum('extra'), rent: sum('rent'),
+    segs: rs.flatMap(x => x.segs), adj: rs.flatMap(x => x.adj || []), warn: [...new Set(rs.flatMap(x => x.warn || []))],
+    hasPeak: rs.some(x => x.hasPeak), hasHigh: rs.some(x => x.hasHigh), hasShoulder: rs.some(x => x.hasShoulder), longStay: tot >= LONG_MIN, guests});
+  r.margin = r.price - r.net; r.payment = payTerms(r); return r;
+}
+const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
+const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
 
 // ---- villa sheet: category → villas → photos, areas, availability; shared by the desk and the client page ----
 let SHEET = null;
@@ -1507,10 +1551,10 @@ const K_A = 0.10;
 const K_Y = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
-function rentRaw(v, ci, nights){
-  const long = nights>=30, co = ci + nights*DAY, segs = [];
+function rentRaw(v, ci, nights, tot){
+  const T = tot || nights, long = T>=30, co = ci + nights*DAY, segs = [];
   for(let x=ci; x<co; x+=DAY){
-    const di = dailyIdx(x), daily = !long || ((di===3 || di===4) && nights < LONG_MIN); // 30-89 nights: peak and festive nights at the daily rate -30% (decision 9 Oct 2026); 3+ months: monthly rate
+    const di = dailyIdx(x), daily = !long || ((di===3 || di===4) && T < LONG_MIN); // 30-89 nights: peak and festive nights at the daily rate -30% (decision 9 Oct 2026); 3+ months: monthly rate
     const idx = daily ? di : monthlyIdx(x), rate = daily ? (long ? Math.max(Math.round(v.d[di]*(1-PEAK_LONG_DISC)), v.m[monthlyIdx(x)]/30) : v.d[di]) : v.m[idx]/30, key = (daily?'d':'m')+idx;
     const last = segs[segs.length-1];
     if(last && last.key===key){ last.n++; last.sub+=rate; last.end=x+DAY; }
@@ -1518,13 +1562,13 @@ function rentRaw(v, ci, nights){
   }
   const gross = segs.reduce((a,s)=>a+s.sub,0);
   let base, t, pct;
-  if(!long){ [t,pct] = tierPct(LADDER, nights); base = segs.filter(s=>LADDER_SEASONS.includes(s.idx)).reduce((a,s)=>a+s.sub,0); }
-  else { [t,pct] = tierPct(LONG_DISC, nights); base = segs.filter(s=>!s.daily).reduce((a,s)=>a+s.sub,0); }
+  if(!long){ [t,pct] = tierPct(LADDER, T); base = segs.filter(s=>LADDER_SEASONS.includes(s.idx)).reduce((a,s)=>a+s.sub,0); }
+  else { [t,pct] = tierPct(LONG_DISC, T); base = segs.filter(s=>!s.daily).reduce((a,s)=>a+s.sub,0); }
   let disc = Math.round(base*pct), floored = false;
-  if(nights >= LONG_MIN){ const floor = Math.round(v.m[3] / 30 * nights); if(gross - disc < floor){ disc = Math.max(0, gross - floor); floored = true; } }
+  if(T >= LONG_MIN && !SPLIT_NOFLOOR){ const floor = Math.round(v.m[3] / 30 * nights); if(gross - disc < floor){ disc = Math.max(0, gross - floor); floored = true; } }
   return {segs, gross, disc, t, pct, rent: gross - disc, long, floored};
 }
-function priceStay(v0, ci, co, mode, share, beds, unit){
+function priceStay(v0, ci, co, mode, share, beds, unit, tot){
   const v = rateVilla(v0, unit), r = {v:v0, ci, mode, segs:[], warn:[], adj:[], unitRate: v!==v0};
   if(isNaN(ci)) { r.err='errIn'; return r; }
   if(mode==='lease'){
@@ -1537,13 +1581,14 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     const nights = Math.round((co-ci)/DAY);
     if(nights<1){ r.err='errOrder'; return r; }
     r.co = co; r.nights = nights;
-    const raw = rentRaw(v, ci, nights), long = raw.long; r.kind = long?'monthly':'daily';
+    const TT = tot || nights;
+    const raw = rentRaw(v, ci, nights, tot), long = raw.long; r.kind = long?'monthly':'daily';
     r.segs = raw.segs;
     let gross = raw.gross, pubv = raw.rent, capT = 0;
-    for(const t of TIERS){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
+    for(const t of (tot ? [] : TIERS)){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
       if(alt.gross < gross){ gross = alt.gross; capT = t; } if(alt.rent < pubv) pubv = alt.rent; }
     r.listNet = gross / PUBLIC_MULT;
-    r.longStay = nights >= LONG_MIN;
+    r.longStay = TT >= LONG_MIN;
     r.public = Math.max(Math.min(pubv, gross), r.listNet);
     r.net = Math.max(r.public * (1 - K_A), r.listNet);
     if(capT) r.adj.push({en:`Capped at the ${capT}-night price`, ru:`Не дороже проживания на ${capT} ночей`, th: `ไม่เกินราคา ${capT} คืน`, sub:-(raw.gross-gross)});
@@ -1556,7 +1601,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     const seen = new Set(r.segs.filter(s=>s.daily).map(s=>s.idx));
     if(!long){
       r.hasPeak = seen.has(3)||seen.has(4); r.hasHigh = seen.has(2); r.hasShoulder = seen.has(1);
-      if(seen.has(3) && nights<5) r.warn.push('minP'); else if(seen.has(4) && nights<3) r.warn.push('minE'); else if(r.hasHigh && nights<5) r.warn.push('minH'); // high season: minimum 5 nights (decision 9 Oct 2026)
+      if(seen.has(3) && TT<5) r.warn.push('minP'); else if(seen.has(4) && TT<3) r.warn.push('minE'); else if(r.hasHigh && TT<5) r.warn.push('minH'); // high season: minimum 5 nights (decision 9 Oct 2026)
     } else {
       r.hasPeakNights = seen.has(3);
     }
@@ -1647,7 +1692,7 @@ function segLine(s, r, L){
   const end = new Date(s.end), start = new Date(s.start);
   const when = start.getUTCMonth()===end.getUTCMonth() ? `${start.getUTCDate()}–${fshort(s.end,L)}` : `${fshort(s.start,L)} – ${fshort(s.end,L)}`;
   const name = L==='ru' ? s.s.cru : L==='th' ? s.s.cth : s.s.cen;
-  if(r.kind==='monthly' && !s.daily) return {when, name, what:`${nightsW(s.n,L)} · THB ${fmt(r.v.m[s.idx])}${L==='ru'?'/мес.':L==='th'?'/เดือน':'/month'}`};
+  if(r.kind==='monthly' && !s.daily) return {when, name, what:`${nightsW(s.n,L)} · THB ${fmt(s.mr || r.v.m[s.idx])}${L==='ru'?'/мес.':L==='th'?'/เดือน':'/month'}`};
   return {when, name, what:`${nightsW(s.n,L)} × ${fmt(s.rate)}`};
 }
 // DESCOVR: villa descriptions written in the Sales desk for this offer ({categoryId: text}); carried in offer links as o.ds
@@ -1687,7 +1732,7 @@ const d6 = iso => iso ? iso.slice(2).replace(/-/g,'') : '';
 const un6 = d => d ? `20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}` : '';
 function encodeOffer(o){
   const a = [o.n, o.L==='ru'?1:o.L==='th'?2:0, o.c||'', d6(o.d), d6(o.u), [o.a.n||'', o.a.co||'', o.a.p||'', o.a.tg||''], o.note||'', o.inc||'',
-    (o.x||[]).map(x => [VILLAS.findIndex(v => v.id===x.v), d6(x.i), d6(x.o), x.l?1:0, +x.g||0, Math.round((x.s||0)*10000)/100, x.a?1:0, x.u||'', +x.b||0])];
+    (o.x||[]).map(x => [VILLAS.findIndex(v => v.id===x.v), d6(x.i), d6(x.o), x.l?1:0, +x.g||0, Math.round((x.s||0)*10000)/100, x.a?1:0, x.u||'', +x.b||0].concat(x.sp && x.sp.length > 1 ? [x.sp.map(([u,i,o]) => [u, d6(i), d6(o)])] : []))];
   const ds = o.ds && Object.fromEntries(Object.entries(o.ds).filter(([k,v]) => v && String(v).trim()));
   if(o.pt || (ds && Object.keys(ds).length)) a.push(o.pt ? [+o.pt.pp||0, +o.pt.bd||0, +o.pt.cx||0, +o.pt.cd||0, +o.pt.dep||0, o.pt.note||''] : 0);
   if(ds && Object.keys(ds).length) a.push(ds);
@@ -1699,7 +1744,7 @@ function decodeOffer(tok){
     const raw = JSON.parse(new TextDecoder().decode(unb64u(m[2]))); let o;
     if(m[1]==='1') o = raw;
     else o = { n: raw[0], L: raw[1]===2 ? 'th' : raw[1] ? 'ru' : 'en', c: raw[2], d: un6(raw[3]), u: un6(raw[4]), a: {n:raw[5][0], co:raw[5][1], p:raw[5][2], tg:raw[5][3]}, note: raw[6], inc: raw[7],
-      x: (raw[8]||[]).map(x => ({v: (VILLAS[x[0]]||{}).id, i: un6(x[1]), o: un6(x[2]), l: x[3], g: x[4], s: x[5]/100, a: x[6], u: x[7]||'', b: x[8]||0})),
+      x: (raw[8]||[]).map(x => ({v: (VILLAS[x[0]]||{}).id, i: un6(x[1]), o: un6(x[2]), l: x[3], g: x[4], s: x[5]/100, a: x[6], u: x[7]||'', b: x[8]||0, sp: Array.isArray(x[9]) ? x[9].map(([u,i,o]) => [u, un6(i), un6(o)]) : null})),
       pt: Array.isArray(raw[9]) ? {pp: raw[9][0], bd: raw[9][1], cx: raw[9][2], cd: raw[9][3], dep: raw[9][4], note: raw[9][5]||''} : null,
       ds: raw[10] && typeof raw[10]==='object' ? raw[10] : null };
     o._ok = check(m[2])===m[3]; return o;
@@ -1708,6 +1753,8 @@ function decodeOffer(tok){
 // Rebuild priced options from a decoded offer.
 function offerOptions(o){
   return (o.x || []).map(x => { const v = villaById(x.v); if(!v) return null;
+    if(x.sp && x.sp.length > 1){ const legs = x.sp.map(([u, i, o]) => ({u, c: (UNITS[u] || {}).c, i: parse(i), o: parse(o)})); if(legs.some(l => !l.c)) return null;
+      const r = priceSplit(legs, x.s || 0, x.b || 0, x.g); if(r){ r.avail = x.a; r.sp = x.sp; } return r; }
     const r = priceStay(v, parse(x.i), parse(x.o), x.l ? 'lease' : 'stay', x.s || 0, x.b || 0, x.u || '');
     r.guests = x.g; r.avail = x.a; r.unit = UNITS[x.u] && UNITS[x.u].c===v.id ? x.u : ''; return r; }).filter(r => r && !r.err);
 }
@@ -1992,12 +2039,14 @@ function renderSearch(){
   list.innerHTML = rows.map(({v, r, fr, tot, enough, inBud}) => {
     const added = inBasket(v.id, S.ci, S.co), sold = !fr.length, warn = (r.warn||[]).map(k => t(k));
     const near = sold ? nearDates(v.id, S.ci, nights, TODAY) : [];
+    const sp = sold ? planSplit(v.id, S.ci, S.co) : null, spr = sp ? priceSplit(sp, +$('#share').value/100 || 0, 0, S.g) : null;
     return `<article class="sr ${sold?'is-sold':!enough?'is-short':''} ${!inBud?'is-over':''}">
       <button type="button" class="sr-img" data-open="${v.id}" aria-label="${esc(v.name)}"><img src="${v.img}" alt="" loading="lazy"></button>
       <div class="sr-main">
         <div class="sr-h"><h3>${esc(v.name)}</h3><span class="note">${v.br} ${t('bedrooms')} · ${v.area} m²</span></div>
         <div class="sr-av">${sold ? `<span class="badge red">${t('soldOut')}</span>` : `<span class="badge ok">${t('srFreeU')(fr.length, unitsOf(v.id).length)}</span><span class="sr-codes">${fr.map(u => `<button type="button" class="uc ok" data-sraddu="${v.id}|${u}" title="${TU('Add this villa to the offer','Добавить эту виллу в предложение','เพิ่มวิลล่านี้ในข้อเสนอ')}">+ ${u}</button>`).join(' ')}</span>`}</div>
         <div class="sr-meta"><span class="badge">${payBadge(r)}</span>${!enough && !sold ? `<span class="badge warn">${t('srShort')(S.qty)}</span>`:''}${!inBud ? `<span class="badge warn">${t('srOver')}</span>`:''}${warn.map(w=>`<span class="badge warn">⚠ ${w}</span>`).join('')}</div>
+        ${spr ? splitBox(sp, spr) : ''}
         ${near.length ? `<div class="alts">${near.map(x=>`<button type="button" class="btn small" data-srnear="${x}">${fshort(x,UIL)} – ${fshort(x+nights*DAY,UIL)}</button>`).join('')}</div>` : ''}
       </div>
       <div class="sr-side">
@@ -2012,6 +2061,12 @@ function renderSearch(){
   const bar = $('#srBar'); bar.hidden = !BASKET.length;
   bar.innerHTML = BASKET.length ? `<span>${t('srInOffer')(BASKET.length)}</span><a class="btn primary" href="#msgOpts">${t('srSend')}</a>` : '';
 }
+// split stay suggestion (search card and calculator): legs, moves, total price, one tap to add it to the offer
+const spKey = sp => sp.map(l => `${l.u}|${isoD(l.i)}|${isoD(l.o)}`).join(';');
+function splitBox(sp, r){ const moves = sp.length - 1;
+  return `<div class="sr-split"><b>🔁 ${TU('Full dates with a move','Все даты — с переездом','ครบทุกวันโดยย้ายวิลล่า')}</b> <span>${sp.map(l => `<b>${l.u}</b> ${fshort(l.i,UIL)}–${fshort(l.o,UIL)}${l.c!==sp[0].c ? ` <small>(${esc(villaById(l.c).name)})</small>` : ''}`).join(' → ')}</span>
+    <span class="note">${movesW(moves, UIL)} · THB ${fmt(r.price)}${r.warn.length ? ' · ⚠ ' + r.warn.map(k => t(k)).join(' ') : ''}</span>
+    <button type="button" class="btn small primary" data-sraddsp="${spKey(sp)}">${TU('+ Add to offer','+ В предложение','+ เพิ่มในข้อเสนอ')}</button></div>`; }
 function srSetDates(a, b){ $('#sIn').value = isoD(a); $('#sOut').value = isoD(b); $('#inDate').value = isoD(a); $('#outDate').value = isoD(b); update(); renderUnits(); renderSearch(); }
 $('#sIn').value = $('#inDate').value; $('#sOut').value = $('#outDate').value; $('#sG').value = $('#guests').value;
 ['#sIn','#sOut'].forEach(id => $(id).addEventListener('input', () => { const S = srState(); if(S.ok){ $('#inDate').value = $('#sIn').value; $('#outDate').value = $('#sOut').value; update(); renderUnits(); } renderSearch(); }));
@@ -2021,6 +2076,9 @@ $('#sG').addEventListener('input', () => { $('#guests').value = $('#sG').value; 
 $$('#sBr button').forEach(b => b.addEventListener('click', () => { sBr = b.dataset.br; $$('#sBr button').forEach(x => x.setAttribute('aria-pressed', x===b)); renderSearch(); }));
 document.addEventListener('click', e => {
   const n = e.target.closest('[data-srnear]'); if(n){ const S = srState(), k = Math.round((S.co-S.ci)/DAY); srSetDates(+n.dataset.srnear, +n.dataset.srnear + k*DAY); return; }
+  const asp = e.target.closest('[data-sraddsp]'); if(asp){ if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); return; }
+    const sp = asp.dataset.sraddsp.split(';').map(x => x.split('|')), c0 = (UNITS[sp[0][0]] || {}).c, g = +$('#sG').value || +$('#guests').value || 2;
+    BASKET.push({v:c0, i:sp[0][1], o:sp[sp.length-1][2], l:0, g, s:+$('#share').value/100, a:1, u:'', b:0, sp}); toast(t('added') + ' · ' + sp.map(x => x[0]).join(' → ')); renderOffer(); return; }
   const au = e.target.closest('[data-sraddu]'); if(au){ const S = srState(), [vid, u] = au.dataset.sraddu.split('|'); if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); return; }
     BASKET.push({v:vid, i:isoD(S.ci), o:isoD(S.co), l:0, g:S.g, s:+$('#share').value/100, a:1, u}); toast(t('added') + ' · ' + u); renderOffer(); return; }
   const a = e.target.closest('[data-sradd]'); if(a){ const S = srState(); if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); $('#offer').scrollIntoView(); return; } { BASKET.push({v:a.dataset.sradd, i:isoD(S.ci), o:isoD(S.co), l:0, g:S.g, s:+$('#share').value/100, a:1, u:''}); toast(t('added')); renderOffer(); } return; }
@@ -2250,7 +2308,7 @@ function renderResult(){
     ${r.unit && r.unitOk ? `<div class="alert ok">${t('unitOk')(r.unit, asOfText(UIL))}</div>`
       : r.unit ? `<div class="alert warn"><div>${t('unitNo')(r.unit)}${r.freeList.length ? `<div class="alts">${r.freeList.map(u=>`<button class="btn small" type="button" data-unitpick="${u}">${u}</button>`).join('')}<button class="btn small" type="button" data-unitpick="">${t('anyShort')}</button></div>` : ''}${nearHTML(r)}</div></div>`
       : r.free ? `<div class="alert ok"><div>${t('avOk')(r.free, r.total, asOfText(UIL))}<div class="alts">${r.freeList.map(u=>`<button class="btn small" type="button" data-unitpick="${u}">${u}</button>`).join('')}</div></div></div>`
-      : `<div class="alert sold"><div><b>${t('soldTitle')}</b> ${t('avNo')(esc(r.v.name), asOfText(UIL))}${nearHTML(r)}${r.alts.length?`<div class="note" style="margin-top:6px">${t('altCats')}</div><div class="alts">${r.alts.map(x=>`<button class="btn small" type="button" data-quote="${x.id}">${esc(x.name)} · ${freeForStay(x.id,r.ci,r.co)}</button>`).join('')}</div>`:' '+t('avNone')}</div></div>`}
+      : `<div class="alert sold"><div><b>${t('soldTitle')}</b> ${t('avNo')(esc(r.v.name), asOfText(UIL))}${(() => { if(r.kind==='lease') return ''; const sp = planSplit(r.v.id, r.ci, r.co); const x = sp && priceSplit(sp, r.share || 0, r.beds || 0, r.guests); return x ? splitBox(sp, x) : ''; })()}${nearHTML(r)}${r.alts.length?`<div class="note" style="margin-top:6px">${t('altCats')}</div><div class="alts">${r.alts.map(x=>`<button class="btn small" type="button" data-quote="${x.id}">${esc(x.name)} · ${freeForStay(x.id,r.ci,r.co)}</button>`).join('')}</div>`:' '+t('avNone')}</div></div>`}
     ${STALE?`<div class="alert warn">${t('staleW')(AGE)}</div>`:''}
     ${r.warn.map(w=>`<div class="alert warn">⚠ ${w}</div>`).join('')}
     <div class="breakdown">
@@ -2343,6 +2401,7 @@ function offerText(L){
     out.push('');
     out.push(`🏡 *${many ? `${i+1}. ` : ''}${vTitle(r,L)}*`);
     out.push(`${v.br} ${T('bedrooms','спальни','ห้องนอน')} · ${areaTxt(r,L)} · ${T('own pool, kitchen, parking','свой бассейн, кухня, парковка','สระส่วนตัว ครัว ที่จอดรถ')}`);
+    if(r.split) out.push(`🔁 ${T('With a move','С переездом','ย้ายวิลล่า')}: ${splitLine(r, L)} · ${T('we help with luggage on the move day','с переездом и вещами поможем','เราช่วยขนย้ายในวันย้าย')}`);
     if(r.kind==='lease') out.push(`📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`);
     else out.push(`📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}`);
     if(m('mPrice')){
@@ -2515,7 +2574,7 @@ function bookText(L){
   out.push(`${T('Partner','Партнёр', 'พาร์ทเนอร์')}: ${[name, co, ph].filter(Boolean).join(' · ') || '—'}`);
   out.push(`${T('Client','Клиент', 'ลูกค้า')}: ${$('#client').value.trim() || '—'}${r.guests?` · ${guestsW(r.guests,L)}`:''}`);
   out.push(`${T('Category','Категория', 'หมวด')}: ${r.v.name}`);
-  out.push(`${T('Villa','Вилла', 'วิลล่า')}: ${unitChoice(r.unit, L)}`);
+  out.push(`${T('Villa','Вилла', 'วิลล่า')}: ${r.split ? `${splitLine(r, L)} (${movesW(r.legs.length-1, L)})` : unitChoice(r.unit, L)}`);
   out.push(r.kind==='lease' ? `${T('Lease','Аренда', 'การเช่า')}: ${fdate(r.ci,L)} → ${fdate(r.co,L)} (12 ${T('months','мес.', 'เดือน')})` : `${T('Dates','Даты', 'วันที่')}: ${fdate(r.ci,L)} → ${fdate(r.co,L)} (${nightsW(r.nights,L)})`);
   if(r.beds) out.push(`${T('Extra beds','Доп. кровати', 'เตียงเสริม')}: ${r.beds} (THB ${fmt(r.extra)})`);
   out.push(`${T('Price quoted to client','Цена для клиента', 'ราคาที่เสนอลูกค้า')}: THB ${fmt(r.price)}`);

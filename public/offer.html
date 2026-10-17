@@ -618,6 +618,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .waprev-top .head{margin:0;text-align:left}
 .field label.chip{font:500 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-height:34px;padding:0 12px}
 .field label.chip:has(input:checked){color:var(--leaf-ink)}
+.sr-split{display:grid;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok-ink);font-size:.86rem}.sr-split .btn{justify-self:start;margin-top:4px}.sr.is-sold .sr-split{opacity:1}
 </style>
 <style>
 .ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -1034,7 +1035,7 @@ const photoNote = (u, L) => { const p = unitPhotos(u); if(p.kind==='own') return
   return p.kind==='ref' ? (L==='ru' ? `Фото виллы-образца ${p.ref} этой же категории. Фото виллы ${u} готовятся; отделка и вид могут немного отличаться.` : L==='th' ? `ภาพวิลล่าตัวอย่าง ${p.ref} ในหมวดเดียวกัน ภาพของวิลล่า ${u} กำลังจัดเตรียม` : `Photos of reference villa ${p.ref} in the same category. Photos of villa ${u} are coming; finishes and views may differ slightly.`)
     : (L==='ru' ? `Фото категории. Фото виллы ${u} готовятся.` : L==='th' ? `ภาพของหมวดวิลล่า ภาพของวิลล่า ${u} กำลังจัดเตรียม` : `Category photos. Photos of villa ${u} are coming.`); };
 const unitArea = (u, L) => { const x = UNITS[u]; if(!x) return ''; return L==='th' ? `${m2(x.tot)} m² (ภายใน ${m2(x.in)} + ภายนอก ${m2(x.ex)})` : L==='ru' ? `${m2(x.tot)} м² (внутри ${m2(x.in)} + снаружи ${m2(x.ex)})` : `${m2(x.tot)} m² (${m2(x.in)} indoor + ${m2(x.ex)} outdoor)`; };
-const vTitle = (r, L) => r.unit ? `${r.v.name} · ${L==='ru'?'Вилла':L==='th'?'วิลล่า':'Villa'} ${r.unit}` : r.v.name;
+const vTitle = (r, L) => r.split ? [...new Set(r.legs.map(x => x.v.name))].join(' + ') + ` · ${r.legs.map(x => x.unit).join(' → ')}` : r.unit ? `${r.v.name} · ${L==='ru'?'Вилла':L==='th'?'วิลล่า':'Villa'} ${r.unit}` : r.v.name;
 const unitChoice = (u, L) => u ? (L==='ru' ? `конкретная вилла ${u}` : L==='th' ? `เฉพาะวิลล่า ${u}` : `specific villa ${u}`) : (L==='ru' ? 'любая свободная вилла категории' : L==='th' ? 'วิลล่าว่างหลังใดก็ได้ในหมวดนี้' : 'any available villa in the category');
 const areaTxt = (r, L) => r.unit && UNITS[r.unit] ? unitArea(r.unit, L) : `${r.v.area} ${L==='ru'?'м²':'m²'}`;
 const DISCL = {
@@ -1075,6 +1076,49 @@ function nearDates(id, ci, nights, from, unit){
   for(let k=1; k<=60 && res.length<4; k++) for(const s of [-k, k]){ const x = ci + s*DAY; if(x < from || res.length>=4) continue; if(ok(x) && res.every(y => Math.abs(y-x) >= 3*DAY)) res.push(x); }
   return res.sort((a,b) => a-b);
 }
+
+// ---- split stays (17 Oct 2026): when no single villa is free for the whole stay, cover it with up to 3 villas in a row.
+// Plan: greedy "farthest reach" (fewest moves). Tiers: the requested category first, then other categories with the same
+// bedrooms, then larger ones. Price: every leg at its own villa's rates, but the tariff regime and length discounts come from
+// the WHOLE stay (35 nights in two villas = a 35-night monthly stay), so splitting never makes a stay dearer for the guest.
+const SPLIT_MAX = 3, SPLIT_MIN_LEG = 1; let SPLIT_NOFLOOR = false;
+function planSplit(cat, ci, co, maxLegs){
+  maxLegs = maxLegs || SPLIT_MAX; const v0 = villaById(cat); if(!v0 || !(co > ci)) return null;
+  const tiers = [[cat], VILLAS.filter(v => v.br===v0.br && v.id!==cat).map(v => v.id), VILLAS.filter(v => v.br > v0.br).map(v => v.id)];
+  const reach = (u, from) => { let x = from; while(x < co && !(BOOKED[u] && BOOKED[u].has(x))) x += DAY; return x; };
+  let allowed = [];
+  for(const t of tiers){ allowed = allowed.concat(t); if(!t.length) continue;
+    const pool = allowed.flatMap(c => unitsOf(c).map(u => ({u, c})));
+    const legs = []; let x = ci, prev = '';
+    while(x < co && legs.length < maxLegs){
+      let best = null;
+      for(const p of pool){ const end = reach(p.u, x); if(end <= x) continue;
+        const sc = [end, p.c===cat ? 1 : 0, p.u===prev ? 1 : 0];
+        if(!best || sc[0] > best.sc[0] || (sc[0]===best.sc[0] && (sc[1] > best.sc[1] || (sc[1]===best.sc[1] && sc[2] > best.sc[2])))) best = {p, end, sc}; }
+      if(!best) break;
+      legs.push({u: best.p.u, c: best.p.c, i: x, o: best.end}); x = best.end; prev = best.p.u;
+    }
+    if(x >= co && legs.length > 1) return legs;
+    if(x >= co) return null; // a single villa covers it: not a split
+  }
+  return null;
+}
+function priceSplit(legs, share, beds, guests){
+  const ci = legs[0].i, co = legs[legs.length-1].o, tot = Math.round((co - ci)/DAY);
+  SPLIT_NOFLOOR = true; let rs; try { rs = legs.map(l => priceStay(villaById(l.c), l.i, l.o, 'stay', share, beds, l.u, tot)); } finally { SPLIT_NOFLOOR = false; }
+  if(rs.some(r => r.err)) return null;
+  if(tot >= LONG_MIN){ const fl = legs.reduce((a, l) => a + villaById(l.c).m[3] / 30 * Math.round((l.o - l.i)/DAY), 0), cur = rs.reduce((a, r) => a + r.rent, 0);
+    if(cur < fl){ const k = fl / cur; rs.forEach(r => { const add = Math.round(r.rent * (k - 1)); r.rent += add; r.public += add; r.price += add; r.net = Math.max(r.public * (1 - K_A), r.rentList + r.extra); }); } }
+  rs.forEach((r, k) => { r.unit = legs[k].u; r.segs.forEach(s => { s.mr = r.v.m[s.idx]; s.u = legs[k].u; }); });
+  const sum = k => rs.reduce((a, r) => a + (r[k] || 0), 0);
+  const r = Object.assign({}, rs[0], {split: true, legs: rs, ci, co, nights: tot, kind: tot >= 30 ? 'monthly' : 'daily', unit: '',
+    price: sum('price'), public: sum('public'), net: sum('net'), list: sum('list'), extra: sum('extra'), rent: sum('rent'),
+    segs: rs.flatMap(x => x.segs), adj: rs.flatMap(x => x.adj || []), warn: [...new Set(rs.flatMap(x => x.warn || []))],
+    hasPeak: rs.some(x => x.hasPeak), hasHigh: rs.some(x => x.hasHigh), hasShoulder: rs.some(x => x.hasShoulder), longStay: tot >= LONG_MIN, guests});
+  r.margin = r.price - r.net; r.payment = payTerms(r); return r;
+}
+const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
+const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
 
 // ---- villa sheet: category → villas → photos, areas, availability; shared by the desk and the client page ----
 let SHEET = null;
@@ -1155,10 +1199,10 @@ const K_A = 0.10;
 const K_Y = 1/12;
 const TIERS = [7,14,21,30,90,180];
 const tierPct = (tbl, n) => { for(const [t,p] of tbl) if(n>=t) return [t,p]; return [0,0]; };
-function rentRaw(v, ci, nights){
-  const long = nights>=30, co = ci + nights*DAY, segs = [];
+function rentRaw(v, ci, nights, tot){
+  const T = tot || nights, long = T>=30, co = ci + nights*DAY, segs = [];
   for(let x=ci; x<co; x+=DAY){
-    const di = dailyIdx(x), daily = !long || ((di===3 || di===4) && nights < LONG_MIN); // 30-89 nights: peak and festive nights at the daily rate -30% (decision 9 Oct 2026); 3+ months: monthly rate
+    const di = dailyIdx(x), daily = !long || ((di===3 || di===4) && T < LONG_MIN); // 30-89 nights: peak and festive nights at the daily rate -30% (decision 9 Oct 2026); 3+ months: monthly rate
     const idx = daily ? di : monthlyIdx(x), rate = daily ? (long ? Math.max(Math.round(v.d[di]*(1-PEAK_LONG_DISC)), v.m[monthlyIdx(x)]/30) : v.d[di]) : v.m[idx]/30, key = (daily?'d':'m')+idx;
     const last = segs[segs.length-1];
     if(last && last.key===key){ last.n++; last.sub+=rate; last.end=x+DAY; }
@@ -1166,13 +1210,13 @@ function rentRaw(v, ci, nights){
   }
   const gross = segs.reduce((a,s)=>a+s.sub,0);
   let base, t, pct;
-  if(!long){ [t,pct] = tierPct(LADDER, nights); base = segs.filter(s=>LADDER_SEASONS.includes(s.idx)).reduce((a,s)=>a+s.sub,0); }
-  else { [t,pct] = tierPct(LONG_DISC, nights); base = segs.filter(s=>!s.daily).reduce((a,s)=>a+s.sub,0); }
+  if(!long){ [t,pct] = tierPct(LADDER, T); base = segs.filter(s=>LADDER_SEASONS.includes(s.idx)).reduce((a,s)=>a+s.sub,0); }
+  else { [t,pct] = tierPct(LONG_DISC, T); base = segs.filter(s=>!s.daily).reduce((a,s)=>a+s.sub,0); }
   let disc = Math.round(base*pct), floored = false;
-  if(nights >= LONG_MIN){ const floor = Math.round(v.m[3] / 30 * nights); if(gross - disc < floor){ disc = Math.max(0, gross - floor); floored = true; } }
+  if(T >= LONG_MIN && !SPLIT_NOFLOOR){ const floor = Math.round(v.m[3] / 30 * nights); if(gross - disc < floor){ disc = Math.max(0, gross - floor); floored = true; } }
   return {segs, gross, disc, t, pct, rent: gross - disc, long, floored};
 }
-function priceStay(v0, ci, co, mode, share, beds, unit){
+function priceStay(v0, ci, co, mode, share, beds, unit, tot){
   const v = rateVilla(v0, unit), r = {v:v0, ci, mode, segs:[], warn:[], adj:[], unitRate: v!==v0};
   if(isNaN(ci)) { r.err='errIn'; return r; }
   if(mode==='lease'){
@@ -1185,13 +1229,14 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     const nights = Math.round((co-ci)/DAY);
     if(nights<1){ r.err='errOrder'; return r; }
     r.co = co; r.nights = nights;
-    const raw = rentRaw(v, ci, nights), long = raw.long; r.kind = long?'monthly':'daily';
+    const TT = tot || nights;
+    const raw = rentRaw(v, ci, nights, tot), long = raw.long; r.kind = long?'monthly':'daily';
     r.segs = raw.segs;
     let gross = raw.gross, pubv = raw.rent, capT = 0;
-    for(const t of TIERS){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
+    for(const t of (tot ? [] : TIERS)){ if(t<=nights) continue; const alt = rentRaw(v, ci, t);
       if(alt.gross < gross){ gross = alt.gross; capT = t; } if(alt.rent < pubv) pubv = alt.rent; }
     r.listNet = gross / PUBLIC_MULT;
-    r.longStay = nights >= LONG_MIN;
+    r.longStay = TT >= LONG_MIN;
     r.public = Math.max(Math.min(pubv, gross), r.listNet);
     r.net = Math.max(r.public * (1 - K_A), r.listNet);
     if(capT) r.adj.push({en:`Capped at the ${capT}-night price`, ru:`Не дороже проживания на ${capT} ночей`, th: `ไม่เกินราคา ${capT} คืน`, sub:-(raw.gross-gross)});
@@ -1204,7 +1249,7 @@ function priceStay(v0, ci, co, mode, share, beds, unit){
     const seen = new Set(r.segs.filter(s=>s.daily).map(s=>s.idx));
     if(!long){
       r.hasPeak = seen.has(3)||seen.has(4); r.hasHigh = seen.has(2); r.hasShoulder = seen.has(1);
-      if(seen.has(3) && nights<5) r.warn.push('minP'); else if(seen.has(4) && nights<3) r.warn.push('minE'); else if(r.hasHigh && nights<5) r.warn.push('minH'); // high season: minimum 5 nights (decision 9 Oct 2026)
+      if(seen.has(3) && TT<5) r.warn.push('minP'); else if(seen.has(4) && TT<3) r.warn.push('minE'); else if(r.hasHigh && TT<5) r.warn.push('minH'); // high season: minimum 5 nights (decision 9 Oct 2026)
     } else {
       r.hasPeakNights = seen.has(3);
     }
@@ -1295,7 +1340,7 @@ function segLine(s, r, L){
   const end = new Date(s.end), start = new Date(s.start);
   const when = start.getUTCMonth()===end.getUTCMonth() ? `${start.getUTCDate()}–${fshort(s.end,L)}` : `${fshort(s.start,L)} – ${fshort(s.end,L)}`;
   const name = L==='ru' ? s.s.cru : L==='th' ? s.s.cth : s.s.cen;
-  if(r.kind==='monthly' && !s.daily) return {when, name, what:`${nightsW(s.n,L)} · THB ${fmt(r.v.m[s.idx])}${L==='ru'?'/мес.':L==='th'?'/เดือน':'/month'}`};
+  if(r.kind==='monthly' && !s.daily) return {when, name, what:`${nightsW(s.n,L)} · THB ${fmt(s.mr || r.v.m[s.idx])}${L==='ru'?'/мес.':L==='th'?'/เดือน':'/month'}`};
   return {when, name, what:`${nightsW(s.n,L)} × ${fmt(s.rate)}`};
 }
 // DESCOVR: villa descriptions written in the Sales desk for this offer ({categoryId: text}); carried in offer links as o.ds
@@ -1335,7 +1380,7 @@ const d6 = iso => iso ? iso.slice(2).replace(/-/g,'') : '';
 const un6 = d => d ? `20${d.slice(0,2)}-${d.slice(2,4)}-${d.slice(4,6)}` : '';
 function encodeOffer(o){
   const a = [o.n, o.L==='ru'?1:o.L==='th'?2:0, o.c||'', d6(o.d), d6(o.u), [o.a.n||'', o.a.co||'', o.a.p||'', o.a.tg||''], o.note||'', o.inc||'',
-    (o.x||[]).map(x => [VILLAS.findIndex(v => v.id===x.v), d6(x.i), d6(x.o), x.l?1:0, +x.g||0, Math.round((x.s||0)*10000)/100, x.a?1:0, x.u||'', +x.b||0])];
+    (o.x||[]).map(x => [VILLAS.findIndex(v => v.id===x.v), d6(x.i), d6(x.o), x.l?1:0, +x.g||0, Math.round((x.s||0)*10000)/100, x.a?1:0, x.u||'', +x.b||0].concat(x.sp && x.sp.length > 1 ? [x.sp.map(([u,i,o]) => [u, d6(i), d6(o)])] : []))];
   const ds = o.ds && Object.fromEntries(Object.entries(o.ds).filter(([k,v]) => v && String(v).trim()));
   if(o.pt || (ds && Object.keys(ds).length)) a.push(o.pt ? [+o.pt.pp||0, +o.pt.bd||0, +o.pt.cx||0, +o.pt.cd||0, +o.pt.dep||0, o.pt.note||''] : 0);
   if(ds && Object.keys(ds).length) a.push(ds);
@@ -1347,7 +1392,7 @@ function decodeOffer(tok){
     const raw = JSON.parse(new TextDecoder().decode(unb64u(m[2]))); let o;
     if(m[1]==='1') o = raw;
     else o = { n: raw[0], L: raw[1]===2 ? 'th' : raw[1] ? 'ru' : 'en', c: raw[2], d: un6(raw[3]), u: un6(raw[4]), a: {n:raw[5][0], co:raw[5][1], p:raw[5][2], tg:raw[5][3]}, note: raw[6], inc: raw[7],
-      x: (raw[8]||[]).map(x => ({v: (VILLAS[x[0]]||{}).id, i: un6(x[1]), o: un6(x[2]), l: x[3], g: x[4], s: x[5]/100, a: x[6], u: x[7]||'', b: x[8]||0})),
+      x: (raw[8]||[]).map(x => ({v: (VILLAS[x[0]]||{}).id, i: un6(x[1]), o: un6(x[2]), l: x[3], g: x[4], s: x[5]/100, a: x[6], u: x[7]||'', b: x[8]||0, sp: Array.isArray(x[9]) ? x[9].map(([u,i,o]) => [u, un6(i), un6(o)]) : null})),
       pt: Array.isArray(raw[9]) ? {pp: raw[9][0], bd: raw[9][1], cx: raw[9][2], cd: raw[9][3], dep: raw[9][4], note: raw[9][5]||''} : null,
       ds: raw[10] && typeof raw[10]==='object' ? raw[10] : null };
     o._ok = check(m[2])===m[3]; return o;
@@ -1356,6 +1401,8 @@ function decodeOffer(tok){
 // Rebuild priced options from a decoded offer.
 function offerOptions(o){
   return (o.x || []).map(x => { const v = villaById(x.v); if(!v) return null;
+    if(x.sp && x.sp.length > 1){ const legs = x.sp.map(([u, i, o]) => ({u, c: (UNITS[u] || {}).c, i: parse(i), o: parse(o)})); if(legs.some(l => !l.c)) return null;
+      const r = priceSplit(legs, x.s || 0, x.b || 0, x.g); if(r){ r.avail = x.a; r.sp = x.sp; } return r; }
     const r = priceStay(v, parse(x.i), parse(x.o), x.l ? 'lease' : 'stay', x.s || 0, x.b || 0, x.u || '');
     r.guests = x.g; r.avail = x.a; r.unit = UNITS[x.u] && UNITS[x.u].c===v.id ? x.u : ''; return r; }).filter(r => r && !r.err);
 }
@@ -1445,7 +1492,7 @@ if(O.c) $('#rName').value = O.c;
 const SPECIAL = [['transfer','Airport transfer','Трансфер из аэропорта','รถรับส่งสนามบิน'],['early','Early check-in','Ранний заезд','เช็กอินก่อนเวลา'],['late','Late check-out','Поздний выезд','เช็กเอาต์หลังเวลา'],['cot','Baby cot','Детская кроватка','เตียงเด็กอ่อน'],['bed','Extra bed (THB 1,000/night)','Доп. кровать (1,000 THB/ночь)','เตียงเสริม (1,000 THB/คืน)'],['occasion','Special occasion','Особый повод','โอกาสพิเศษ'],['long','Long-stay discount','Скидка за долгий срок','ส่วนลดพักระยะยาว'],['pet','Travelling with a pet (+THB 10,000 deposit)','Едем с питомцем (+THB 10,000 залог)','มากับสัตว์เลี้ยง (+เงินประกัน 10,000 THB)'],['chef','Private chef / BBQ','Повар / барбекю','เชฟส่วนตัว / บาร์บีคิว']];
 
 function waLink(text){ return ph ? `https://wa.me/${ph}?text=${encodeURIComponent(text)}` : ''; }
-const withUnit = r => { if(r.key in SELU) r.unit = SELU[r.key]; r.unit = r.unit || ''; r.freeList = freeUnits(r.v.id, r.ci, r.co); r.unitOk = r.unit ? r.freeList.includes(r.unit) : true; return r; };
+const withUnit = r => { if(r.split){ r.freeList = []; r.unitOk = true; return r; } if(r.key in SELU) r.unit = SELU[r.key]; r.unit = r.unit || ''; r.freeList = freeUnits(r.v.id, r.ci, r.co); r.unitOk = r.unit ? r.freeList.includes(r.unit) : true; return r; };
 function items(){
   if(CATALOG) return VILLAS.map(v => { const r = priceStay(v, CI, CO, 'stay', SHARE); if(r.err) return null; r.key = v.id; r.guests = GU; r.free = freeForStay(v.id, CI, CO); r.avail = r.free > 0; return withUnit(r); }).filter(Boolean);
   return offerOptions(O).map((r,i) => { r.key = String(i); r.free = 1; return withUnit(r); });
@@ -1464,7 +1511,7 @@ function requestText(){
   const note = $('#rNote').value.trim();
   const out = [];
   out.push(T(`Hello! Booking request${name?` from ${name}`:''} (${CATALOG ? 'Layantara link' : 'offer'} ${O.n}):`, `Здравствуйте! Запрос на бронирование${name?` от ${name}`:''} (${CATALOG ? 'ссылка Layantara' : 'предложение'} ${O.n}):`, `สวัสดี! คำขอจอง${name?` จาก ${name}`:''} (${CATALOG ? 'ลิงก์ Layantara' : 'ข้อเสนอ'} ${O.n}):`));
-  rs.forEach((r,i) => out.push(`${i+1}) ${r.v.name} · ${stayLabel(r)}${r.guests?` · ${guestsW(r.guests,L)}`:''} · THB ${fmt(r.price)}\n   ${T('Villa','Вилла', 'วิลล่า')}: ${unitChoice(r.unit, L)}`));
+  rs.forEach((r,i) => out.push(`${i+1}) ${r.v.name} · ${stayLabel(r)}${r.guests?` · ${guestsW(r.guests,L)}`:''} · THB ${fmt(r.price)}\n   ${T('Villa','Вилла', 'วิลล่า')}: ${(r.split ? splitLine(r, L) : unitChoice(r.unit, L))}`));
   if(rs.length > 1) out.push(T(`Total: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`, `Итого: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`, `รวม: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`));
   if(sp.length) out.push(T('Special requests: ','Особые пожелания: ', 'คำขอพิเศษ: ') + sp.join('; '));
   if(note) out.push(T('Note: ','Комментарий: ', 'หมายเหตุ: ') + note);
@@ -1474,7 +1521,7 @@ function requestText(){
 function renderReq(){
   const rs = allItems().filter(r => SEL.has(r.key));
   $('#reqTitle').textContent = T('Your request', 'Ваш запрос', 'คำขอของคุณ');
-  $('#reqItems').innerHTML = rs.length ? rs.map(r => `<li><span><b>${esc(vTitle(r,L))}</b><br><small class="note">${stayLabel(r)} · ${unitChoice(r.unit, L)}</small></span><b class="num">THB ${fmt(r.price)}</b></li>`).join('') + (rs.length>1 ? `<li><span><b>${T('Total','Итого', 'รวมทั้งหมด')}</b></span><b class="num">THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}</b></li>` : '')
+  $('#reqItems').innerHTML = rs.length ? rs.map(r => `<li><span><b>${esc(vTitle(r,L))}</b><br><small class="note">${stayLabel(r)} · ${(r.split ? splitLine(r, L) : unitChoice(r.unit, L))}</small></span><b class="num">THB ${fmt(r.price)}</b></li>`).join('') + (rs.length>1 ? `<li><span><b>${T('Total','Итого', 'รวมทั้งหมด')}</b></span><b class="num">THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}</b></li>` : '')
     : `<li><span class="note">${T('Choose one or more villas above. You can book several at once.', 'Выберите одну или несколько вилл выше. Можно забронировать сразу несколько.', 'เลือกวิลล่าด้านบนได้ตั้งแต่หนึ่งหลังขึ้นไป จองหลายหลังพร้อมกันได้')}</span></li>`;
   const txt = requestText(), ok = rs.length > 0;
   $('#reqBtns').innerHTML = (ph ? `<a class="btn wa ${ok?'':'disabled'}" ${ok?`href="${waLink(txt)}"`:''} target="_blank" rel="noopener" aria-disabled="${!ok}">${T('Send request on WhatsApp','Отправить запрос в WhatsApp', 'ส่งคำขอทาง WhatsApp')}</a>` : '')
@@ -1503,7 +1550,8 @@ function cardHTML(r, i, rs){
         <div class="specs"><span class="chip">${v.br} ${T('bedrooms','спальни', 'ห้องนอน')}</span><span class="chip">${T('Private pool','Частный бассейн', 'สระว่ายน้ำส่วนตัว')}</span><span class="chip">${viewTxt(v, L)}</span><span class="chip">${areaTxt(r, L)}</span></div>
         ${r.unit && photoNote(r.unit, L) ? `<span class="note">📷 ${photoNote(r.unit, L)}</span>` : ''}
         <p style="color:var(--muted)">${esc(descShort(v, L))}</p>
-        ${na ? '' : `<div class="vchoice"><div class="row"><span class="lbl">${T('Villa','Вилла', 'วิลล่า')}</span><button type="button" class="btn small" data-vsheet="${r.key}">${T('Villas, photos and availability','Виллы, фото и наличие', 'วิลล่า รูปภาพ และห้องว่าง')}</button></div>
+        ${r.split ? `<div class="vchoice"><span class="lbl">🔁 ${T('Your stay with a move','Проживание с переездом','การเข้าพักแบบย้ายวิลล่า')}</span><b>${esc(splitLine(r, L))}</b><span class="note">${T('One price for all your dates. On the move day you check out by 12:00 and move straight into the next villa; our team helps with your luggage.','Одна цена за все даты. В день переезда выезд до 12:00 и сразу заезд в следующую виллу; с вещами поможет наша команда.','ราคาเดียวสำหรับทุกวัน วันย้ายเช็กเอาต์ก่อน 12:00 และเข้าวิลล่าถัดไปได้ทันที ทีมงานช่วยขนสัมภาระ')}</span></div>` : ''}
+        ${na || r.split ? '' : `<div class="vchoice"><div class="row"><span class="lbl">${T('Villa','Вилла', 'วิลล่า')}</span><button type="button" class="btn small" data-vsheet="${r.key}">${T('Villas, photos and availability','Виллы, фото и наличие', 'วิลล่า รูปภาพ และห้องว่าง')}</button></div>
           <select data-unitsel="${r.key}" aria-label="${T('Villa','Вилла', 'วิลล่า')}"><option value="">${T(`Any available villa of this category · ${r.freeList.length} of ${us.length} available`,`Любая свободная вилла категории · свободно ${r.freeList.length} из ${us.length}`, `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ · ว่าง ${r.freeList.length} จาก ${us.length}`)}</option>${us.map(u => `<option value="${u}" ${u===r.unit?'selected':''} ${r.freeList.includes(u)||u===r.unit?'':'disabled'}>${T('Villa','Вилла', 'วิลล่า')} ${u} · ${UNITS[u]?m2(UNITS[u].tot)+' '+T('m²','м²', 'm²'):''}${r.freeList.includes(u)?'':' · '+T('booked','занята', 'ไม่ว่าง')}</option>`).join('')}</select>
           ${r.unit && !r.unitOk ? `<span class="alert warn">${T(`Villa ${r.unit} is booked on some of these nights. Choose another villa or any available one.`,`Вилла ${r.unit} занята в часть этих ночей. Выберите другую или любую свободную.`, `วิลล่า ${r.unit} ไม่ว่างในบางคืนที่เลือก กรุณาเลือกวิลล่าอื่นหรือวิลล่าใดก็ได้ที่ว่าง`)}</span>` : ''}
           <span class="note">${r.unit ? T('This villa will be requested for you. Price is the same for every villa of the category.','Эта вилла будет запрошена для вас. Цена одинакова для всех вилл категории.', 'เราจะขอจองวิลล่านี้ให้คุณ ราคาเท่ากันทุกวิลล่าในหมวดเดียวกัน') : T('The villa number is given at confirmation. Price is the same for every villa of the category.','Номер виллы сообщат при подтверждении. Цена одинакова для всех вилл категории.', 'แจ้งหมายเลขวิลล่าเมื่อยืนยันการจอง ราคาเท่ากันทุกวิลล่าในหมวดเดียวกัน')}</span></div>`}
