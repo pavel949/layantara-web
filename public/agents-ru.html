@@ -2812,6 +2812,7 @@ function initTabs(){
     const hero = document.getElementById('top'); if(hero) hero.hidden = !tab[3];
     document.querySelectorAll('[data-tabbtn]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tabbtn === k));
     if(changed && !noScroll) window.scrollTo({top:0});
+    document.dispatchEvent(new CustomEvent('desktab', {detail:k}));
   }
   window.__tab = activate;
   // scrolling to anything in another tab switches to it first, and opens a folded block it sits in (e.g. the exact quote)
