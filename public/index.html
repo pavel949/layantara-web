@@ -619,6 +619,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .field label.chip{font:500 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-height:34px;padding:0 12px}
 .field label.chip:has(input:checked){color:var(--leaf-ink)}
 .sr-split{display:grid;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok-ink);font-size:.86rem}.sr-split .btn{justify-self:start;margin-top:4px}.sr.is-sold .sr-split{opacity:1}
+.syncbar:empty{display:none}.syncbar{margin-top:8px}.syncbar .alert{margin:0}
 </style>
 <style>
 .ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
@@ -633,6 +634,10 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .ohero .eyebrow{color:#e8d6a8}
 .ohero .meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.92rem;color:rgba(255,255,255,.88)}
 .ohero .meta b{color:#fff}
+.agl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;color:var(--leaf);text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.agl:hover{background:var(--leaf);color:var(--leaf-ink)}
+.agl + .langsw{margin-left:10px !important}
+@media (max-width:760px){.agl .agl-l{display:none}}@media (max-width:440px){.agl{font-size:.74rem;padding:5px 9px}.agl + .langsw{margin-left:6px !important}.ohead .brand{letter-spacing:.06em;font-size:1.08rem}.ohead .wrap{gap:8px}.ohead .langsw button{padding-inline:9px}}@media (min-width:761px){.agl .agl-s{display:none}}
 .banner{border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:18px}
 .note-q{font-family:var(--display);font-size:1.25rem;line-height:1.45;border-left:3px solid var(--sand);padding:4px 0 4px 16px;max-width:60ch}
 .opts-list{display:grid;gap:28px}
@@ -741,6 +746,7 @@ details.others .opts-list{padding:18px}
   <div class="wrap">
     <span class="brand">LAYANTARA</span>
     <span class="no" id="hNo"></span>
+    <a class="agl" id="hAgents" href="/agents" hidden></a>
     <div class="langsw" role="group" aria-label="Language" style="margin-left:auto">
       <button type="button" data-ui="en" aria-pressed="true">EN</button>
       <button type="button" data-ui="ru" aria-pressed="false">RU</button>
@@ -1432,6 +1438,7 @@ let L = O.L === 'ru' ? 'ru' : O.L === 'th' ? 'th' : 'en';
 const has = ch => (O.inc || '').includes(ch);
 const ph = (O.a && O.a.p || '').replace(/\D/g,''), tg = (O.a && O.a.tg || '').replace(/^@/,'');
 const DIRECT = /layantara/i.test((O.a && O.a.co) || '');
+const AGDESK = {en:'https://layantara-web.pavel-aa0.workers.dev/agents', ru:'https://layantara-web.pavel-aa0.workers.dev/agents-ru', th:'https://layantara-web.pavel-aa0.workers.dev/agents-th'};
 const T0 = (en, ru, th) => L==='ru' ? ru : (L==='th' && th !== undefined ? th : en);
 // direct offers (sent by Layantara itself): the contact is our manager, not an agent
 const T = (en, ru, th) => { const s = T0(en, ru, th); return DIRECT && typeof s==='string' ? s.replace(/\bagent\b/g,'manager').replace(/\bAgent\b/g,'Manager').replace(/агент/g,'менеджер').replace(/Агент/g,'Менеджер').replace(/เอเจนต์/g,'เจ้าหน้าที่') : s; };
@@ -1590,6 +1597,9 @@ function render(){
   $('#dist').innerHTML = DIST.map(d => `<li><span>${d[L]}</span><b>${d.m} ${T('min','мин','นาที')}</b></li>`).join('');
   $('#amen').innerHTML = AMEN.map(a => `<div class="amen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${a.ic}</svg><b>${L==='ru'?a.ru:L==='th'?a.th:a.en}</b><p>${L==='ru'?a.dru:L==='th'?a.dth:a.den}</p></div>`).join('');
   if(BARE) $('#hTitle').textContent = T('Private pool villas at Layantara', 'Виллы с частным бассейном в Layantara', 'พูลวิลล่าส่วนตัวที่ Layantara');
+  // agents' entry: on our own page and our direct offers only, never on an offer an agent sent to their client
+  { const a = $('#hAgents'), show = BARE || DIRECT; a.hidden = !show;
+    if(show){ a.href = AGDESK[L] || AGDESK.en; a.innerHTML = `<span class="agl-l">${T0('Special terms for agents · Agent login →','Специальные условия агентам · Личный кабинет →','เงื่อนไขพิเศษสำหรับเอเจนต์ · เข้าสู่ระบบ →')}</span><span class="agl-s">${T0('Agents','Агентам','เอเจนต์')}</span>`; } }
   const agentName = [O.a.n, O.a.co].filter(Boolean).join(', ');
   $('#hMeta').innerHTML = [
     !CATALOG ? `${T('Offer','Номер', 'ข้อเสนอ')}: <b>${esc(O.n)}</b>` : '',

@@ -621,6 +621,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .field label.chip{font:500 .86rem/1.2 var(--body);letter-spacing:0;text-transform:none;color:var(--ink);min-height:34px;padding:0 12px}
 .field label.chip:has(input:checked){color:var(--leaf-ink)}
 .sr-split{display:grid;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok-ink);font-size:.86rem}.sr-split .btn{justify-self:start;margin-top:4px}.sr.is-sold .sr-split{opacity:1}
+.syncbar:empty{display:none}.syncbar{margin-top:8px}.syncbar .alert{margin:0}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
@@ -2172,7 +2173,7 @@ function compute(){
 
 function update(){
   $('#shareVal').textContent = $('#share').value + '%';
-  fillUnits(); Q = compute(); renderResult(); renderOffer(); saveAgent(); rpRenderAll();
+  fillUnits(); Q = compute(); syncBasket(); renderResult(); renderOffer(); saveAgent(); rpRenderAll();
 }
 // ---------- date picker: a dropdown range calendar instead of the browser's own; check-in from today only ----------
 const TU = (en, ru, th) => UIL==='ru' ? ru : UIL==='th' ? th : en;
@@ -2360,12 +2361,37 @@ function renderBasket(){
     : `<li class="empty">${Q && !Q.err ? `<span><b>${esc(vTitle(Q,UIL))}</b><small>${t('usingCurrent')}</small></span>` : ''}</li>`;
   $('#addOpt').disabled = false; $('#addOpt').setAttribute('aria-disabled', !Q || !!Q.err || BASKET.length >= OPT_MAX);
   if(window.__sr) renderSearch();
+  renderSyncBar();
   const all = priced();
   $('#bookOpt').innerHTML = all.map((r,i) => `<option value="${i}">${i+1}. ${esc(optLabel(r, UIL))} · THB ${fmt(r.price)}</option>`).join('');
 }
-$('#addOpt').addEventListener('click', () => { if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); return; } if(!Q || Q.err){ toast(Q && Q.err ? Q.err : t('errIn')); $('#calculator').scrollIntoView(); return; } const c = currentOption(); if(c){ BASKET.push(c); toast(t('added')); renderOffer(); } });
+$('#addOpt').addEventListener('click', () => { if(BASKET.length >= OPT_MAX){ toast(t('optMax')(OPT_MAX)); return; } if(!Q || Q.err){ toast(Q && Q.err ? Q.err : t('errIn')); $('#calculator').scrollIntoView(); return; } const c = currentOption(); if(c){ LASTCALC = calcKey(c); BASKET.push(c); toast(t('added')); renderOffer(); } });
 $('#basket').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if(b){ BASKET.splice(+b.dataset.rm, 1); renderOffer(); } });
 $('#newOffer').addEventListener('click', () => { OFFER_NO = newNumber(); BASKET = []; $('#note').value = ''; $('#clientWa').value = ''; renderOffer(); toast(t('fresh')); });
+// ---- the offer follows the calculator: options priced on the previous calculator dates move to the new dates
+// automatically (price, availability, WhatsApp text, link and PDF recalculate). Options with their own dates get an "Update" button.
+const optFree = x => { const ci = parse(x.i), co = x.l ? NaN : parse(x.o); if(isNaN(ci) || (!x.l && isNaN(co))) return 0;
+  if(x.l) return 1; return x.u ? (unitFree(x.u, ci, co) ? 1 : 0) : (freeForStay(x.v, ci, co) > 0 ? 1 : 0); };
+const calcKey = c => c ? [c.i, c.o, c.l, c.g].join('|') : '';
+const optKey = x => [x.i, x.o, x.l || 0, x.g].join('|');
+const setDates = (x, c) => { if(x.sp) return; x.i = c.i; x.o = c.o; x.l = c.l; x.g = c.g; x.a = optFree(x); };
+let LASTCALC = '';
+function syncBasket(){
+  const c = currentOption(), key = calcKey(c); if(!c || key === LASTCALC) return;
+  const prev = LASTCALC; LASTCALC = key; if(!prev || !BASKET.length) return;
+  let n = 0; BASKET.forEach(x => { if(!x.sp && optKey(x) === prev){ setDates(x, c); n++; } });
+  if(n) toast(TU(`Offer updated to the new dates (${n})`, `Даты в предложении обновлены (${n})`, `อัปเดตวันที่ในข้อเสนอแล้ว (${n})`));
+}
+const syncBar = document.createElement('div'); syncBar.className = 'syncbar'; $('#basket').after(syncBar);
+function renderSyncBar(){
+  const c = currentOption(), key = calcKey(c), off = c ? BASKET.map((x,i) => [x,i]).filter(([x]) => !x.sp && optKey(x) !== key) : [];
+  if(!off.length){ syncBar.innerHTML = ''; return; }
+  const when = c.l ? fdate(parse(c.i), UIL) + ' · 12 ' + TU('months','мес.','เดือน') : `${fshort(parse(c.i), UIL)} – ${fshort(parse(c.o), UIL)}`;
+  syncBar.innerHTML = `<div class="alert warn"><div>${TU(`Option ${off.map(([,i]) => i+1).join(', ')} has other dates than the calculator.`, `У варианта ${off.map(([,i]) => i+1).join(', ')} другие даты, чем в калькуляторе.`, `ตัวเลือก ${off.map(([,i]) => i+1).join(', ')} มีวันที่ต่างจากเครื่องคำนวณ`)}
+    <div class="alts"><button type="button" class="btn small primary" id="syncAll">↻ ${TU(`Update calculation: ${when}`, `Обновить расчёт: ${when}`, `อัปเดตการคำนวณ: ${when}`)}</button></div></div></div>`;
+}
+syncBar.addEventListener('click', e => { if(!e.target.closest('#syncAll')) return; const c = currentOption(); if(!c) return;
+  BASKET.forEach(x => setDates(x, c)); LASTCALC = calcKey(c); renderOffer(); toast(TU('Calculation updated','Расчёт обновлён','อัปเดตการคำนวณแล้ว')); });
 
 // --- text versions ---
 function linkText(L){
