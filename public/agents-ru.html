@@ -1006,7 +1006,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
               <label class="chip"><input type="checkbox" id="mDesc"><span data-i="mDesc">Villa description</span></label>
               <label class="chip"><input type="checkbox" id="mResort" checked><span data-i="mResort">Resort and location</span></label>
               <label class="chip"><input type="checkbox" id="mSvc" checked><span data-i="mSvc">Villa service</span></label>
-              <label class="chip"><input type="checkbox" id="mTerms"><span data-i="mTerms">Payment terms</span></label>
+              <label class="chip"><input type="checkbox" id="mTerms" checked><span data-i="mTerms">Payment terms</span></label>
               <label class="chip"><input type="checkbox" id="mMap" checked><span data-i="mMapC">Google Maps pin</span></label>
               <label class="chip"><input type="checkbox" id="mLink"><span data-i="mLink">Offer page link</span></label>
               <input type="checkbox" id="mCoag" hidden><input type="checkbox" id="mPhotos" checked hidden><input type="checkbox" id="mVideo" hidden>
@@ -2388,56 +2388,42 @@ function linkText(L){
   return out.join('\n');
 }
 function offerText(L){
+  // Short and scannable: one block per villa (dates, villa, price, what is included, terms, photos), then map, link, contact.
   const rs = priced(); if(!rs.length) return '';
   const T = (en,ru,th) => L==='ru' ? ru : (L==='th' && th !== undefined ? th : en), m = id => !!($('#'+id) && $('#'+id).checked);
-  const out = [], c = $('#client').value.trim(), note = $('#note').value.trim(), many = rs.length > 1;
-  const am = k => { const a = AMEN.find(x => x.k === k); return a ? (L==='ru' ? a.ru : L==='th' ? a.th : a.en) : ''; };
-  const cats = [...new Set(rs.map(r => r.v.name))].join(' / '), allFree = rs.every(r => r.avail);
-  out.push(`✨ *${allFree ? T('Available now! ','Свободно! ','ว่างแล้ว! ') : ''}${cats}* – Layantara Villa Resort, ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}`);
+  const out = [], c = $('#client').value.trim(), note = $('#note').value.trim();
+  const SVC = {daily: T('Breakfast, daily cleaning, electricity and water included','Включены завтрак, ежедневная уборка, свет и вода','รวมอาหารเช้า ทำความสะอาดทุกวัน ค่าไฟและค่าน้ำ'),
+               monthly: T('Weekly cleaning, pool and garden care included · electricity and water by meter','Включены уборка раз в неделю, бассейн и сад · свет и вода по счётчику','รวมทำความสะอาดรายสัปดาห์ ดูแลสระและสวน · ค่าไฟและน้ำตามมิเตอร์')};
+  out.push(`*Layantara Villa Resort* · ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}`);
   if(c) out.push(T(`${c}, hello!`, `${c}, здравствуйте!`, `สวัสดีค่ะ ${c}`));
   if(note) out.push(note);
   rs.forEach((r,i) => {
-    const v = r.v;
-    out.push('');
-    out.push(`🏡 *${many ? `${i+1}. ` : ''}${vTitle(r,L)}*`);
-    out.push(`${v.br} ${T('bedrooms','спальни','ห้องนอน')} · ${areaTxt(r,L)} · ${T('own pool, kitchen, parking','свой бассейн, кухня, парковка','สระส่วนตัว ครัว ที่จอดรถ')}`);
-    if(r.split) out.push(`🔁 ${T('With a move','С переездом','ย้ายวิลล่า')}: ${splitLine(r, L)} · ${T('we help with luggage on the move day','с переездом и вещами поможем','เราช่วยขนย้ายในวันย้าย')}`);
-    if(r.kind==='lease') out.push(`📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`);
-    else out.push(`📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}`);
+    const v = r.v; out.push('');
+    out.push(`🏡 *${rs.length > 1 ? `${i+1}. ` : ''}${vTitle(r,L)}*`);
+    out.push(r.kind==='lease' ? `📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`
+      : `📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}${r.avail ? ' · ✅ ' + T('available','свободна','ว่าง') : ''}`);
+    out.push(`${v.br} ${T('bedrooms','спальни','ห้องนอน')} · ${areaTxt(r,L).replace(/(\d+)\.\d+/g,'$1')} · ${T('private pool','свой бассейн','สระส่วนตัว')}`);
+    if(r.split) out.push(`🔁 ${splitLine(r, L)} · ${T('we help with the move','с переездом поможем','เราช่วยขนย้าย')}`);
     if(m('mPrice')){
-      const inc = r.kind==='daily' ? T(' incl. VAT and breakfast',' с НДС и завтраком',' รวม VAT และอาหารเช้า') : r.kind==='lease' ? T(' per year, incl. VAT',' за год, с НДС',' ต่อปี รวม VAT') : T(' incl. VAT',' с НДС',' รวม VAT');
-      const per = r.kind==='lease' ? ` (THB ${fmt(r.monthly)} ${T('/ month','/ мес.','/ เดือน')})` : r.nights >= 30 ? '' : ` (≈ ${fmt((r.price - (r.extra||0))/r.nights)} ${T('/ night','/ ночь','/ คืน')})`;
-      out.push(`💰 *THB ${fmt(r.price)}*${r.price < r.public*0.98 ? ` ~${fmt(r.public)}~` : ''}${inc}${per}`);
+      const per = r.kind==='lease' ? ` · THB ${fmt(r.monthly)} ${T('/ month','/ мес.','/ เดือน')}` : r.nights >= 30 ? '' : ` · ≈ ${fmt((r.price - (r.extra||0))/r.nights)} ${T('/ night','/ ночь','/ คืน')}`;
+      out.push(`💰 *THB ${fmt(r.price)}*${r.price < r.public*0.98 ? ` ~${fmt(r.public)}~` : ''} ${T('for the whole villa, incl. VAT','за всю виллу, с НДС','ทั้งหลัง รวม VAT')}${per}`);
     }
-    if(m('mBreak') && r.kind!=='lease'){ r.segs.forEach(s => { const l = segLine(s, r, L); out.push(`▫️ ${l.when} · ${l.name}: ${l.what} = ${fmt(s.sub)}`); }); adjLines(r, L).forEach(a => out.push(`▫️ ${a.when}: −${fmt(-a.sub)}`)); }
-    if(r.extra){ const b = bedLine(r, L); out.push(`🛏 ${b.when}: ${b.what} = ${fmt(b.sub)}`); }
-    if(m('mTerms')) r.payment[L].forEach(x => out.push('• ' + x));
+    if(m('mBreak') && r.kind!=='lease'){ r.segs.forEach(s => { const l = segLine(s, r, L); out.push(`▫️ ${l.when}: ${l.what} = ${fmt(s.sub)}`); }); adjLines(r, L).forEach(a => out.push(`▫️ ${a.when}: −${fmt(-a.sub)}`)); }
+    if(r.extra){ const b = bedLine(r, L); out.push(`🛏 ${b.when}: ${fmt(b.sub)}`); }
+    if(m('mSvc') && r.kind!=='lease') out.push(`🧹 ${SVC[svcKind(r)]}`);
+    if(m('mTerms')){ const skip = m('mSvc') ? /pet|питом|สัตว์|utilit|коммунал|สาธารณูปโภค/i : /pet|питом|สัตว์/i;
+      r.payment[L].filter(x => !skip.test(x)).forEach(x => out.push('• ' + x)); }
     if(m('mDesc')) out.push(descShort(v, L));
     out.push(`📸 ${T('Photos','Фото','รูปภาพ')}: ${galLink(r)}`);
   });
-  if(m('mResort')){
-    out.push('');
-    out.push(`🌴 *Layantara:* ${T('39 private-pool villas on a gated, guarded estate · reception and 24/7 concierge · restaurant · beach shuttle · pets welcome','39 вилл с бассейнами на закрытой охраняемой территории · ресепшн и консьерж 24/7 · ресторан · шаттл до пляжа · можно с питомцами','พูลวิลล่า 39 หลังในพื้นที่ปิดมีรปภ. · แผนกต้อนรับและคอนเซียร์จ 24 ชม. · ร้านอาหาร · รถรับส่งชายหาด · รับสัตว์เลี้ยง')}`);
-  }
-  { const loc = T('Laguna 3 min · Layan Beach 7 min · airport 25 min','Laguna 3 мин · пляж Лаян 7 мин · аэропорт 25 мин','ลากูน่า 3 นาที · หาดลายัน 7 นาที · สนามบิน 25 นาที');
-    if(!m('mResort') && m('mMap')) out.push('');
-    if(m('mResort') || m('mMap')) out.push(`📍 ${T('Layan, Phuket','Лаян, Пхукет','ลายัน ภูเก็ต')}${m('mResort') ? ' · ' + loc : ''}${m('mMap') ? ` · Google Maps: ${mapLink()}` : ''}`); }
-  if(m('mSvc')){
-    const SV = {daily:{en:'housekeeping daily · linen every 3 days · pool 2×/week · garden 2×/week · pest control 2×/month · breakfast, electricity and water included',
-                       ru:'уборка каждый день · бельё раз в 3 дня · бассейн 2×/нед. · сад 2×/нед. · от насекомых 2×/мес. · завтрак, свет и вода включены',
-                       th:'ทำความสะอาดทุกวัน · เปลี่ยนผ้าปูทุก 3 วัน · สระ 2 ครั้ง/สัปดาห์ · สวน 2 ครั้ง/สัปดาห์ · กำจัดแมลง 2 ครั้ง/เดือน · รวมอาหารเช้า ค่าไฟและค่าน้ำ'},
-                monthly:{en:'cleaning and linen weekly · pool 2×/week · garden 2×/week · pest control 2×/month · utilities by meter (electricity THB 8, water THB 50 per unit)',
-                       ru:'уборка и смена белья раз в неделю · бассейн 2×/нед. · сад 2×/нед. · от насекомых 2×/мес. · коммунальные по счётчику (свет 8 ฿, вода 50 ฿ за ед.)',
-                       th:'ทำความสะอาดและเปลี่ยนผ้าปูทุกสัปดาห์ · สระ 2 ครั้ง/สัปดาห์ · สวน 2 ครั้ง/สัปดาห์ · กำจัดแมลง 2 ครั้ง/เดือน · ค่าไฟ 8 บาท ค่าน้ำ 50 บาทต่อหน่วย'}};
-    const ks = [...new Set(rs.map(svcKind))];
-    ks.forEach(k => out.push(`🧹 *${T('Service','Обслуживание','บริการ')}${ks.length>1 ? (k==='daily' ? T(' (nightly)',' (посуточно)',' (รายวัน)') : T(' (monthly)',' (помесячно)',' (รายเดือน)')) : ''}:* ${SV[k][L] || SV[k].en}`));
-  }
-  if(m('mLink') && OFFER_URL){ out.push(''); out.push(`👉 ${T('Offer page (video, booking)','Страница предложения (видео, бронирование)','หน้าข้อเสนอ (วิดีโอ การจอง)')}: ${offerLink(L)}`); }
   out.push('');
-  out.push(`_${T('Availability and price are confirmed at booking.','Наличие и цена подтверждаются при бронировании.','ยืนยันห้องว่างและราคาเมื่อจอง')}_`);
+  if(m('mResort')) out.push(`🌴 ${T('39 pool villas · gated, 24/7 reception · restaurant · beach 7 min, airport 25 min','39 вилл с бассейнами · закрытая территория, ресепшн 24/7 · ресторан · пляж 7 мин, аэропорт 25 мин','พูลวิลล่า 39 หลัง · พื้นที่ปิด แผนกต้อนรับ 24 ชม. · ร้านอาหาร · ชายหาด 7 นาที สนามบิน 25 นาที')}`);
+  if(m('mMap')) out.push(`📍 ${T('Map','Карта','แผนที่')}: ${mapLink()}`);
+  if(m('mLink') && OFFER_URL) out.push(`👉 ${T('Offer, video and booking','Предложение, видео и бронь','ข้อเสนอ วิดีโอ และการจอง')}: ${offerLink(L)}`);
   const name = $('#agName').value.trim(), ph = $('#agPh').value.trim();
-  out.push([T(`Offer ${OFFER_NO}`, `Предложение ${OFFER_NO}`, `ข้อเสนอ ${OFFER_NO}`), name, ph].filter(Boolean).join(' · '));
-  if(window.__direct && window.__direct() && ph.replace(/\D/g,'') !== REYAA_WA) out.push(`📲 ${T('Thai / English','Тайский / английский','ภาษาไทย / อังกฤษ')}: WhatsApp +66 96 165 9119 (${T('Reyaa','Рейя','เรยา')})`);
+  if(name || ph){ out.push(''); out.push(`📲 ${[name, ph].filter(Boolean).join(' · ')}`); }
+  if(window.__direct && window.__direct() && ph.replace(/\D/g,'') !== REYAA_WA) out.push(`📲 ${T('Thai / English','Тайский / английский','ภาษาไทย / อังกฤษ')}: ${T('Reyaa','Рейя','เรยา')} · +66 96 165 9119`);
+  out.push(`_${T(`Offer ${OFFER_NO}. Price and availability are confirmed at booking.`, `Предложение ${OFFER_NO}. Цена и наличие подтверждаются при бронировании.`, `ข้อเสนอ ${OFFER_NO} ยืนยันราคาและห้องว่างเมื่อจอง`)}_`);
   return out.join('\n');
 }
 
@@ -2780,10 +2766,10 @@ $('#pdfTh').addEventListener('click', () => savePdf('th'));
 
 // agent details and offer preferences are remembered in this browser only
 function saveAgent(){ try{ localStorage.setItem('lt-agent', JSON.stringify({n:$('#agName').value,c:$('#agCo').value,p:$('#agPh').value,tg:$('#agTg').value,fx:$('#fx').value})); }catch(e){} }
-function savePrefs(){ try{ localStorage.setItem('lt-inc3', JSON.stringify(['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].map(id=>$('#'+id).checked))); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem('lt-inc4', JSON.stringify(['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].map(id=>$('#'+id).checked))); }catch(e){} }
 try{ const a=JSON.parse(localStorage.getItem('lt-agent')||'null'); if(a){ $('#agName').value=a.n||''; $('#agCo').value=a.c||''; $('#agPh').value=a.p||''; $('#agTg').value=a.tg||''; $('#fx').value=a.fx||''; } }catch(e){}
 $('#mCoag').checked = false;
-try{ const p=JSON.parse(localStorage.getItem('lt-inc3')||'null'); if(p) ['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].forEach((id,i)=>$('#'+id).checked=!!p[i]); }catch(e){}
+try{ const p=JSON.parse(localStorage.getItem('lt-inc4')||'null'); if(p) ['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].forEach((id,i)=>$('#'+id).checked=!!p[i]); }catch(e){}
 
 ['#villaSel','#unitSel','#inDate','#outDate','#guests','#beds','#client','#share','#agName','#agCo','#agPh','#fx'].forEach(s=>$(s).addEventListener('input', update));
 ['#inDate','#outDate'].forEach(s=>$(s).addEventListener('input', renderUnits));
