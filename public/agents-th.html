@@ -622,6 +622,9 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .field label.chip:has(input:checked){color:var(--leaf-ink)}
 .sr-split{display:grid;gap:4px;margin-top:6px;padding:10px 12px;border-radius:12px;background:var(--ok-bg);color:var(--ok-ink);font-size:.86rem}.sr-split .btn{justify-self:start;margin-top:4px}.sr.is-sold .sr-split{opacity:1}
 .syncbar:empty{display:none}.syncbar{margin-top:8px}.syncbar .alert{margin:0}
+.sendbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:8px 10px;border-radius:12px;border:1px solid var(--line)}
+.sendbar .seg button{min-width:44px}
+.sendbar .note{flex:1 1 180px}
 </style>
 <nav class="nav" aria-label="Sections">
   <div class="wrap">
@@ -966,6 +969,11 @@ details.calc-d[open]>summary{margin-bottom:16px}
           <button type="button" role="tab" aria-selected="true" data-send="text" data-i="sText">WhatsApp</button>
           <button type="button" role="tab" aria-selected="false" data-send="link" data-i="sLink">Offer page</button>
           <button type="button" role="tab" aria-selected="false" data-send="pdf">PDF</button>
+        </div>
+        <div class="sendbar" id="sendBar">
+          <div class="seg" role="group" aria-label="Language of the message"><button type="button" data-lang="ru" aria-pressed="false">RU</button><button type="button" data-lang="en" aria-pressed="true">EN</button><button type="button" data-lang="th" aria-pressed="false">TH</button></div>
+          <button type="button" class="btn small" id="refreshCalc">↻ Update</button>
+          <span class="note" id="sendBarNote"></span>
         </div>
 
         <div data-pane="link" hidden style="display:grid;gap:12px">
@@ -2377,7 +2385,7 @@ function renderBasket(){
     : `<li class="empty">${Q && !Q.err ? `<span><b>${esc(vTitle(Q,UIL))}</b><small>${t('usingCurrent')}</small></span>` : ''}</li>`;
   $('#addOpt').disabled = false; $('#addOpt').setAttribute('aria-disabled', !Q || !!Q.err || BASKET.length >= OPT_MAX);
   if(window.__sr) renderSearch();
-  renderSyncBar();
+  renderSyncBar(); renderSendBar();
   const all = priced();
   $('#bookOpt').innerHTML = all.map((r,i) => `<option value="${i}">${i+1}. ${esc(optLabel(r, UIL))} · THB ${fmt(r.price)}</option>`).join('');
 }
@@ -2388,8 +2396,8 @@ $('#newOffer').addEventListener('click', () => { OFFER_NO = newNumber(); BASKET 
 // automatically (price, availability, WhatsApp text, link and PDF recalculate). Options with their own dates get an "Update" button.
 const optFree = x => { const ci = parse(x.i), co = x.l ? NaN : parse(x.o); if(isNaN(ci) || (!x.l && isNaN(co))) return 0;
   if(x.l) return 1; return x.u ? (unitFree(x.u, ci, co) ? 1 : 0) : (freeForStay(x.v, ci, co) > 0 ? 1 : 0); };
-const calcKey = c => c ? [c.i, c.o, c.l, c.g].join('|') : '';
-const optKey = x => [x.i, x.o, x.l || 0, x.g].join('|');
+const calcKey = c => c ? [c.i, c.o, c.l || 0].join('|') : '';
+const optKey = x => [x.i, x.o, x.l || 0].join('|');
 const setDates = (x, c) => { if(x.sp) return; x.i = c.i; x.o = c.o; x.l = c.l; x.g = c.g; x.a = optFree(x); };
 let LASTCALC = '';
 function syncBasket(){
@@ -2406,6 +2414,20 @@ function renderSyncBar(){
   syncBar.innerHTML = `<div class="alert warn"><div>${TU(`Option ${off.map(([,i]) => i+1).join(', ')} has other dates than the calculator.`, `У варианта ${off.map(([,i]) => i+1).join(', ')} другие даты, чем в калькуляторе.`, `ตัวเลือก ${off.map(([,i]) => i+1).join(', ')} มีวันที่ต่างจากเครื่องคำนวณ`)}
     <div class="alts"><button type="button" class="btn small primary" id="syncAll">↻ ${TU(`Update calculation: ${when}`, `Обновить расчёт: ${when}`, `อัปเดตการคำนวณ: ${when}`)}</button></div></div></div>`;
 }
+function renderSendBar(){
+  const b = $('#refreshCalc'); if(!b) return;
+  b.textContent = '↻ ' + TU('Update dates and price','Обновить даты и расчёт','อัปเดตวันที่และราคา');
+  const c = currentOption(), rs = priced();
+  const when = r => r.kind==='lease' ? `${fshort(r.ci,UIL)} · 12 ${TU('mo.','мес.','เดือน')}` : `${fshort(r.ci,UIL)} – ${fshort(r.co,UIL)}`;
+  $('#sendBarNote').textContent = rs.length ? TU('In the message: ','В сообщении: ','ในข้อความ: ') + [...new Set(rs.map(when))].join(', ') + ' · ' + TU('language','язык','ภาษา') + ' ' + lang.toUpperCase() : '';
+}
+$('#refreshCalc').addEventListener('click', () => {
+  const c = currentOption();
+  if(!c){ toast(Q && Q.err ? Q.err : t('errIn')); $('#calculator').scrollIntoView(); return; }
+  BASKET.forEach(x => setDates(x, c)); LASTCALC = calcKey(c);
+  $('#validTo').min = isoD(TODAY); if(parse($('#validTo').value) < TODAY) $('#validTo').value = isoD(TODAY + 3*DAY);
+  update(); toast(TU('Dates and price updated','Даты и расчёт обновлены','อัปเดตวันที่และราคาแล้ว'));
+});
 syncBar.addEventListener('click', e => { if(!e.target.closest('#syncAll')) return; const c = currentOption(); if(!c) return;
   BASKET.forEach(x => setDates(x, c)); LASTCALC = calcKey(c); renderOffer(); toast(TU('Calculation updated','Расчёт обновлён','อัปเดตการคำนวณแล้ว')); });
 
