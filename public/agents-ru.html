@@ -1011,6 +1011,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
             <span class="lbl" data-i="waInL">In the message</span>
             <div class="chips" id="msgOpts">
               <label class="chip"><input type="checkbox" id="mPrice" checked><span data-i="mPrice">Price</span></label>
+              <label class="chip"><input type="checkbox" id="mMonth" checked><span data-i="mMonth">Price per month</span></label>
               <label class="chip"><input type="checkbox" id="mBreak"><span data-i="mBreak">Price by season</span></label>
               <label class="chip"><input type="checkbox" id="mDesc"><span data-i="mDesc">Villa description</span></label>
               <label class="chip"><input type="checkbox" id="mResort" checked><span data-i="mResort">Resort and location</span></label>
@@ -1480,6 +1481,9 @@ function priceSplit(legs, share, beds, guests){
 }
 const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
 const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
+// price per month for multi-month stays (2+ months, not the 12-month lease): total / months, months as in the payment schedule
+function perMonth(r){ if(!r || r.kind==='lease' || !(r.nights >= 45)) return null; const n = Math.max(1, Math.round(r.nights / 30.44)); return n >= 2 ? {n, pm: Math.round(r.price / n)} : null; }
+const perMonthTxt = (r, L) => { const x = perMonth(r); if(!x) return ''; return L==='ru' ? `THB ${fmt(x.pm)} в месяц × ${x.n} мес.` : L==='th' ? `THB ${fmt(x.pm)} ต่อเดือน × ${x.n} เดือน` : `THB ${fmt(x.pm)} per month × ${x.n} months`; };
 // the move plan in plain words: which villa on which dates, and what happens on each move day (client text, page, PDF)
 function movePlan(r, L){
   if(!r || !r.legs || r.legs.length < 2) return [];
@@ -1953,9 +1957,9 @@ const D = {
 Object.assign(D.en, {waMax:'Up to 10 photos. Untick one first.', waFallback:'Text copied. WhatsApp is open: paste or check the text, then drag the photos from the preview into the chat.', waNoSave:'Saving is not available here. Drag the photos from the preview instead.', waShareFail:'Sharing photos is blocked here. Press the button again: WhatsApp opens with the text; add the photos from the preview.'});
 Object.assign(D.ru, {waMax:'Не больше 10 фото. Сначала снимите одно.', waFallback:'Текст скопирован. WhatsApp открыт: проверьте текст и перетащите фото из превью в чат.', waNoSave:'Сохранение здесь недоступно. Перетащите фото из превью.', waShareFail:'Отправка фото здесь заблокирована. Нажмите кнопку ещё раз: откроется WhatsApp с текстом, фото добавьте из превью.'});
 Object.assign(D.th, {waMax:'เลือกได้สูงสุด 10 รูป โปรดยกเลิกรูปหนึ่งก่อน', waFallback:'คัดลอกข้อความแล้ว WhatsApp เปิดแล้ว ตรวจข้อความ แล้วลากรูปจากตัวอย่างไปที่แชต', waNoSave:'บันทึกไม่ได้ในหน้านี้ ลากรูปจากตัวอย่างแทน', waShareFail:'แชร์รูปจากหน้านี้ไม่ได้ กดปุ่มอีกครั้งเพื่อเปิด WhatsApp พร้อมข้อความ แล้วเพิ่มรูปจากตัวอย่าง'});
-Object.assign(RU, {sText:'WhatsApp', textP:'Пост как в агентских группах: до 10 фото, выбранные детали и ссылка на все фото.', waPhL:'Фото · выберите до 10', waInL:'В сообщении', mPrice:'Цена', mBreak:'Цена по сезонам', mDesc:'Описание виллы', mResort:'Курорт и расположение', mCoag:'Для коллег-агентов', mTerms:'Условия оплаты', mLink:'Ссылка на страницу предложения', waSend:'Отправить в WhatsApp', waSave:'Сохранить фото', copy:'Скопировать текст', waHint:'На телефоне кнопка откроет меню «Поделиться»: выберите WhatsApp и чат или группу — фото и текст уйдут вместе. На компьютере текст скопируется и откроется WhatsApp; фото перетащите из превью в чат.'});
+Object.assign(RU, {sText:'WhatsApp', textP:'Пост как в агентских группах: до 10 фото, выбранные детали и ссылка на все фото.', waPhL:'Фото · выберите до 10', waInL:'В сообщении', mPrice:'Цена', mMonth:'Цена за месяц', mBreak:'Цена по сезонам', mDesc:'Описание виллы', mResort:'Курорт и расположение', mCoag:'Для коллег-агентов', mTerms:'Условия оплаты', mLink:'Ссылка на страницу предложения', waSend:'Отправить в WhatsApp', waSave:'Сохранить фото', copy:'Скопировать текст', waHint:'На телефоне кнопка откроет меню «Поделиться»: выберите WhatsApp и чат или группу — фото и текст уйдут вместе. На компьютере текст скопируется и откроется WhatsApp; фото перетащите из превью в чат.'});
 Object.assign(TH, {mSvc:'บริการดูแลวิลล่า', mMapC:'หมุด Google Maps', mResort:'รีสอร์ตและทำเล', prevSum:'ดูตัวอย่างข้อความ', moreAud:'เหมาะกับใครและประเด็นสำหรับลูกค้า', calcSum:'คำนวณแบบละเอียด: เลือกวิลล่า เตียงเสริม เช่า 12 เดือน', optSum:'ตั้งค่าข้อเสนอ: ภาษา วันหมดอายุ สิ่งที่แสดง โน้ตของคุณ', catSum:'ลิงก์แคตตาล็อกส่วนตัว: ลูกค้าเลือกวิลล่าและวันที่เอง'});
-Object.assign(TH, {sText:'WhatsApp', textP:'โพสต์แบบในกลุ่มเอเจนต์: รูปสูงสุด 10 รูป รายละเอียดที่เลือก และลิงก์รูปทั้งหมด', waPhL:'รูปภาพ · เลือกได้สูงสุด 10 รูป', waInL:'ในข้อความ', mPrice:'ราคา', mBreak:'ราคาตามฤดูกาล', mDesc:'คำอธิบายวิลล่า', mResort:'รีสอร์ตและทำเล', mCoag:'สำหรับเอเจนต์', mTerms:'เงื่อนไขการชำระเงิน', mLink:'ลิงก์หน้าข้อเสนอ', waSend:'ส่งไปที่ WhatsApp', waSave:'บันทึกรูป', waHint:'บนมือถือ ปุ่มจะเปิดเมนูแชร์: เลือก WhatsApp และแชตหรือกลุ่ม รูปและข้อความจะส่งไปพร้อมกัน บนคอมพิวเตอร์ ข้อความจะถูกคัดลอกและเปิด WhatsApp ลากรูปจากตัวอย่างไปที่แชต'});
+Object.assign(TH, {sText:'WhatsApp', textP:'โพสต์แบบในกลุ่มเอเจนต์: รูปสูงสุด 10 รูป รายละเอียดที่เลือก และลิงก์รูปทั้งหมด', waPhL:'รูปภาพ · เลือกได้สูงสุด 10 รูป', waInL:'ในข้อความ', mPrice:'ราคา', mMonth:'ราคาต่อเดือน', mBreak:'ราคาตามฤดูกาล', mDesc:'คำอธิบายวิลล่า', mResort:'รีสอร์ตและทำเล', mCoag:'สำหรับเอเจนต์', mTerms:'เงื่อนไขการชำระเงิน', mLink:'ลิงก์หน้าข้อเสนอ', waSend:'ส่งไปที่ WhatsApp', waSave:'บันทึกรูป', waHint:'บนมือถือ ปุ่มจะเปิดเมนูแชร์: เลือก WhatsApp และแชตหรือกลุ่ม รูปและข้อความจะส่งไปพร้อมกัน บนคอมพิวเตอร์ ข้อความจะถูกคัดลอกและเปิด WhatsApp ลากรูปจากตัวอย่างไปที่แชต'});
 const t = k => D[UIL][k];
 
 const $ = s => document.querySelector(s);
@@ -2369,7 +2373,7 @@ function optionsRaw(){ if(BASKET.length) return BASKET; const c = currentOption(
 function offerObj(L){
   return { n: OFFER_NO, L, c: $('#client').value.trim(), d: isoD(TODAY), u: $('#validTo').value, t: AVAIL.asOf ? asOfDate('en') : '',
     a: { n: $('#agName').value.trim(), co: $('#agCo').value.trim(), p: $('#agPh').value.trim(), tg: $('#agTg').value.trim().replace(/^@/,'') },
-    note: $('#note').value.trim(), inc: (inc('incBreak')?'b':'')+(inc('incPhotos')?'p':'')+(inc('incVideo')?'v':'')+(inc('incMap')?'m':'')+(inc('incSite')?'s':''),
+    note: $('#note').value.trim(), inc: (inc('incBreak')?'b':'')+($('#mMonth').checked?'M':'')+(inc('incPhotos')?'p':'')+(inc('incVideo')?'v':'')+(inc('incMap')?'m':'')+(inc('incSite')?'s':''),
     x: optionsRaw(), pt: PAYOVR || null, ds: DESCOVR };
 }
 // Google Maps pin in every WhatsApp text: partners send a plain location pin (no Layantara contacts); our own desk sends the resort's Google Maps listing
@@ -2471,6 +2475,7 @@ function offerText(L){
     if(m('mPrice')){
       const per = r.kind==='lease' ? ` · THB ${fmt(r.monthly)} ${T('/ month','/ мес.','/ เดือน')}` : r.nights >= 30 ? '' : ` · ≈ ${fmt((r.price - (r.extra||0))/r.nights)} ${T('/ night','/ ночь','/ คืน')}`;
       out.push(`💰 *THB ${fmt(r.price)}*${r.price < r.public*0.98 ? ` ~${fmt(r.public)}~` : ''} ${T('for the whole villa, incl. VAT','за всю виллу, с НДС','ทั้งหลัง รวม VAT')}${per}`);
+      if(m('mMonth') && perMonth(r)) out.push(`🗓 *${perMonthTxt(r, L)}*`);
     }
     if(m('mBreak') && r.kind!=='lease'){ r.segs.forEach(s => { const l = segLine(s, r, L); out.push(`▫️ ${l.when}: ${l.what} = ${fmt(s.sub)}`); }); adjLines(r, L).forEach(a => out.push(`▫️ ${a.when}: −${fmt(-a.sub)}`)); }
     if(r.extra){ const b = bedLine(r, L); out.push(`🛏 ${b.when}: ${fmt(b.sub)}`); }
@@ -2661,7 +2666,7 @@ function bookLinks(){
 $('#bookOpt').addEventListener('change', bookLinks);
 $('#copyQ').addEventListener('click', () => copy(offerText(lang)));
 $('#copyLink').addEventListener('click', () => copy(offerLink(lang) || ''));
-['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].forEach(id => $('#'+id).addEventListener('change', () => { renderOffer(); savePrefs(); }));
+['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc','mMonth'].forEach(id => $('#'+id).addEventListener('change', () => { renderOffer(); savePrefs(); }));
 ['#note','#clientWa','#validTo','#agTg'].forEach(s => $(s).addEventListener('input', () => { renderOffer(); saveAgent(); }));
 
 function copy(text){
@@ -2782,6 +2787,7 @@ async function makePdf(L){
     doc.setDrawColor(LINE[0],LINE[1],LINE[2]); doc.line(M, y-2, W-M, y-2); y += 4;
     if(r.price < r.public*0.98){ font('Manrope','normal',9.5); col(MUTED); const s = `THB ${fmt(r.public)}`; doc.text(T('Regular price','Обычная цена', 'ราคาปกติ'), M, y); doc.text(s, W-M, y, {align:'right'}); const sw = doc.getTextWidth(s); doc.setDrawColor(MUTED[0],MUTED[1],MUTED[2]); doc.line(W-M-sw, y-1.3, W-M, y-1.3); y += 7; }
     font('Manrope','bold',12); col(INK); doc.text(r.price < r.public*0.98 ? T('Your price','Ваша цена', 'ราคาสำหรับคุณ') : T('Total','Итого', 'รวมทั้งหมด'), M, y); font('Prata','normal',17); doc.text(`THB ${fmt(r.price)}`, W-M, y+0.5, {align:'right'}); y += 6;
+    if($('#mMonth').checked && perMonth(r)){ font('Manrope','bold',10); col(LEAF); doc.text('= ' + perMonthTxt(r, L), W-M, y, {align:'right'}); y += 6; }
     font('Manrope','normal',8.5); col(MUTED); para(includesLine(r, L), M, CW, 4.3); y += 4;
     // terms
     font('Manrope','bold',8.5); col(SAND); doc.text(T('TO CONFIRM','ДЛЯ ПОДТВЕРЖДЕНИЯ', 'สิ่งที่ต้องยืนยัน'), M, y); y += 6;
@@ -2832,10 +2838,10 @@ $('#pdfTh').addEventListener('click', () => savePdf('th'));
 
 // agent details and offer preferences are remembered in this browser only
 function saveAgent(){ try{ localStorage.setItem('lt-agent', JSON.stringify({n:$('#agName').value,c:$('#agCo').value,p:$('#agPh').value,tg:$('#agTg').value,fx:$('#fx').value})); }catch(e){} }
-function savePrefs(){ try{ localStorage.setItem('lt-inc4', JSON.stringify(['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].map(id=>$('#'+id).checked))); }catch(e){} }
+function savePrefs(){ try{ localStorage.setItem('lt-inc4', JSON.stringify(['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc','mMonth'].map(id=>$('#'+id).checked))); }catch(e){} }
 try{ const a=JSON.parse(localStorage.getItem('lt-agent')||'null'); if(a){ $('#agName').value=a.n||''; $('#agCo').value=a.c||''; $('#agPh').value=a.p||''; $('#agTg').value=a.tg||''; $('#fx').value=a.fx||''; } }catch(e){}
 $('#mCoag').checked = false;
-try{ const p=JSON.parse(localStorage.getItem('lt-inc4')||'null'); if(p) ['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc'].forEach((id,i)=>$('#'+id).checked=!!p[i]); }catch(e){}
+try{ const p=JSON.parse(localStorage.getItem('lt-inc4')||'null'); if(p) ['incBreak','incPhotos','incVideo','incMap','incSite','mPrice','mBreak','mDesc','mTerms','mPhotos','mVideo','mMap','mLink','mResort','mCoag','mSvc','mMonth'].forEach((id,i)=>{ if(p[i]!==undefined) $('#'+id).checked=!!p[i]; }); }catch(e){}
 
 ['#villaSel','#unitSel','#inDate','#outDate','#guests','#beds','#client','#share','#agName','#agCo','#agPh','#fx'].forEach(s=>$(s).addEventListener('input', update));
 ['#inDate','#outDate'].forEach(s=>$(s).addEventListener('input', renderUnits));

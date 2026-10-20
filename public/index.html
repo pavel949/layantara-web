@@ -642,6 +642,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .agl + .langsw{margin-left:10px !important}
 @media (max-width:760px){.agl .agl-l{display:none}}@media (max-width:440px){.agl{font-size:.74rem;padding:5px 9px}.agl + .langsw{margin-left:6px !important}.ohead .brand{letter-spacing:.06em;font-size:1.08rem}.ohead .wrap{gap:8px}.ohead .langsw button{padding-inline:9px}}@media (min-width:761px){.agl .agl-s{display:none}}
 .mplan{margin:4px 0 0;padding-left:0;list-style:none;display:grid;gap:4px;counter-reset:mp}.mplan li{counter-increment:mp;font-weight:600}.mplan li:not(.mv)::before{content:counter(mp) '. ';color:var(--leaf)}.mplan li.mv{counter-increment:none;font-weight:400;color:var(--muted);font-size:.9rem;padding-left:14px}
+.pmonth{margin-top:-4px;font-size:1.02rem;color:var(--leaf)}
 .banner{border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:18px}
 .note-q{font-family:var(--display);font-size:1.25rem;line-height:1.45;border-left:3px solid var(--sand);padding:4px 0 4px 16px;max-width:60ch}
 .opts-list{display:grid;gap:28px}
@@ -1129,6 +1130,9 @@ function priceSplit(legs, share, beds, guests){
 }
 const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
 const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
+// price per month for multi-month stays (2+ months, not the 12-month lease): total / months, months as in the payment schedule
+function perMonth(r){ if(!r || r.kind==='lease' || !(r.nights >= 45)) return null; const n = Math.max(1, Math.round(r.nights / 30.44)); return n >= 2 ? {n, pm: Math.round(r.price / n)} : null; }
+const perMonthTxt = (r, L) => { const x = perMonth(r); if(!x) return ''; return L==='ru' ? `THB ${fmt(x.pm)} в месяц × ${x.n} мес.` : L==='th' ? `THB ${fmt(x.pm)} ต่อเดือน × ${x.n} เดือน` : `THB ${fmt(x.pm)} per month × ${x.n} months`; };
 // the move plan in plain words: which villa on which dates, and what happens on each move day (client text, page, PDF)
 function movePlan(r, L){
   if(!r || !r.legs || r.legs.length < 2) return [];
@@ -1588,6 +1592,7 @@ function cardHTML(r, i, rs){
         ${r.kind==='lease' ? `<div class="prices"><div class="r"><span>THB ${fmt(r.monthly)} ${T('per month × 12','в месяц × 12', 'ต่อเดือน × 12')}</span><b class="num">${fmt(r.rent)}</b></div></div>` : ''}
         ${r.extra ? (()=>{ const b = bedLine(r, L); return `<div class="prices"><div class="r"><span>${b.when}<small>${b.what}</small></span><b class="num">${fmt(b.sub)}</b></div></div>`; })() : ''}
         <div class="tot"><span style="display:grid;gap:4px"><span class="lbl">${r.price<r.public*0.98?T('Your price','Ваша цена', 'ราคาสำหรับคุณ'):T('Total','Итого', 'รวมทั้งหมด')}</span><b class="num">THB ${fmt(r.price)}</b></span>${r.price<r.public*0.98?`<s class="num">THB ${fmt(r.public)}</s>`:''}</div>
+        ${has('M') && perMonth(r) ? `<div class="pmonth"><b class="num">${perMonthTxt(r, L)}</b></div>` : ''}
         <p class="note">${includesLine(r, L)}</p>
         ${(CATALOG || r.other) ? `<details><summary class="note" style="cursor:pointer">${T('Payment terms','Условия оплаты', 'เงื่อนไขการชำระเงิน')}</summary><ul class="paylist" style="margin-top:8px">${r.payment[L].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></details>` : `<div class="payline"><span class="lbl">${T('Payment and cancellation','Оплата и отмена', 'การชำระเงินและการยกเลิก')}</span><ul class="paylist">${r.payment[L].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div>`}
         <div class="acts">
