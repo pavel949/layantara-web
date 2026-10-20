@@ -2486,7 +2486,8 @@ function offerText(L){
     out.push(`📸 ${T('Photos','Фото','รูปภาพ')}: ${galLink(r)}`);
   });
   out.push('');
-  if(m('mResort')) out.push(`🌴 ${T('39 pool villas · gated, 24/7 reception · restaurant · beach 7 min, airport 25 min','39 вилл с бассейнами · закрытая территория, ресепшн 24/7 · ресторан · пляж 7 мин, аэропорт 25 мин','พูลวิลล่า 39 หลัง · พื้นที่ปิด แผนกต้อนรับ 24 ชม. · ร้านอาหาร · ชายหาด 7 นาที สนามบิน 25 นาที')}`);
+  if(m('mResort')){ out.push(`🌴 *${T('About the resort','О курорте','เกี่ยวกับรีสอร์ต')}:* ${RESORT_TXT[L] || RESORT_TXT.en}`);
+    out.push(`🎬 ${T('Resort video','Видео курорта','วิดีโอรีสอร์ต')}: ${FILM}`); }
   if(m('mMap')) out.push(`📍 ${T('Map','Карта','แผนที่')}: ${mapLink()}`);
   if(m('mLink') && OFFER_URL) out.push(`👉 ${T('Offer, video and booking','Предложение, видео и бронь','ข้อเสนอ วิดีโอ และการจอง')}: ${offerLink(L)}`);
   const name = $('#agName').value.trim(), ph = $('#agPh').value.trim();
