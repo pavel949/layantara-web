@@ -1472,6 +1472,22 @@ function priceSplit(legs, share, beds, guests){
 }
 const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
 const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
+// the move plan in plain words: which villa on which dates, and what happens on each move day (client text, page, PDF)
+function movePlan(r, L){
+  if(!r || !r.legs || r.legs.length < 2) return [];
+  const T = (en, ru, th) => L==='ru' ? ru : L==='th' ? th : en, n = r.legs.length, cats = new Set(r.legs.map(x => x.v.id)).size > 1;
+  const out = [T(`One booking, ${n} villas, ${movesW(n-1,'en')}:`, `Одно бронирование, ${n} виллы, ${movesW(n-1,'ru')}:`, `การจองเดียว ${n} วิลล่า ${movesW(n-1,'th')}:`)];
+  r.legs.forEach((x, k) => {
+    const nn = Math.round((x.co - x.ci)/DAY);
+    out.push(`${k+1}) ${fshort(x.ci,L)} – ${fshort(x.co,L)} · ${T('villa','вилла','วิลล่า')} ${x.unit}${cats ? ` (${x.v.name})` : ''} · ${nightsW(nn,L)}`);
+    if(k < n-1){ const y = r.legs[k+1];
+      out.push(`   🔁 ${fshort(x.co,L)}: ${T(`check out of ${x.unit} by 12:00 and move straight into ${y.unit}; our team carries your luggage`,
+                                           `выезд из ${x.unit} до 12:00 и сразу заезд в ${y.unit}; вещи перенесёт наша команда`,
+                                           `เช็กเอาต์จาก ${x.unit} ก่อน 12:00 แล้วเข้า ${y.unit} ได้ทันที ทีมงานช่วยขนสัมภาระ`)}`); }
+  });
+  out.push(T('One price for all dates; no extra charge for the move.','Одна цена за все даты, переезд бесплатно.','ราคาเดียวสำหรับทุกวัน ไม่มีค่าใช้จ่ายในการย้าย'));
+  return out;
+}
 
 // ---- villa sheet: category → villas → photos, areas, availability; shared by the desk and the client page ----
 let SHEET = null;
@@ -2429,7 +2445,7 @@ function offerText(L){
     out.push(r.kind==='lease' ? `📅 ${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12-month lease','аренда на 12 месяцев','เช่า 12 เดือน')}`
       : `📅 ${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}${r.guests?` · ${guestsW(r.guests,L)}`:''}${r.avail ? ' · ✅ ' + T('available','свободна','ว่าง') : ''}`);
     out.push(`${v.br} ${T('bedrooms','спальни','ห้องนอน')} · ${areaTxt(r,L).replace(/(\d+)\.\d+/g,'$1')} · ${T('private pool','свой бассейн','สระส่วนตัว')}`);
-    if(r.split) out.push(`🔁 ${splitLine(r, L)} · ${T('we help with the move','с переездом поможем','เราช่วยขนย้าย')}`);
+    if(r.split) movePlan(r, L).forEach((x, k) => out.push(k ? x : `🔁 *${x}*`));
     if(m('mPrice')){
       const per = r.kind==='lease' ? ` · THB ${fmt(r.monthly)} ${T('/ month','/ мес.','/ เดือน')}` : r.nights >= 30 ? '' : ` · ≈ ${fmt((r.price - (r.extra||0))/r.nights)} ${T('/ night','/ ночь','/ คืน')}`;
       out.push(`💰 *THB ${fmt(r.price)}*${r.price < r.public*0.98 ? ` ~${fmt(r.public)}~` : ''} ${T('for the whole villa, incl. VAT','за всю виллу, с НДС','ทั้งหลัง รวม VAT')}${per}`);
@@ -2731,6 +2747,8 @@ async function makePdf(L){
       : [[T('Check-in','Заезд', 'เช็กอิน'), fwd(r.ci,L) + (r.kind==='daily'?T(' · 15:00',' · 15:00', ' · 15:00'):'')],[T('Check-out','Выезд', 'เช็กเอาต์'), fwd(r.co,L) + (r.kind==='daily'?' · 12:00':'')],[T('Stay','Срок', 'ระยะเวลาเข้าพัก'), nightsW(r.nights,L) + (r.guests?' · '+guestsW(r.guests,L):'')]];
     boxes.forEach(([k,val],j) => { const x = M+5+j*(CW-10)/3; font('Manrope','normal',7.5); col(MUTED); doc.text(k.toUpperCase(), x, y+7); font('Manrope','bold',9.5); col(INK); doc.text(val, x, y+13.5); });
     y += 25;
+    if(r.split){ font('Manrope','bold',8.5); col(SAND); doc.text(T('YOUR MOVE PLAN','ПЛАН ПЕРЕЕЗДА','แผนการย้ายวิลล่า'), M, y); y += 6;
+      movePlan(r, L).forEach((x, k) => { font('Manrope', k ? 'normal' : 'bold', 9.5); col(INK); para(x.replace(/^\s+🔁\s*/, '   → '), M, CW, 4.8); y += 0.8; }); y += 4; }
     if(r.avail){ font('Manrope','bold',9); col(LEAF); doc.text(T(`Available for these dates (checked ${asOfDate('en')})`, `Даты свободны (проверено ${asOfDate('ru')})`, `ว่างในวันที่เลือก (ตรวจสอบเมื่อ ${asOfDate('th')})`), M, y); y += 7; }
     // price
     font('Manrope','bold',8.5); col(SAND); doc.text(T('PRICE','СТОИМОСТЬ', 'ราคา'), M, y); y += 6;

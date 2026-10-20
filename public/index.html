@@ -638,6 +638,7 @@ details.calc-d[open]>summary{margin-bottom:16px}
 .agl:hover{background:var(--leaf);color:var(--leaf-ink)}
 .agl + .langsw{margin-left:10px !important}
 @media (max-width:760px){.agl .agl-l{display:none}}@media (max-width:440px){.agl{font-size:.74rem;padding:5px 9px}.agl + .langsw{margin-left:6px !important}.ohead .brand{letter-spacing:.06em;font-size:1.08rem}.ohead .wrap{gap:8px}.ohead .langsw button{padding-inline:9px}}@media (min-width:761px){.agl .agl-s{display:none}}
+.mplan{margin:4px 0 0;padding-left:0;list-style:none;display:grid;gap:4px;counter-reset:mp}.mplan li{counter-increment:mp;font-weight:600}.mplan li:not(.mv)::before{content:counter(mp) '. ';color:var(--leaf)}.mplan li.mv{counter-increment:none;font-weight:400;color:var(--muted);font-size:.9rem;padding-left:14px}
 .banner{border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:18px}
 .note-q{font-family:var(--display);font-size:1.25rem;line-height:1.45;border-left:3px solid var(--sand);padding:4px 0 4px 16px;max-width:60ch}
 .opts-list{display:grid;gap:28px}
@@ -1125,6 +1126,22 @@ function priceSplit(legs, share, beds, guests){
 }
 const splitLine = (r, L) => (r.legs || []).map(x => `${x.unit} ${fshort(x.ci, L)}–${fshort(x.co, L)}`).join(' → ');
 const movesW = (n, L) => L==='ru' ? `${n} ${n===1 ? 'переезд' : 'переезда'}` : L==='th' ? `ย้าย ${n} ครั้ง` : `${n} move${n>1?'s':''}`;
+// the move plan in plain words: which villa on which dates, and what happens on each move day (client text, page, PDF)
+function movePlan(r, L){
+  if(!r || !r.legs || r.legs.length < 2) return [];
+  const T = (en, ru, th) => L==='ru' ? ru : L==='th' ? th : en, n = r.legs.length, cats = new Set(r.legs.map(x => x.v.id)).size > 1;
+  const out = [T(`One booking, ${n} villas, ${movesW(n-1,'en')}:`, `Одно бронирование, ${n} виллы, ${movesW(n-1,'ru')}:`, `การจองเดียว ${n} วิลล่า ${movesW(n-1,'th')}:`)];
+  r.legs.forEach((x, k) => {
+    const nn = Math.round((x.co - x.ci)/DAY);
+    out.push(`${k+1}) ${fshort(x.ci,L)} – ${fshort(x.co,L)} · ${T('villa','вилла','วิลล่า')} ${x.unit}${cats ? ` (${x.v.name})` : ''} · ${nightsW(nn,L)}`);
+    if(k < n-1){ const y = r.legs[k+1];
+      out.push(`   🔁 ${fshort(x.co,L)}: ${T(`check out of ${x.unit} by 12:00 and move straight into ${y.unit}; our team carries your luggage`,
+                                           `выезд из ${x.unit} до 12:00 и сразу заезд в ${y.unit}; вещи перенесёт наша команда`,
+                                           `เช็กเอาต์จาก ${x.unit} ก่อน 12:00 แล้วเข้า ${y.unit} ได้ทันที ทีมงานช่วยขนสัมภาระ`)}`); }
+  });
+  out.push(T('One price for all dates; no extra charge for the move.','Одна цена за все даты, переезд бесплатно.','ราคาเดียวสำหรับทุกวัน ไม่มีค่าใช้จ่ายในการย้าย'));
+  return out;
+}
 
 // ---- villa sheet: category → villas → photos, areas, availability; shared by the desk and the client page ----
 let SHEET = null;
@@ -1557,7 +1574,7 @@ function cardHTML(r, i, rs){
         <div class="specs"><span class="chip">${v.br} ${T('bedrooms','спальни', 'ห้องนอน')}</span><span class="chip">${T('Private pool','Частный бассейн', 'สระว่ายน้ำส่วนตัว')}</span><span class="chip">${viewTxt(v, L)}</span><span class="chip">${areaTxt(r, L)}</span></div>
         ${r.unit && photoNote(r.unit, L) ? `<span class="note">📷 ${photoNote(r.unit, L)}</span>` : ''}
         <p style="color:var(--muted)">${esc(descShort(v, L))}</p>
-        ${r.split ? `<div class="vchoice"><span class="lbl">🔁 ${T('Your stay with a move','Проживание с переездом','การเข้าพักแบบย้ายวิลล่า')}</span><b>${esc(splitLine(r, L))}</b><span class="note">${T('One price for all your dates. On the move day you check out by 12:00 and move straight into the next villa; our team helps with your luggage.','Одна цена за все даты. В день переезда выезд до 12:00 и сразу заезд в следующую виллу; с вещами поможет наша команда.','ราคาเดียวสำหรับทุกวัน วันย้ายเช็กเอาต์ก่อน 12:00 และเข้าวิลล่าถัดไปได้ทันที ทีมงานช่วยขนสัมภาระ')}</span></div>` : ''}
+        ${r.split ? `<div class="vchoice"><span class="lbl">🔁 ${T('Your stay with a move','Проживание с переездом','การเข้าพักแบบย้ายวิลล่า')}</span>${(() => { const P = movePlan(r, L); return `<b>${esc(P[0])}</b><ol class="mplan">${P.slice(1, -1).map(x => /^\s+🔁/.test(x) ? `<li class="mv">${esc(x.replace(/^\s+🔁\s*/, '🔁 '))}</li>` : `<li>${esc(x.replace(/^\d+\)\s*/, ''))}</li>`).join('')}</ol><span class="note">${esc(P[P.length-1])}</span>`; })()}</div>` : ''}
         ${na || r.split ? '' : `<div class="vchoice"><div class="row"><span class="lbl">${T('Villa','Вилла', 'วิลล่า')}</span><button type="button" class="btn small" data-vsheet="${r.key}">${T('Villas, photos and availability','Виллы, фото и наличие', 'วิลล่า รูปภาพ และห้องว่าง')}</button></div>
           <select data-unitsel="${r.key}" aria-label="${T('Villa','Вилла', 'วิลล่า')}"><option value="">${T(`Any available villa of this category · ${r.freeList.length} of ${us.length} available`,`Любая свободная вилла категории · свободно ${r.freeList.length} из ${us.length}`, `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ · ว่าง ${r.freeList.length} จาก ${us.length}`)}</option>${us.map(u => `<option value="${u}" ${u===r.unit?'selected':''} ${r.freeList.includes(u)||u===r.unit?'':'disabled'}>${T('Villa','Вилла', 'วิลล่า')} ${u} · ${UNITS[u]?m2(UNITS[u].tot)+' '+T('m²','м²', 'm²'):''}${r.freeList.includes(u)?'':' · '+T('booked','занята', 'ไม่ว่าง')}</option>`).join('')}</select>
           ${r.unit && !r.unitOk ? `<span class="alert warn">${T(`Villa ${r.unit} is booked on some of these nights. Choose another villa or any available one.`,`Вилла ${r.unit} занята в часть этих ночей. Выберите другую или любую свободную.`, `วิลล่า ${r.unit} ไม่ว่างในบางคืนที่เลือก กรุณาเลือกวิลล่าอื่นหรือวิลล่าใดก็ได้ที่ว่าง`)}</span>` : ''}
