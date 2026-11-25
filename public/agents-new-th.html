@@ -946,7 +946,7 @@ function renderStatic(){
     [T('Reservations · TH / EN','Бронирование · TH / EN','สำรองห้องพัก · TH / EN'), '+66 96 165 9119', '66961659119', 'Reyaa'],
     [T('Sales · site visit','Продажи · показ виллы','ฝ่ายขาย · นัดชมวิลล่า'), '+66 87 282 8118', '66872828118', '']
   ].map(([t,p,w,n]) => `<div class="c"><span>${t}</span><a href="https://wa.me/${w}" target="_blank" rel="noopener">${p}</a>${n?`<small>${n} · WhatsApp</small>`:'<small>WhatsApp</small>'}</div>`).join('');
-  $('#fL').innerHTML = `<button type="button" id="termsBtn">${T('Terms and conditions','Условия бронирования','เงื่อนไขการจอง')}</button><a href="${FILM}" target="_blank" rel="noopener">${T('Photos and film','Фото и видео','รูปและวิดีโอ')}</a>`;
+  $('#fL').innerHTML = `<button type="button" id="termsBtn">${T('Terms and conditions','Условия бронирования','เงื่อนไขการจอง')}</button><a href="${FILM}" target="_blank" rel="noopener">${T('Photos and film','Фото и видео','รูปและวิดีโอ')}</a><a id="classicLink" hidden href="${{en:'/agents',ru:'/agents-ru',th:'/agents-th'}[L]}">${T('Classic agent desk','Классическая версия кабинета','เวอร์ชันเดิม')}</a>`;
   $('#fF').textContent = T('Prices in Thai baht per villa, VAT included. ','Цены в тайских батах за виллу, НДС включён. ','ราคาเป็นบาทต่อวิลล่า รวม VAT ') + DISCL.agent[L];
 }
 
