@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Layantara · Agents</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap&subset=cyrillic">
-</head><body>
 <style>
 :root{--bg:#f3f4ef;--surface:#fff;--sunk:#e9ece4;--ink:#16221b;--muted:#5d6b62;--line:#dde3da;--leaf:#2e6a45;--leaf-ink:#fff;--sand:#9c7f43;--ok:#2e7d4f;--no:#b3261e;
 --display:"Prata","Sarabun",Georgia,serif;--body:"Manrope","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;--r:18px}
@@ -465,7 +468,7 @@ function unitPhotos(u){ const x = UNITS[u]; if(!x) return {imgs:[], kind:'cat'};
   return {imgs:(villaById(x.c)||{imgs:[]}).imgs, kind:'cat'}; }
 const unitImgs = u => unitPhotos(u).imgs;
 // Drive folders of villas that have their own photos there (filled in by build.py from photos_manifest.json).
-const UFOLDER = /*UFOLDER*/{"V1": "1mBwEVr1-Y4Y_fhvC5oBrRmcbzZX4Jl-f", "V7": "16e8AHanSaDCskCnEw10VCDrTEZbxXPep", "B24": "1kru38Aw-yAGN9bbHU9pDup6cY9m9szt9", "V2": "1NmnmyIattZG7zundzAaomLNHBB7msrB1", "V3": "1ljFpt1F9LdgvFPrebebTnu1puCZc5GQv", "V4": "1Eyld-WiVi5epPzUMbcWqcgiOjgIunvf_", "V5": "1C9XMk2nBklIxadgkI4MTUonMhhwUg6n5", "V6": "1Mim9bkpj5qYO3G02aYgIGZJQKs8VTaHH", "G1": "1abwuCfVQ5VWgzuHex3iREjPjWe5C303W", "G2": "18pljXhGa2zTHztJkf3HtWJX14qBaD5Xw", "G3": "1anjhXQV8UJfs_A3H9NAP-KcJeTM3yCar", "G4": "1lc7JaXSdXlOUU7PC4ESCLgYmKOMTBfgI", "G5": "1PTzGxCASnvlNKXlegCBgbm1CQoOEYzsg", "G6": "1ncH_8XETD3O8OGJA2x2-adnHrxA8kHJw", "G7": "1yCph5llkAC0wtU4ntEdau-vh1zrEL6H3", "G8": "1AiAfLiUQFxjZtWbpxH0LrND_xg-3b1sO", "GUY1": "1zLKaVziOFRGpwzaMlJr9kmSYqKicCr85", "GUY2": "1GgdRrPc8w6NGmA0NA9b0aKVcuBI3fIrY"}/*UFOLDEREND*/;
+const UFOLDER = /*UFOLDER*/{}/*UFOLDEREND*/;
 // Photo link follows the photos shown: own villa folder → reference villa of the same category → category folder.
 function galInfo(r){
   if(r.unit && UFOLDER[r.unit]) return {url:G(UFOLDER[r.unit]), kind:'own', u:r.unit};
@@ -1202,4 +1205,4 @@ renderAll();
 })();
 </script>
 
-</body></html>
+</html>
