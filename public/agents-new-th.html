@@ -3,12 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Layantara · Agents</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prata&family=Manrope:wght@400;500;600;700&family=Sarabun:wght@400;600;700&display=swap&subset=cyrillic">
+</head><body>
 <style>
 :root{--bg:#f3f4ef;--surface:#fff;--sunk:#e9ece4;--ink:#16221b;--muted:#5d6b62;--line:#dde3da;--leaf:#2e6a45;--leaf-ink:#fff;--sand:#9c7f43;--ok:#2e7d4f;--no:#b3261e;
 --display:"Prata","Sarabun",Georgia,serif;--body:"Manrope","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;--r:18px}
@@ -46,7 +43,7 @@ p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,9,.35) 0%,rgba(6,12,9,.05) 30%,rgba(6,12,9,.45) 60%,rgba(6,12,9,.88) 100%)}
 .hero .wrap{position:relative;z-index:2;width:100%;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
 .hero .ey{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#fff;opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.5)}
-.hero h1{font-size:clamp(2.3rem,7vw,4.8rem);line-height:1.02;max-width:14ch;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero h1{font-size:clamp(2.1rem,8.6vw,4.6rem);line-height:1.04;max-width:17ch;hyphens:none;text-shadow:0 2px 24px rgba(0,0,0,.35)}
 .hero .sub{font-size:clamp(1.02rem,2.2vw,1.2rem);max-width:46ch;color:rgba(255,255,255,.92);text-shadow:0 1px 12px rgba(0,0,0,.4)}
 .hero .facts{display:flex;flex-wrap:wrap;gap:8px}
 .hero .facts span{font-size:.8rem;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
@@ -77,11 +74,13 @@ dialog.film video{display:block;width:100%;max-height:82vh;background:#000}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .stepper{display:inline-flex;align-items:center;gap:6px}
 .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
-.sum{font-size:.85rem;color:var(--muted);margin-top:8px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sum{font-size:.86rem;color:var(--muted);margin-top:2px}
+.barx{padding-top:2px}
+.barx .extra{margin:0 0 10px}
 .sum b{color:var(--ink)}
 .sum a{color:var(--leaf);font-weight:600;cursor:pointer}
 @media (max-width:560px){.bar .go span{display:none}.bar .go{padding-inline:14px}}
-#villas{scroll-margin-top:150px}
+#villas{scroll-margin-top:140px}
 /* catalog */
 .cat{padding-block:22px 56px}
 .cat h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:4px}
@@ -121,7 +120,7 @@ dialog.film video{display:block;width:100%;max-height:82vh;background:#000}
 .sh.on{opacity:1}
 .sh .pn{background:var(--bg);width:100%;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 .sh.on .pn{transform:translateY(0)}
-.sh .grab{position:sticky;top:0;z-index:6;height:26px;display:grid;place-items:center;background:linear-gradient(var(--bg),color-mix(in srgb,var(--bg) 0%,transparent));cursor:grab;touch-action:none}
+.sh .grab{position:sticky;top:0;z-index:6;height:24px;display:grid;place-items:center;background:var(--bg);cursor:grab;touch-action:none}
 .sh .grab i{width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 55%,transparent)}
 @media (min-width:900px){.sh{align-items:center;padding:32px}.sh .pn{max-width:960px;max-height:90vh;border-radius:22px;transform:translateY(24px) scale(.98);opacity:0;transition:transform .25s,opacity .25s}.sh.on .pn{transform:none;opacity:1}.sh .grab{display:none}}
 .sh .gal{margin:0 12px;border-radius:16px;aspect-ratio:3/2;max-height:58vh}
@@ -149,13 +148,15 @@ details.pay summary::after{content:"+";font-size:1.2rem;color:var(--muted)}
 details.pay[open] summary::after{content:"−"}
 details.pay ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
 .dates2{display:flex;gap:8px;flex-wrap:wrap}
-.dates2 label{flex:1 1 130px;display:grid;gap:2px;background:var(--sunk);border-radius:11px;padding:6px 10px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.dates2 input{border:0;background:none;font:600 16px var(--body);color:var(--ink);padding:0;outline:none}
+.dates2 label{position:relative;cursor:pointer;flex:1 1 130px;display:grid;gap:2px;background:var(--sunk);border-radius:11px;padding:6px 10px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dates2 b{font:600 .98rem var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}.dates2 b.ph{color:var(--muted);font-weight:500}
+.dates2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;font-size:16px}
+.dates2 input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}
 .uh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 .uh h3{font-size:1.25rem}
 .uh span{font-size:.86rem;font-weight:700}
-.urow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none}
-@media (min-width:900px){.urow{padding-inline:28px;margin-inline:-28px}}
+.urow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none}
+@media (min-width:900px){.urow{padding-inline:28px;margin-inline:-28px;scroll-padding-inline:28px}}
 .urow::-webkit-scrollbar{display:none}
 .unit{flex:0 0 min(64vw,240px);scroll-snap-align:start;cursor:pointer;border-radius:14px;padding:0;border:0;background:none;text-align:left;outline:none}
 .unit .cr{aspect-ratio:4/3;border-radius:14px;background:var(--sunk)}
@@ -183,13 +184,13 @@ details.pay ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9
 .send .link{font-size:.82rem;word-break:break-all;background:var(--sunk);border-radius:10px;padding:10px;color:var(--muted)}
 .send .row{display:flex;flex-wrap:wrap;gap:8px}
 /* compare */
-.cbar{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;font-size:.9rem}
+.cbar{white-space:nowrap;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;font-size:.9rem}
 .cbar .btn{min-height:38px;padding:9px 14px;background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .cbar .x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font-size:.85rem}
 .ctab{overflow-x:auto;margin:0 -18px;padding:0 18px}
-.ctab table{border-collapse:collapse;width:100%;min-width:520px;font-size:.9rem}
+.ctab table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem;table-layout:fixed}
 .ctab th,.ctab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
-.ctab th{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700;width:110px}
+.ctab th{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;width:86px}
 .ctab img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
 /* footer */
 footer{background:#16221b;color:#dfe7df;padding:44px 0 calc(48px + env(safe-area-inset-bottom,0px));margin-top:20px}
@@ -239,12 +240,14 @@ footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
     <button type="button" class="more" id="moreBtn" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     <button type="submit" class="btn primary go" id="goBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span></span></button>
   </form>
+</div></div>
+<div class="wrap barx">
   <div class="extra" id="extra" hidden>
     <span id="lBr"></span><div class="seg" id="brSeg"></div>
     <span id="lG"></span><div class="stepper"><button type="button" data-g="-1">−</button><b class="num" id="gV">4</b><button type="button" data-g="1">+</button></div>
   </div>
   <div class="sum" id="sum"></div>
-</div></div>
+</div>
 
 <main class="cat wrap" id="villas">
   <h2 id="cT"></h2>
@@ -462,7 +465,7 @@ function unitPhotos(u){ const x = UNITS[u]; if(!x) return {imgs:[], kind:'cat'};
   return {imgs:(villaById(x.c)||{imgs:[]}).imgs, kind:'cat'}; }
 const unitImgs = u => unitPhotos(u).imgs;
 // Drive folders of villas that have their own photos there (filled in by build.py from photos_manifest.json).
-const UFOLDER = /*UFOLDER*/{}/*UFOLDEREND*/;
+const UFOLDER = /*UFOLDER*/{"V1": "1mBwEVr1-Y4Y_fhvC5oBrRmcbzZX4Jl-f", "V7": "16e8AHanSaDCskCnEw10VCDrTEZbxXPep", "B24": "1kru38Aw-yAGN9bbHU9pDup6cY9m9szt9", "V2": "1NmnmyIattZG7zundzAaomLNHBB7msrB1", "V3": "1ljFpt1F9LdgvFPrebebTnu1puCZc5GQv", "V4": "1Eyld-WiVi5epPzUMbcWqcgiOjgIunvf_", "V5": "1C9XMk2nBklIxadgkI4MTUonMhhwUg6n5", "V6": "1Mim9bkpj5qYO3G02aYgIGZJQKs8VTaHH", "G1": "1abwuCfVQ5VWgzuHex3iREjPjWe5C303W", "G2": "18pljXhGa2zTHztJkf3HtWJX14qBaD5Xw", "G3": "1anjhXQV8UJfs_A3H9NAP-KcJeTM3yCar", "G4": "1lc7JaXSdXlOUU7PC4ESCLgYmKOMTBfgI", "G5": "1PTzGxCASnvlNKXlegCBgbm1CQoOEYzsg", "G6": "1ncH_8XETD3O8OGJA2x2-adnHrxA8kHJw", "G7": "1yCph5llkAC0wtU4ntEdau-vh1zrEL6H3", "G8": "1AiAfLiUQFxjZtWbpxH0LrND_xg-3b1sO", "GUY1": "1zLKaVziOFRGpwzaMlJr9kmSYqKicCr85", "GUY2": "1GgdRrPc8w6NGmA0NA9b0aKVcuBI3fIrY"}/*UFOLDEREND*/;
 // Photo link follows the photos shown: own villa folder → reference villa of the same category → category folder.
 function galInfo(r){
   if(r.unit && UFOLDER[r.unit]) return {url:G(UFOLDER[r.unit]), kind:'own', u:r.unit};
@@ -917,7 +920,7 @@ function renderStatic(){
   $('#langBtn').innerHTML = `${L.toUpperCase()} <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
   $('#langMenu').innerHTML = [['en','English'],['ru','Русский'],['th','ไทย']].map(([k,n]) => `<li><button type="button" data-lang="${k}" aria-current="${k===L}">${n}</button></li>`).join('');
   $('#hEy').textContent = T('Layan · Phuket · for agents','Лаян · Пхукет · для агентов','ลายัน · ภูเก็ต · สำหรับเอเจนต์');
-  $('#hT').textContent = T('Private-pool villas your clients come back to','Виллы с бассейном, куда клиенты возвращаются','พูลวิลล่าที่ลูกค้ากลับมาพักซ้ำ');
+  $('#hT').textContent = T('Pool villas your clients come back to','Виллы с бассейном, куда клиенты возвращаются','พูลวิลล่าที่ลูกค้ากลับมาพักซ้ำ');
   $('#hS').textContent = T('39 villas on one gated resort: 2–3 bedrooms, a pool at every door, a team on site 24/7. Live prices and availability, ready offers under your name.',
     '39 вилл на одной закрытой территории: 2–3 спальни, свой бассейн у каждой, команда на месте 24/7. Живые цены и наличие, готовые предложения от вашего имени.',
     'วิลล่า 39 หลังในรีสอร์ตเดียวที่มีรั้วรอบ 2–3 ห้องนอน สระส่วนตัวทุกหลัง ทีมงาน 24/7 ราคาและห้องว่างแบบเรียลไทม์ พร้อมข้อเสนอในชื่อของคุณ');
@@ -1002,7 +1005,7 @@ $('#grid').addEventListener('click', e => {
 });
 $('#grid').addEventListener('keydown', e => { if(e.key==='Enter'){ const o = e.target.closest('[data-open]'); if(o) openSheet(o.dataset.open); } });
 function renderCmpBar(){ const b = $('#cbar'); b.hidden = CMP.size < 1;
-  b.innerHTML = `<span>${T(`Compare · ${CMP.size}`,`Сравнение · ${CMP.size}`,`เปรียบเทียบ · ${CMP.size}`)}</span><button type="button" class="btn" id="cmpGo" ${CMP.size<2?'disabled':''}>${T('Compare','Сравнить','เปรียบเทียบ')}</button><button type="button" class="x" id="cmpX">${T('Clear','Сбросить','ล้าง')}</button>`; }
+  b.innerHTML = `<span>${CMP.size} / 3</span><button type="button" class="btn" id="cmpGo" ${CMP.size<2?'disabled':''}>${T('Compare','Сравнить','เปรียบเทียบ')}</button><button type="button" class="x" id="cmpX">${T('Clear','Сбросить','ล้าง')}</button>`; }
 document.addEventListener('click', e => {
   if(e.target.id==='cmpX'){ CMP.clear(); renderGrid(); }
   if(e.target.id==='cmpGo') openCompare();
@@ -1029,6 +1032,8 @@ function ensureSheet(){
   document.addEventListener('keydown', e => { if(e.key==='Escape' && SH.open) closeSheet(); });
   pn.addEventListener('click', onSheetClick);
   pn.addEventListener('change', onSheetChange);
+  pn.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-unit]')) e.target.click(); });
+  pn.addEventListener('click', e => { const i = e.target.closest('.dates2 input'); if(i){ try { i.showPicker(); } catch(_){} } });
   return shEl;
 }
 function showSheet(){ const el = ensureSheet(), pn = el.querySelector('.pn'); pn.style.transform = ''; el.hidden = false; document.documentElement.style.overflow = 'hidden'; SH.open = true; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); pn.scrollTop = 0; }
@@ -1050,7 +1055,8 @@ function priceBox(v, unit){
     ${dateInputs()}
     <details class="pay"><summary>${T('Payment, cancellation and service','Оплата, отмена и сервис','การชำระเงิน การยกเลิก และบริการ')}</summary><ul>${r.payment[L].map(x => `<li>${esc(x)}</li>`).join('')}</ul><ul>${svcList(svcKind(r), L).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>`;
 }
-const dateInputs = () => `<div class="dates2"><label>${T('Check-in','Заезд','เช็กอิน')}<input type="date" data-d="in" min="${isoD(TODAY)}" value="${isNaN(CI)?'':isoD(CI)}"></label><label>${T('Check-out','Выезд','เช็กเอาต์')}<input type="date" data-d="out" min="${isoD((isNaN(CI)?TODAY:CI)+DAY)}" value="${isNaN(CO)?'':isoD(CO)}"></label></div>`;
+const dLab = t => isNaN(t) ? `<b class="ph">${T('Add date','Дата','เลือกวัน')}</b>` : `<b>${new Date(t).toLocaleDateString(loc(L), {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'})}</b>`;
+const dateInputs = () => `<div class="dates2"><label>${T('Check-in','Заезд','เช็กอิน')}${dLab(CI)}<input type="date" data-d="in" min="${isoD(TODAY)}" value="${isNaN(CI)?'':isoD(CI)}"></label><label>${T('Check-out','Выезд','เช็กเอาต์')}${dLab(CO)}<input type="date" data-d="out" min="${isoD((isNaN(CI)?TODAY:CI)+DAY)}" value="${isNaN(CO)?'':isoD(CO)}"></label></div>`;
 
 function unitStatus(u){ if(!hasDates()) return null; return unitFree(u, CI, CO); }
 function renderSheet(){
@@ -1071,7 +1077,7 @@ function renderSheet(){
     ${priceBox(v, SH.unit)}
     <div class="uh"><h3>${T('Villas','Виллы','วิลล่า')}</h3><span class="${hasDates() ? (fr.length ? 'av ok' : 'av no') : ''}" style="color:${hasDates() ? (fr.length ? 'var(--ok)' : 'var(--no)') : 'var(--muted)'}">${hasDates() ? (fr.length ? T(`${fr.length} of ${us.length} available`,`${fr.length} из ${us.length} свободно`,`ว่าง ${fr.length} จาก ${us.length}`) : T('Sold out for these dates','На эти даты мест нет','เต็มในวันที่เลือก')) : T('Choose dates to see which are free','Укажите даты, чтобы увидеть свободные','เลือกวันที่เพื่อดูวิลล่าที่ว่าง')}</span></div>
     <div class="urow">${units.map(u => { const ok = unitStatus(u), x = UNITS[u] || {};
-      return `<button type="button" class="unit ${u===SH.unit?'on':''} ${ok===false?'bk':''}" data-unit="${u}">${car(unitImgs(u).slice(0,6), '', u)}<span class="ui"><b>${T('Villa','Вилла','วิลล่า')} ${u}</b><small>${x.tot ? m2(x.tot) + ' ' + T('m²','м²','m²') : ''}</small>${ok===null ? '' : `<span class="st ${ok?'ok':'no'}">${ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')}</span>`}</span></button>`; }).join('')}</div>
+      return `<div role="button" tabindex="0" class="unit ${u===SH.unit?'on':''} ${ok===false?'bk':''}" data-unit="${u}">${car(unitImgs(u).slice(0,6), '', u)}<div class="ui"><b>${T('Villa','Вилла','วิลล่า')} ${u}</b><small>${x.tot ? m2(x.tot) + ' ' + T('m²','м²','m²') : ''}</small>${ok===null ? '' : `<span class="st ${ok?'ok':'no'}">${ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')}</span>`}</div></div>`; }).join('')}</div>
     ${!fr.length && hasDates() ? nearHTML(v) : ''}
     <div id="uopen">${SH.unit ? unitOpenHTML(v, SH.unit) : ''}</div>
     ${SH.send ? sendHTML(v) : ''}
@@ -1196,4 +1202,4 @@ renderAll();
 })();
 </script>
 
-</html>
+</body></html>
