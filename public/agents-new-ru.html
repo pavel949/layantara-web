@@ -59,26 +59,27 @@ dialog.film{border:0;padding:0;background:#000;border-radius:16px;width:min(1100
 dialog.film::backdrop{background:rgba(4,8,6,.86)}
 dialog.film video{display:block;width:100%;max-height:82vh;background:#000}
 /* search bar */
-.bar{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:30;padding:12px 0;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.bar form{display:flex;gap:6px;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px;box-shadow:0 4px 18px rgba(20,30,24,.06)}
-.dt{flex:1 1 0;min-width:0;display:grid;gap:0;padding:4px 16px;border-radius:999px;cursor:pointer;position:relative}
+.bar{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:30;padding:10px 0 22px;background:linear-gradient(180deg,rgba(10,17,13,.62) 0%,rgba(10,17,13,.28) 55%,rgba(10,17,13,0) 100%);pointer-events:none}
+.bar form{pointer-events:auto}
+.bar form{display:flex;gap:4px;align-items:stretch;background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:999px;padding:4px;box-shadow:0 4px 18px rgba(20,30,24,.06)}
+.dt{flex:1 1 0;min-width:0;display:grid;gap:0;align-content:center;padding:2px 14px;border-radius:999px;cursor:pointer;position:relative}
 .dt:hover{background:var(--sunk)}
-.dt span{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-.dt b{font:600 .98rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:24px;line-height:24px}
+.dt span{font-size:.54rem;line-height:1.2;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dt b{font:600 .88rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;line-height:18px}
 .dt b.ph{color:var(--muted);font-weight:500}
 .dt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
 .dt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
-.bar .more{flex:none;width:48px;border:0;border-radius:999px;background:var(--sunk);cursor:pointer;display:grid;place-items:center;position:relative}
+.bar .more{flex:none;width:38px;height:38px;align-self:center;border:0;border-radius:999px;background:var(--sunk);cursor:pointer;display:grid;place-items:center;position:relative}
 .bar .more .cnt{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--leaf);color:var(--leaf-ink);font:700 .7rem/19px var(--body);font-style:normal;text-align:center}
 .bar .more svg{width:18px;height:18px}
-.bar .go{flex:none;padding-inline:20px;border-radius:999px}
+.bar .go{flex:none;padding:0 16px;min-height:38px;height:38px;align-self:center;border-radius:999px}
 .bar .extra{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;font-size:.88rem}
 .seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px}
 .seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .stepper{display:inline-flex;align-items:center;gap:6px}
 .stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
-@media (max-width:560px){.bar .go span{display:none}.bar .go{padding-inline:14px}}
+@media (max-width:560px){.bar .go span{display:none}.bar .go{padding:0;width:38px}}
 #villas{scroll-margin-top:140px}
 /* catalog */
 .cat{padding-block:22px 56px}
@@ -91,7 +92,10 @@ dialog.film video{display:block;width:100%;max-height:82vh;background:#000}
 .card:focus-visible .cr{outline:3px solid var(--leaf);outline-offset:2px}
 .card .info{padding:12px 4px 0;display:grid;gap:3px}
 .card .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
-.card .brc{font-size:.8rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.card .brc{font-size:.82rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.unit{position:relative}
+.unit .cmp{width:32px;height:32px;top:8px;right:8px}
+.unit .cmp svg{width:15px;height:15px}
 .card h3{font-size:1.2rem;line-height:1.25}
 .card .pr{font-weight:700;font-size:1rem;margin-top:1px}
 .card .pr small{font-weight:500;color:var(--muted);font-size:.78rem}
@@ -184,7 +188,7 @@ details.pay ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9
 .send .link{font-size:.82rem;word-break:break-all;background:var(--sunk);border-radius:10px;padding:10px;color:var(--muted)}
 .send .row{display:flex;flex-wrap:wrap;gap:8px}
 /* compare */
-.cbar{white-space:nowrap;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;font-size:.9rem}
+.cbar{white-space:nowrap;z-index:95!important;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;font-size:.9rem}
 .cbar .btn{min-height:38px;padding:9px 14px;background:var(--bg);color:var(--ink);border-color:var(--bg)}
 .cbar .x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font-size:.85rem}
 .ctab{overflow-x:auto;margin:0 -18px;padding:0 18px}
@@ -195,13 +199,12 @@ details.pay ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9
 /* footer */
 footer{background:#16221b;color:#dfe7df;padding:44px 0 calc(48px + env(safe-area-inset-bottom,0px));margin-top:20px}
 footer .wrap{display:grid;gap:26px}
-.loc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:22px;align-items:start;padding-bottom:30px;border-bottom:1px solid #2d3d33}
-@media (max-width:820px){.loc{grid-template-columns:1fr}}
-.loc h2{color:#fff;font-size:clamp(1.5rem,3.6vw,2rem);margin-bottom:10px}
-.loc p{color:#c9d5cc;line-height:1.65}
-.loc .dist{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.loc .dist span{font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;background:#22302a;color:#e6ece5}
-.map{border-radius:18px;overflow:hidden;background:#22302a;aspect-ratio:4/3}
+.loc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:8px 34px}
+@media (max-width:820px){.loc{grid-template-columns:1fr;gap:18px}.loc .lt{order:-1}}
+.loc h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:10px}
+.loc .lt{display:grid;gap:12px;align-content:start}
+.loc .desc{color:var(--muted);line-height:1.65}
+.map{border-radius:var(--r);overflow:hidden;background:var(--sunk);aspect-ratio:4/3}
 .map iframe{display:block;width:100%;height:100%;border:0}
 .uh2{display:grid;gap:2px}
 .uh2 h3{font-size:1.25rem}
@@ -224,6 +227,16 @@ footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
 .terms ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:6px;font-size:.92rem}
 .toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:600;font-size:.88rem;z-index:120;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.on{opacity:1}
+#lb{position:fixed;inset:0;z-index:130;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+#lb.on{opacity:1}
+#lb .lb-t{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#lb .lb-t::-webkit-scrollbar{display:none}
+#lb .lb-t img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;user-select:none;-webkit-user-drag:none}
+#lb .lb-n{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);color:#fff;font:600 .85rem var(--body);background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;pointer-events:none}
+#lb .lb-b{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.6rem;cursor:pointer}
+#lb .lb-b.p{left:16px}#lb .lb-b.n{right:16px}
+@media (hover:none){#lb .lb-b{display:none}}
+.cr-t img{cursor:zoom-in}.card .cr-t img,.unit .cr-t img{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
 </style>
 
@@ -239,7 +252,6 @@ footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
     <span class="ey" id="hEy"></span>
     <h1 id="hT"></h1>
     <p class="sub" id="hS"></p>
-    <div class="facts" id="hF"></div>
     <div class="acts">
       <button type="button" class="btn" id="hWatch"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span></span></button>
     </div>
@@ -256,6 +268,11 @@ footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
   </form>
 </div></div>
 
+<section class="loc wrap" id="loc">
+  <div class="map"><iframe title="Layantara map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=8.0192824,98.3176731&z=15&output=embed"></iframe></div>
+  <div class="lt"><h2 id="locT"></h2><div class="desc" id="locP"></div><button type="button" class="more-l" id="locMore"></button><div class="chips" id="locC"></div></div>
+</section>
+
 <main class="cat wrap" id="villas">
   <h2 id="cT"></h2>
   <p class="lede" id="cL"></p>
@@ -263,8 +280,6 @@ footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
 </main>
 
 <footer><div class="wrap">
-  <section class="loc" id="loc"><div><h2 id="locT"></h2><p id="locP"></p><div class="dist" id="locD"></div></div>
-    <div class="map"><iframe title="Layantara map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=8.0192824,98.3176731&z=15&output=embed"></iframe></div></section>
   <div class="cols" id="fC"></div>
   <div class="links" id="fL"></div>
   <p class="fine" id="fF"></p>
@@ -932,14 +947,13 @@ function renderStatic(){
   $('#hEy').textContent = T('Layan · Phuket','Лаян · Пхукет','ลายัน · ภูเก็ต');
   $('#hT').textContent = T('Villas beyond expectations','Виллы, превосходящие ожидания','วิลล่าที่เหนือความคาดหมาย');
   $('#hS').textContent = T('Experience the calm of Layan in one of 39 luxury pool villas on a private gated estate.','Ощутите спокойствие Лаяна на одной из 39 роскошных вилл с бассейном на закрытой территории','สัมผัสความสงบของลายันในพูลวิลล่าหรู 39 หลัง ภายในพื้นที่ส่วนตัวที่มีรั้วรอบขอบชิด');
-  $('#hF').innerHTML = [T('2–3 bedrooms','2–3 спальни','2–3 ห้องนอน'), T('7 min to Layan Beach','7 мин до пляжа Лаян','7 นาทีถึงหาดลายัน'), T('3 min to Laguna','3 мин до Лагуны','3 นาทีถึงลากูน่า'), T('116–403 m²','116–403 м²','116–403 m²'), T('Pets welcome','Можно с питомцами','รับสัตว์เลี้ยง')].map(x => `<span>${x}</span>`).join('');
   $('#hWatch span').textContent = T('Watch','Смотреть','ดูวิดีโอ');
   $('#lIn').textContent = T('Check-in','Заезд','เช็กอิน'); $('#lOut').textContent = T('Check-out','Выезд','เช็กเอาต์');
   $('#goBtn span').textContent = T('Search','Найти','ค้นหา');
   $('#moreBtn').setAttribute('aria-label', T('Filters','Фильтры','ตัวกรอง'));
-  $('#locT').textContent = T('Layantara Villa Resort','Layantara Villa Resort','Layantara Villa Resort');
-  $('#locP').textContent = RESORT_TXT[L];
-  $('#locD').innerHTML = DIST.map(d => `<span>${d[L]} · ${d.m} ${T('min','мин','นาที')}</span>`).join('');
+  $('#locT').textContent = T('About the resort','О курорте','เกี่ยวกับรีสอร์ต');
+  renderAbout();
+  $('#locC').innerHTML = [T('2–3 bedrooms','2–3 спальни','2–3 ห้องนอน'), T('116–403 m²','116–403 м²','116–403 m²'), T('Pets welcome','Можно с питомцами','รับสัตว์เลี้ยง'), ...DIST.map(d => `${d[L]} · ${d.m} ${T('min','мин','นาที')}`)].map(x => `<span>${esc(x)}</span>`).join('');
   $('#cT').textContent = T('Villas','Виллы','วิลล่า');
   $('#fC').innerHTML = [
     [T('Reservations · RU / EN','Бронирование · RU / EN','สำรองห้องพัก · RU / EN'), '+66 95 424 3332', '66954243332', 'Pavel'],
@@ -949,6 +963,24 @@ function renderStatic(){
   $('#fL').innerHTML = `<button type="button" id="termsBtn">${T('Terms and conditions','Условия бронирования','เงื่อนไขการจอง')}</button><a href="${FILM}" target="_blank" rel="noopener">${T('Photos and film','Фото и видео','รูปและวิดีโอ')}</a><a id="classicLink" hidden href="${{en:'/agents',ru:'/agents-ru',th:'/agents-th'}[L]}">${T('Classic agent desk','Классическая версия кабинета','เวอร์ชันเดิม')}</a>`;
   $('#fF').textContent = T('Prices in Thai baht per villa, VAT included. ','Цены в тайских батах за виллу, НДС включён. ','ราคาเป็นบาทต่อวิลล่า รวม VAT ') + DISCL.agent[L];
 }
+
+// ---------- about the resort (no repeats of the chips) ----------
+const ABOUT = {
+  en:['Layantara is a gated resort set in a tropical garden in Layan. Every villa is a house of its own, with a full kitchen and a large private pool, many with a private garden.',
+      ' Each villa looks onto its pool, or onto its pool and garden. Reception, a restaurant, a 24/7 concierge and a beach shuttle are on site. Families, groups and long-stay guests come back year after year for the privacy, the space and the service.'],
+  ru:['Layantara — закрытый курорт в тропическом саду Лаяна. Каждая вилла — отдельный дом с полноценной кухней и большим собственным бассейном, у многих — свой сад.',
+      ' Из каждой виллы вид на свой бассейн или на бассейн и сад. На территории работают ресепшн, ресторан, консьерж 24/7 и шаттл до пляжа. Семьи, компании и гости на долгий срок возвращаются к нам из года в год — за приватностью, простором и сервисом.'],
+  th:['Layantara คือรีสอร์ตที่มีรั้วรอบขอบชิด ท่ามกลางสวนเขตร้อนในลายัน วิลล่าทุกหลังเป็นบ้านของตัวเอง มีครัวครบชุดและสระว่ายน้ำส่วนตัวขนาดใหญ่ หลายหลังมีสวนส่วนตัว',
+      ' ทุกวิลล่ามองเห็นสระ หรือทั้งสระและสวน ในรีสอร์ตมีแผนกต้อนรับ ร้านอาหาร คอนเซียร์จ 24/7 และรถรับส่งไปชายหาด ครอบครัว กลุ่มเพื่อน และผู้เข้าพักระยะยาวกลับมาทุกปี เพราะความเป็นส่วนตัว พื้นที่ และบริการ']
+};
+let ABOUT_OPEN = false;
+function renderAbout(){ const d = $('#locP'), a = ABOUT[L] || ABOUT.en; d.textContent = ABOUT_OPEN ? a[0] + a[1] : a[0]; d.style.maxHeight = 'none';
+  $('#locMore').textContent = ABOUT_OPEN ? T('Show less','Свернуть','ย่อ') : T('See more','Подробнее','ดูเพิ่มเติม'); }
+$('#locMore').addEventListener('click', () => { const d = $('#locP'), a = ABOUT[L] || ABOUT.en, h0 = d.offsetHeight;
+  ABOUT_OPEN = !ABOUT_OPEN; d.style.transition = 'none'; d.style.maxHeight = h0 + 'px'; d.textContent = ABOUT_OPEN ? a[0] + a[1] : a[0];
+  const h1 = d.scrollHeight; requestAnimationFrame(() => { d.style.transition = 'max-height .45s ease'; d.style.maxHeight = h1 + 'px'; });
+  setTimeout(() => { d.style.maxHeight = 'none'; }, 480);
+  $('#locMore').textContent = ABOUT_OPEN ? T('Show less','Свернуть','ย่อ') : T('See more','Подробнее','ดูเพิ่มเติม'); });
 
 // ---------- search bar ----------
 const fCount = () => (BR ? 1 : 0) + (GU !== 4 ? 1 : 0);
@@ -986,25 +1018,28 @@ function renderGrid(){
     : T('8 villa types, 39 villas. Choose dates to see live availability and the price for your client.','8 типов, 39 вилл. Укажите даты — увидите наличие и цену для клиента.','8 ประเภท 39 วิลล่า เลือกวันที่เพื่อดูห้องว่างและราคาสำหรับลูกค้า');
   $('#grid').innerHTML = list.map(({v, s}) => {
     const pr = s.r && !s.r.err ? `THB ${fmt(s.r.price)} <small>· ${nightsW(s.r.nights,L)}</small>` : `<small>${T('from','от','เริ่ม')}</small> THB ${fmt(fromNight(v))}<small>${T('/night','/ночь','/คืน')}</small>`;
-    const av = !hasDates() ? `<span class="meta">${villasW(s.us.length)}</span>`
+    const av = !hasDates() ? ''
       : s.sold ? `<span class="av no">${T('Sold out','Мест нет','เต็ม')}${s.near && s.near.length ? ` · ${T('nearest','ближайшие','ใกล้สุด')} ${fshort(s.near[0],L)} – ${fshort(s.near[0]+nightsN()*DAY,L)}` : ''}</span>`
       : `<span class="av ok">${T(`${s.free} of ${s.us.length} available`,`${s.free} из ${s.us.length} свободно`,`ว่าง ${s.free} จาก ${s.us.length}`)}</span>`;
     return `<article class="card ${s.sold?'sold':''}" tabindex="0" data-open="${v.id}" aria-label="${esc(v.name)}">
       <span class="tagb">${areaR(v)} ${T('m²','м²','m²')}</span>
       <button type="button" class="cmp" data-cmp="${v.id}" aria-pressed="${CMP.has(v.id)}" aria-label="${T('Compare','Сравнить','เปรียบเทียบ')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18M3 8h5M16 16h5"/></svg></button>
       ${car(v.imgs, '', v.name)}
-      <div class="info"><div class="t"><h3>${esc(shortName(v))}</h3><span class="brc">${bedrooms(v.br)}</span></div><span class="pr num">${pr}</span>${av}</div>
+      <div class="info"><div class="t"><h3>${esc(shortName(v))}</h3><span class="brc">${villasW(s.us.length)}</span></div><span class="pr num">${pr}</span>${av}</div>
     </article>`; }).join('');
   renderCmpBar();
 }
 $('#grid').addEventListener('click', e => {
   const g = e.target.closest('[data-go]'); if(g){ e.stopPropagation(); return carGo(g); }
-  const c = e.target.closest('[data-cmp]'); if(c){ e.stopPropagation(); const id = c.dataset.cmp; CMP.has(id) ? CMP.delete(id) : (CMP.size < 3 ? CMP.add(id) : toast(T('Compare up to 3 villas','Не больше 3 вилл для сравнения','เปรียบเทียบได้สูงสุด 3 วิลล่า'))); c.setAttribute('aria-pressed', CMP.has(c.dataset.cmp)); renderCmpBar(); return; }
+  const c = e.target.closest('[data-cmp]'); if(c){ e.stopPropagation(); toggleCmp(c.dataset.cmp, c); return; }
   const o = e.target.closest('[data-open]'); if(o) openSheet(o.dataset.open);
 });
 $('#grid').addEventListener('keydown', e => { if(e.key==='Enter'){ const o = e.target.closest('[data-open]'); if(o) openSheet(o.dataset.open); } });
+const CMP_MAX = 4;
+function toggleCmp(k, btn){ if(CMP.has(k)) CMP.delete(k); else if(CMP.size < CMP_MAX){ CMP.add(k); toast(T(`Added to compare · ${CMP.size}`,`Добавлено к сравнению · ${CMP.size}`,`เพิ่มในการเปรียบเทียบ · ${CMP.size}`)); } else toast(T(`Compare up to ${CMP_MAX}`,`Не больше ${CMP_MAX} для сравнения`,`เปรียบเทียบได้สูงสุด ${CMP_MAX}`));
+  if(btn) btn.setAttribute('aria-pressed', CMP.has(k)); renderCmpBar(); }
 function renderCmpBar(){ const b = $('#cbar'); b.hidden = CMP.size < 1;
-  b.innerHTML = `<span>${CMP.size} / 3</span><button type="button" class="btn" id="cmpGo" ${CMP.size<2?'disabled':''}>${T('Compare','Сравнить','เปรียบเทียบ')}</button><button type="button" class="x" id="cmpX">${T('Clear','Сбросить','ล้าง')}</button>`; }
+  b.innerHTML = `<span>${CMP.size} / ${CMP_MAX}</span><button type="button" class="btn" id="cmpGo" ${CMP.size<2?'disabled':''}>${T('Compare','Сравнить','เปรียบเทียบ')}</button><button type="button" class="x" id="cmpX">${T('Clear','Сбросить','ล้าง')}</button>`; }
 document.addEventListener('click', e => {
   if(e.target.id==='cmpX'){ CMP.clear(); renderGrid(); }
   if(e.target.id==='cmpGo') openCompare();
@@ -1028,7 +1063,7 @@ function ensureSheet(){
     if(!lock){ if(Math.abs(x) > 8 || Math.abs(y) > 8) lock = Math.abs(y) > Math.abs(x) && y > 0 ? 'y' : 'n'; }
     if(lock!=='y') return; dy = Math.max(0, y); pn.style.transition = 'none'; pn.style.transform = `translateY(${dy}px)`; if(e.cancelable) e.preventDefault(); }, {passive:false});
   pn.addEventListener('touchend', () => { if(lock==='y'){ pn.style.transition = ''; if(dy > 110) closeSheet(); else pn.style.transform = ''; } y0 = null; lock = ''; });
-  document.addEventListener('keydown', e => { if(e.key==='Escape' && SH.open) closeSheet(); });
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && SH.open && !LB.open) closeSheet(); });
   pn.addEventListener('click', onSheetClick);
   pn.addEventListener('change', onSheetChange);
   pn.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-unit]')) e.target.click(); });
@@ -1077,7 +1112,7 @@ function renderSheet(){
     ${priceBox(v, SH.unit)}
     <div class="uh2"><h3>${T('Villas','Виллы','วิลล่า')}</h3><span class="${hasDates() ? (fr.length ? 'av ok' : 'av no') : ''}" style="color:${hasDates() ? (fr.length ? 'var(--ok)' : 'var(--no)') : 'var(--muted)'}">${hasDates() ? (fr.length ? T(`${fr.length} of ${us.length} available`,`${fr.length} из ${us.length} свободно`,`ว่าง ${fr.length} จาก ${us.length}`) : T('Sold out for these dates','На эти даты мест нет','เต็มในวันที่เลือก')) : T('Choose dates to see which are free','Укажите даты, чтобы увидеть свободные','เลือกวันที่เพื่อดูวิลล่าที่ว่าง')}</span></div>
     <div class="urow">${units.map(u => { const ok = unitStatus(u), x = UNITS[u] || {};
-      return `<div role="button" tabindex="0" class="unit ${u===SH.unit?'on':''} ${ok===false?'bk':''}" data-unit="${u}">${car(unitImgs(u).slice(0,6), '', u)}<div class="ui"><b>${T('Villa','Вилла','วิลล่า')} ${u}</b><small>${x.tot ? m2r(x.tot) + ' ' + T('m²','м²','m²') : ''}</small>${ok===null ? '' : `<span class="st ${ok?'ok':'no'}">${ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')}</span>`}</div></div>`; }).join('')}</div>
+      return `<div role="button" tabindex="0" class="unit ${u===SH.unit?'on':''} ${ok===false?'bk':''}" data-unit="${u}"><button type="button" class="cmp" data-cmpu="u:${u}" aria-pressed="${CMP.has('u:'+u)}" aria-label="${T('Compare','Сравнить','เปรียบเทียบ')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18M3 8h5M16 16h5"/></svg></button>${car(unitImgs(u).slice(0,6), '', u)}<div class="ui"><b>${T('Villa','Вилла','วิลล่า')} ${u}</b><small>${x.tot ? m2r(x.tot) + ' ' + T('m²','м²','m²') : ''}</small>${ok===null ? '' : `<span class="st ${ok?'ok':'no'}">${ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')}</span>`}</div></div>`; }).join('')}</div>
     ${!fr.length && hasDates() ? nearHTML(v) : ''}
     <div id="uopen">${SH.unit ? unitOpenHTML(v, SH.unit) : ''}</div>
     ${SH.send ? sendHTML(v) : ''}
@@ -1143,33 +1178,66 @@ function onSheetClick(e){
   if(e.target.closest('[data-more]')){ SH.more = !SH.more; const d = $('#desc'), v = villaById(SH.id), full = (CATDOC[v.id]||{})[L] || v[L];
     if(SH.more){ d.style.maxHeight = d.scrollHeight + 'px'; d.textContent = full; requestAnimationFrame(() => d.style.maxHeight = d.scrollHeight + 'px'); e.target.textContent = T('Show less','Свернуть','ย่อ'); }
     else { d.style.maxHeight = '4.9em'; setTimeout(() => d.textContent = descShort(v, L), 300); e.target.textContent = T('See more','Подробнее','ดูเพิ่มเติม'); } return; }
+  const cu = e.target.closest('[data-cmpu]'); if(cu){ e.stopPropagation(); toggleCmp(cu.dataset.cmpu, cu); return; }
+  const im = e.target.closest('.cr-t img'); if(im && !e.target.closest('.unit')){ openLB(im); return; }
   const un = e.target.closest('[data-unit]'); if(un){ SH.unit = SH.unit===un.dataset.unit ? '' : un.dataset.unit; SH.send = false; renderSheet(); const o = $('#uopen'); if(o && SH.unit) setTimeout(() => o.scrollIntoView({behavior:'smooth', block:'start'}), 60); return; }
   const nr = e.target.closest('[data-near]'); if(nr){ const n = nightsN(); CI = +nr.dataset.near; CO = CI + n*DAY; syncBar(); renderGrid(); renderSheet(); return; }
   if(e.target.closest('[data-send]')){ SH.send = true; renderSheet(); setTimeout(() => { const b = $('#sendBox'); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 60); return; }
   if(e.target.closest('[data-copy]')){ const u = SH.txt + '\n' + SH.url; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(T('Copied','Скопировано','คัดลอกแล้ว')), () => window.prompt('', u)); return; }
   if(e.target.closest('[data-photos]')){ savePhotos(SH.unit); return; }
-  if(e.target.closest('[data-cmpopen]')){ openSheet(e.target.closest('[data-cmpopen]').dataset.cmpopen); return; }
+  const co = e.target.closest('[data-cmpopen]'); if(co){ openSheet(co.dataset.cmpopen); if(co.dataset.u){ SH.unit = co.dataset.u; renderSheet(); setTimeout(() => { const o = $('#uopen'); if(o) o.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); } return; }
+  const crm = e.target.closest('[data-cmprm]'); if(crm){ CMP.delete(crm.dataset.cmprm); renderGrid(); if(CMP.size) renderSheet(); else closeSheet(); return; }
 }
 function onSheetChange(e){
   const d = e.target.closest('[data-d]'); if(d){ $('#dIn').value = d.dataset.d==='in' ? d.value : $('#dIn').value || d.value; if(d.dataset.d==='out') $('#dOut').value = d.value; readBar(); return; }
   const ag = e.target.closest('[data-ag]'); if(ag){ const a = agent(); a[ag.dataset.ag] = ag.value.trim(); store.set('lt-new-agent', a); const y = ensureSheet().querySelector('.pn').scrollTop; renderSheet(); ensureSheet().querySelector('.pn').scrollTop = y; }
 }
 
+// ---------- full-screen photos: same order as the carousel, opens on the tapped photo ----------
+const LB = {open:false, src:null};
+function openLB(img){
+  const tr0 = img.parentNode, list = [...tr0.children], srcs = list.map(x => x.getAttribute('src')), i = list.indexOf(img);
+  let lb = $('#lb');
+  if(!lb){ lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; document.body.appendChild(lb);
+    lb.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if(b){ const t = lb.querySelector('.lb-t'), n = t.children.length, j = Math.round(t.scrollLeft / t.clientWidth); t.scrollTo({left: ((j + +b.dataset.lb + n) % n) * t.clientWidth, behavior:'smooth'}); return; } closeLB(); });
+    lb.addEventListener('scroll', e => { if(e.target.classList && e.target.classList.contains('lb-t')) lbCount(); }, true);
+    let y0 = null, x0 = 0, dy = 0, lock = '';
+    lb.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; lock = ''; }, {passive:true});
+    lb.addEventListener('touchmove', e => { if(y0===null) return; const y = e.touches[0].clientY - y0, x = e.touches[0].clientX - x0;
+      if(!lock && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(y) > Math.abs(x) && y > 0 ? 'y' : 'n';
+      if(lock!=='y') return; dy = y; const t = lb.querySelector('.lb-t'); t.style.transform = `translateY(${dy}px)`; lb.style.background = `rgba(0,0,0,${Math.max(.3, 1 - dy/400)})`; if(e.cancelable) e.preventDefault(); }, {passive:false});
+    lb.addEventListener('touchend', () => { const t = lb.querySelector('.lb-t'); if(lock==='y' && dy > 100){ closeLB(); } else if(t){ t.style.transform = ''; lb.style.background = ''; } y0 = null; lock = ''; });
+    document.addEventListener('keydown', e => { if(!LB.open) return; if(e.key==='Escape') closeLB(); if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ const b = lb.querySelector(`[data-lb="${e.key==='ArrowRight'?1:-1}"]`); if(b) b.click(); } });
+  }
+  LB.src = tr0;
+  lb.innerHTML = `<div class="lb-t">${srcs.map(s => `<img src="${s}" alt="">`).join('')}</div><span class="lb-n"></span>${srcs.length > 1 ? '<button type="button" class="lb-b p" data-lb="-1" aria-label="Previous">‹</button><button type="button" class="lb-b n" data-lb="1" aria-label="Next">›</button>' : ''}`;
+  lb.style.background = ''; lb.hidden = false; LB.open = true;
+  const t = lb.querySelector('.lb-t'); requestAnimationFrame(() => { t.scrollLeft = i * t.clientWidth; lbCount(); lb.classList.add('on'); });
+}
+function lbCount(){ const lb = $('#lb'), t = lb.querySelector('.lb-t'); if(!t) return; const j = Math.round(t.scrollLeft / t.clientWidth); lb.querySelector('.lb-n').textContent = `${j+1} / ${t.children.length}`; }
+function closeLB(){ const lb = $('#lb'); if(!lb || !LB.open) return; const t = lb.querySelector('.lb-t'), j = t ? Math.round(t.scrollLeft / t.clientWidth) : 0;
+  if(LB.src) LB.src.scrollLeft = j * LB.src.clientWidth;   // the carousel stays on the photo seen last
+  lb.classList.remove('on'); LB.open = false; setTimeout(() => { if(!LB.open){ lb.hidden = true; lb.innerHTML = ''; } }, 200); }
+
 // ---------- compare and terms ----------
 function openCompare(){ SH.mode = 'compare'; SH.id = ''; renderSheet(); showSheet(); }
 function compareHTML(){
-  const vs = [...CMP].map(villaById).filter(Boolean);
-  const row = (h, f) => `<tr><th>${h}</th>${vs.map(v => `<td>${f(v)}</td>`).join('')}</tr>`;
-  return `<div class="sb"><h2>${T('Compare','Сравнение','เปรียบเทียบ')}</h2><div class="ctab"><table>
-    ${row('', v => `<img src="${v.img}" alt=""><div style="margin-top:6px;font-weight:700">${esc(shortName(v))}</div>`)}
-    ${row(T('Bedrooms','Спальни','ห้องนอน'), v => v.br)}
-    ${row(T('Area','Площадь','พื้นที่'), v => `${areaR(v)} ${T('m²','м²','m²')}`)}
-    ${row(T('View','Вид','วิว'), v => viewTxt(v, L))}
-    ${row(T('Villas','Вилл','วิลล่า'), v => unitsOf(v.id).length)}
-    ${hasDates() ? row(`${fshort(CI,L)} – ${fshort(CO,L)}`, v => { const r = stayPrice(v), f = freeUnits(v.id, CI, CO).length; return `<b class="num">THB ${fmt(r.price)}</b><br><span style="color:${f?'var(--ok)':'var(--no)'};font-weight:700;font-size:.82rem">${f ? T(`${f} available`,`свободно ${f}`,`ว่าง ${f}`) : T('Sold out','Мест нет','เต็ม')}</span>`; }) : ''}
-    ${row(T('Per night','За ночь','ต่อคืน'), v => `THB ${fmt(Math.min(...v.d))}–${fmt(Math.max(...v.d))}`)}
-    ${row(T('Per month','В месяц','ต่อเดือน'), v => `THB ${fmt(minMonth(v))}–${fmt(Math.max(...v.m.slice(0,3)))}`)}
-    ${row('', v => `<button type="button" class="btn small" data-cmpopen="${v.id}">${T('Open','Открыть','เปิด')}</button>`)}
+  const it = [...CMP].map(k => { if(k.startsWith('u:')){ const u = k.slice(2), x = UNITS[u]; return x ? {k, u, v: villaById(x.c), x} : null; } const v = villaById(k); return v ? {k, v} : null; }).filter(Boolean);
+  const row = (h, f) => `<tr><th>${h}</th>${it.map(o => `<td>${f(o)}</td>`).join('')}</tr>`;
+  const area = o => o.u ? `${m2r(o.x.tot)} ${T('m²','м²','m²')}<br><small class="note">${m2r(o.x.in)} + ${m2r(o.x.ex)}</small>` : `${areaR(o.v)} ${T('m²','м²','m²')}`;
+  const dated = o => { const r = stayPrice(o.v, o.u); if(!r || r.err) return '—';
+    const ok = o.u ? unitFree(o.u, CI, CO) : freeUnits(o.v.id, CI, CO).length;
+    const st = o.u ? (ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')) : (ok ? T(`${ok} available`,`свободно ${ok}`,`ว่าง ${ok}`) : T('Sold out','Мест нет','เต็ม'));
+    return `<b class="num">THB ${fmt(r.price)}</b><br><span style="color:${ok?'var(--ok)':'var(--no)'};font-weight:700;font-size:.82rem">${st}</span>`; };
+  return `<div class="sb"><h2>${T('Compare','Сравнение','เปรียบเทียบ')}</h2>${it.length < 2 ? `<p class="note">${T('Add one more villa to compare.','Добавьте ещё одну виллу для сравнения.','เพิ่มวิลล่าอีกหนึ่งหลังเพื่อเปรียบเทียบ')}</p>` : ''}<div class="ctab"><table>
+    ${row('', o => `<img src="${o.u ? (unitImgs(o.u)[0] || o.v.img) : o.v.img}" alt=""><div style="margin-top:6px;font-weight:700">${o.u ? `${T('Villa','Вилла','วิลล่า')} ${o.u}` : esc(shortName(o.v))}</div>${o.u ? `<small class="note">${esc(shortName(o.v))}</small>` : ''}`)}
+    ${row(T('Bedrooms','Спальни','ห้องนอน'), o => o.v.br)}
+    ${row(T('Area','Площадь','พื้นที่'), area)}
+    ${row(T('View','Вид','วิว'), o => viewTxt(o.v, L))}
+    ${hasDates() ? row(`${fshort(CI,L)} – ${fshort(CO,L)}`, dated) : ''}
+    ${row(T('Per night','За ночь','ต่อคืน'), o => `THB ${fmt(Math.min(...o.v.d))}–${fmt(Math.max(...o.v.d))}`)}
+    ${row(T('Per month','В месяц','ต่อเดือน'), o => `THB ${fmt(minMonth(o.v))}–${fmt(Math.max(...o.v.m.slice(0,3)))}`)}
+    ${row('', o => `<div style="display:grid;gap:6px"><button type="button" class="btn small" data-cmpopen="${o.v.id}" data-u="${o.u || ''}">${T('Open','Открыть','เปิด')}</button><button type="button" class="btn small" data-cmprm="${o.k}">${T('Remove','Убрать','ลบ')}</button></div>`)}
   </table></div></div>`;
 }
 function filtersHTML(){
