@@ -1,0 +1,80 @@
+"""Build the Cloudflare Pages repo (no Claude URLs).
+Usage: python3 build_cf.py <avail.json> <rates.json> [public_base] [desk_base]
+Repo layout written to /home/claude/work/cf/:
+  public/  -> Cloudflare project 1 (public):  / = client offer, /agents, /agents-ru, /agents-th, /agents-new(-ru|-th)
+  The Sales desk (guest data) is never written here; it stays a private claude.ai artifact.
+"""
+import sys, os, re, shutil, subprocess, tempfile
+tools = '/home/claude/work/tools/'; site = '/home/claude/work/site/'; repo = '/home/claude/work/cf/'
+avail, rates = sys.argv[1], sys.argv[2]
+PUB = (sys.argv[3] if len(sys.argv) > 3 else 'https://layantara.pages.dev').rstrip('/')
+DESK = (sys.argv[4] if len(sys.argv) > 4 else 'https://layantara-desk.pages.dev').rstrip('/')
+tmp = tempfile.mkdtemp() + '/'
+subprocess.run([sys.executable, tools + 'build.py', avail, PUB + '/', rates], check=True,
+               env=dict(os.environ, SITE_OUT=tmp))
+
+def doc(lang, frag):
+    return ('<!doctype html>\n<html lang="%s">\n<head>\n<meta charset="utf-8">\n'
+            '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
+            '<meta name="robots" content="noindex, nofollow">\n'
+            '<meta name="referrer" content="strict-origin-when-cross-origin">\n'
+            % lang) + frag + '\n</html>\n'
+
+for d in ('public',):
+    p = repo + d
+    if os.path.exists(p): shutil.rmtree(p)
+    os.makedirs(p)
+# public project
+w = lambda path, s: open(path, 'w').write(s)
+w(repo + 'public/index.html', doc('en', open(tmp + 'offer.html').read()))
+w(repo + 'public/offer.html', doc('en', open(tmp + 'offer.html').read()))
+w(repo + 'public/agents.html', doc('en', open(tmp + 'index.html').read()))
+w(repo + 'public/agents-ru.html', doc('ru', open(tmp + 'ru.html').read()))
+w(repo + 'public/agents-th.html', doc('th', open(tmp + 'th.html').read()))
+# "New" agent desk (25 Nov 2026), built by build.py from new_body.html when present
+for src_, dst_, lg_ in (('new.html', 'agents-new.html', 'en'), ('new-ru.html', 'agents-new-ru.html', 'ru'), ('new-th.html', 'agents-new-th.html', 'th')):
+    if os.path.exists(tmp + src_): w(repo + 'public/' + dst_, doc(lg_, open(tmp + src_).read()))
+# static assets used by the pages (images, fonts, film)
+for name in os.listdir(site):
+    if name.endswith('.html'): continue
+    for d in ('public',):
+        src, dst = site + name, repo + d + '/' + name
+        (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, dst)
+# ---- iCal feeds for Airbnb / Booking "import calendar" (dates only, no guest data). Rebuilt on every refresh.
+# Per villa: /cal/<CAL_KEY>/<unit>.ics (busy nights). Per category: /cal/<CAL_KEY>/<cat>.ics (busy when no villa of it is free).
+import json, datetime as _dt
+CAL_KEY = 'lt7q4m'  # fixed: links pasted into Airbnb must never change
+A = json.load(open(avail)); D = _dt.date
+day = lambda s: D.fromisoformat(s[:10])
+def ranges(days):
+    out = [];
+    for d in sorted(days):
+        if out and d == out[-1][1]: out[-1][1] = d + _dt.timedelta(1)
+        else: out.append([d, d + _dt.timedelta(1)])
+    return out
+def ics(name, rr):
+    stamp = _dt.datetime.now(_dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')
+    L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Layantara//Availability//EN', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Layantara ' + name]
+    for a, b in rr:
+        L += ['BEGIN:VEVENT', 'UID:%s-%s-%s@layantara' % (name, a.isoformat(), b.isoformat()), 'DTSTAMP:' + stamp,
+              'DTSTART;VALUE=DATE:' + a.strftime('%Y%m%d'), 'DTEND;VALUE=DATE:' + b.strftime('%Y%m%d'), 'SUMMARY:Not available', 'END:VEVENT']
+    L.append('END:VCALENDAR'); return '\r\n'.join(L) + '\r\n'
+busy = {}
+for u, arr in (A.get('booked') or {}).items():
+    s0 = busy.setdefault(u, set())
+    for x in arr:
+        d = day(x[0])
+        while d < day(x[1]): s0.add(d); d += _dt.timedelta(1)
+cdir = repo + 'public/cal/' + CAL_KEY + '/'; os.makedirs(cdir, exist_ok=True); feeds = []
+for cat, units in (A.get('units') or {}).items():
+    for u in units:
+        w(cdir + u + '.ics', ics(u, ranges(busy.get(u, set())))); feeds.append(u)
+    full = set.intersection(*[busy.get(u, set()) for u in units]) if units else set()
+    w(cdir + cat + '.ics', ics(cat, ranges(full))); feeds.append(cat)
+print('ical feeds:', len(feeds), '->', PUB + '/cal/' + CAL_KEY + '/<villa>.ics')
+hdr_cal = '/cal/*\n  Content-Type: text/calendar; charset=utf-8\n  Cache-Control: max-age=900\n'
+hdr = '/*\n  X-Robots-Tag: noindex, nofollow\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Content-Type-Options: nosniff\n'
+w(repo + 'public/_headers', hdr + hdr_cal)
+w(repo + 'public/robots.txt', 'User-agent: *\nDisallow: /\n')
+shutil.rmtree(tmp)
+print('cf build ok ->', PUB, DESK)

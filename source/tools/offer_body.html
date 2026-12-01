@@ -1,0 +1,481 @@
+<style>
+.ohead{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.ohead .wrap{display:flex;align-items:center;gap:14px;height:58px}
+@media (max-width:520px){.ohead .no{display:none}}
+.ohead .no{margin-left:auto;font-size:.8rem;color:var(--muted);font-weight:600;letter-spacing:.04em;white-space:nowrap}
+.ohero{position:relative;color:#fff;background:#1b2a22;overflow:hidden}
+.ohero video,.ohero img.poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ohero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,16,12,.2),rgba(8,16,12,.8))}
+.ohero .wrap{position:relative;z-index:2;padding-block:110px 34px;display:grid;gap:14px}
+.ohero h1{font-size:clamp(2rem,5.4vw,3.6rem);line-height:1.05;max-width:20ch}
+.ohero .eyebrow{color:#e8d6a8}
+.ohero .meta{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:.92rem;color:rgba(255,255,255,.88)}
+.ohero .meta b{color:#fff}
+.agl{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:600;color:var(--leaf);text-decoration:none;border:1px solid currentColor;border-radius:999px;padding:6px 12px;white-space:nowrap}
+.agl:hover{background:var(--leaf);color:var(--leaf-ink)}
+.agl + .langsw{margin-left:10px !important}
+@media (max-width:760px){.agl .agl-l{display:none}}@media (max-width:440px){.agl{font-size:.74rem;padding:5px 9px}.agl + .langsw{margin-left:6px !important}.ohead .brand{letter-spacing:.06em;font-size:1.08rem}.ohead .wrap{gap:8px}.ohead .langsw button{padding-inline:9px}}@media (min-width:761px){.agl .agl-s{display:none}}
+.mplan{margin:4px 0 0;padding-left:0;list-style:none;display:grid;gap:4px;counter-reset:mp}.mplan li{counter-increment:mp;font-weight:600}.mplan li:not(.mv)::before{content:counter(mp) '. ';color:var(--leaf)}.mplan li.mv{counter-increment:none;font-weight:400;color:var(--muted);font-size:.9rem;padding-left:14px}
+.pmonth{margin-top:-4px;font-size:1.02rem;color:var(--leaf)}
+.banner{border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:18px}
+.note-q{font-family:var(--display);font-size:1.25rem;line-height:1.45;border-left:3px solid var(--sand);padding:4px 0 4px 16px;max-width:60ch}
+.opts-list{display:grid;gap:28px}
+.ocard{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}
+@media (max-width:900px){.ocard{grid-template-columns:1fr}}
+.ocard .car{min-height:340px;height:100%}
+@media (max-width:900px){.ocard .car{height:auto;aspect-ratio:3/2;min-height:0}}
+.ocard .body{padding:24px;display:grid;gap:14px;align-content:start}
+.ocard h2{font-size:clamp(1.6rem,3vw,2.1rem)}
+.specs{display:flex;flex-wrap:wrap;gap:6px}
+.stay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;background:var(--sunk);border-radius:12px;padding:12px 14px}
+.stay div{display:grid;gap:2px;min-width:0}
+.stay span{font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.stay b{font-size:.9rem;font-weight:600}
+@media (max-width:480px){.stay{grid-template-columns:1fr 1fr}}
+.prices{display:grid;gap:0;font-size:.92rem}
+.prices .r{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.prices .r small{display:block;color:var(--muted);font-size:.8rem}
+.tot{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.tot b{font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1}
+.tot s{color:var(--muted)}
+.ocard .acts{display:flex;flex-wrap:wrap;gap:8px}
+.avail{font-size:.86rem;font-weight:700;color:var(--leaf)}
+.agent{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center}
+.agent .av{width:58px;height:58px;border-radius:50%;background:var(--leaf);color:var(--leaf-ink);display:grid;place-items:center;font-family:var(--display);font-size:1.5rem}
+.btn.disabled,.btn:disabled{opacity:.45;pointer-events:none}
+.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);display:none;gap:8px}
+.stickybar .btn{flex:1;justify-content:center}
+@media (max-width:700px){.stickybar{display:flex} body{padding-bottom:84px}}
+@media (pointer:coarse){.btn{min-height:44px}.field .chips label{min-height:40px}.car-btn{width:40px;height:40px}.field input,.field textarea{font-size:16px}}
+.film{border-radius:18px;overflow:hidden;background:#000}
+.film video{width:100%;display:block;max-height:70vh}
+
+.picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:12px;align-items:end;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+@media (max-width:700px){.picker{grid-template-columns:1fr 1fr}}
+.sel-btn[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.ocard.picked{outline:2px solid var(--leaf);outline-offset:-2px}
+.ocard.na{opacity:.6}
+.req{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:grid;gap:14px}
+.req ul.items{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.req ul.items li{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:10px;background:var(--sunk);font-size:.92rem}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.field .chips label{font:600 .86rem var(--body);text-transform:none;letter-spacing:0;color:var(--ink);display:inline-flex;align-items:center;gap:6px;font-size:.86rem;font-weight:600;padding:7px 11px;border-radius:999px;border:1px solid var(--line);cursor:pointer}
+.field .chips input{accent-color:var(--leaf);width:18px;height:18px;padding:0;margin:0;flex:none;border:0}
+.chips label:has(input:checked){border-color:var(--leaf);background:color-mix(in srgb,var(--leaf) 12%,transparent)}
+.ostats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid rgba(255,255,255,.3);padding-top:16px;margin-top:6px}
+.ostats div{display:grid;gap:2px;padding-right:10px}
+.ostats b{font-family:var(--display);font-weight:400;font-size:clamp(1.4rem,3.4vw,2.1rem);line-height:1}
+.ostats span{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.78)}
+@media (max-width:560px){.ostats{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:14px}}
+.ohero .actions{display:flex;flex-wrap:wrap;gap:10px}
+.ohero .btn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff;backdrop-filter:blur(6px)}
+.ohero .btn.primary{background:#fff;color:#16261d;border-color:#fff}
+.pos{display:grid;gap:16px}
+.why-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.why-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.why-grid{grid-template-columns:1fr}}
+.wcard{border-top:2px solid var(--leaf);padding:14px 2px 0;display:grid;gap:6px;align-content:start;min-width:0}
+.wcard b{font-family:var(--display);font-weight:400;font-size:1.25rem}
+.wcard p{font-size:.92rem;color:var(--muted)}
+.fit{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;display:grid;gap:6px}
+.fit b{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.fit p{color:var(--muted);max-width:70ch}
+.dist{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.dist span{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;padding:7px 12px;border-radius:999px;background:var(--sunk);color:var(--ink);font-variant-numeric:tabular-nums}
+.gtk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 18px;padding-top:14px;border-top:1px solid var(--line)}
+@media (max-width:700px){.gtk{grid-template-columns:1fr}}
+.gtk div{display:grid;gap:2px;min-width:0}.gtk span{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}.gtk b{font-weight:600}
+.amen-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.amen-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.amen-grid{grid-template-columns:1fr}}
+.amen{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;grid-template-columns:40px 1fr;gap:4px 14px;align-items:start}
+.amen svg{width:28px;height:28px;color:var(--leaf);grid-row:span 2;margin-top:2px}
+.amen b{font-family:var(--display);font-weight:400;font-size:1.15rem}
+.amen p{font-size:.9rem;color:var(--muted)}
+details.others{border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+details.others > summary{list-style:none;cursor:pointer;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-weight:600}
+details.others > summary::-webkit-details-marker{display:none}
+details.others > summary .btn{pointer-events:none}
+details.others[open] > summary{border-bottom:1px solid var(--line)}
+details.others .opts-list{padding:18px}
+.share-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px 22px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.share-box h2{font-size:clamp(1.3rem,2.4vw,1.6rem)}
+.share-box p{color:var(--muted);font-size:.92rem;margin-top:4px}
+.share-box .sharebtns{justify-content:flex-end}
+@media (max-width:760px){.share-box{grid-template-columns:1fr}.share-box .sharebtns{justify-content:flex-start}}
+.terms-sec{display:grid;gap:16px}
+.terms-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+@media (max-width:900px){.terms-grid{grid-template-columns:1fr}}
+.tcard{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:10px;align-content:start}
+.tcard h3{font-size:1.15rem}
+.tcard .opt-t{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--sand);margin-top:4px}
+.tcard dl{margin:0;display:grid}
+.tcard dl>div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.9rem}
+.tcard dt{color:var(--muted)}.tcard dd{margin:0;font-weight:600;text-align:right}
+.payline{display:grid;gap:4px;background:var(--sunk);border-radius:12px;padding:12px 14px}
+.payline .paylist{font-size:.86rem}
+.loc{display:grid;gap:14px}
+.loc-list{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.loc-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:.95rem}
+.loc-list li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (min-width:701px){.stickybar.on{display:flex;left:50%;right:auto;transform:translateX(-50%);bottom:16px;border:1px solid var(--line);border-radius:999px;padding:8px;box-shadow:0 10px 30px rgba(0,0,0,.15)}.stickybar.on .btn{flex:none}}
+</style>
+
+<header class="ohead">
+  <div class="wrap">
+    <span class="brand">LAYANTARA</span>
+    <span class="no" id="hNo"></span>
+    <a class="agl" id="hAgents" href="/agents" hidden></a>
+    <div class="langsw" role="group" aria-label="Language" style="margin-left:auto">
+      <button type="button" data-ui="en" aria-pressed="true">EN</button>
+      <button type="button" data-ui="ru" aria-pressed="false">RU</button>
+      <button type="button" data-ui="th" aria-pressed="false">TH</button>
+    </div>
+  </div>
+</header>
+
+<section class="ohero">
+  <img class="poster" src="s12.jpg" alt="">
+  <video autoplay muted playsinline preload="metadata" poster="s12.jpg" id="heroVid"><source src="layantara-film.mp4" type="video/mp4"></video>
+  <div class="wrap">
+    <span class="eyebrow" id="hEyebrow">Layantara Villa Resort · Layan Beach, Phuket</span>
+    <h1 id="hTitle">Your villa offer</h1>
+    <div class="meta" id="hMeta"></div>
+    <div class="actions"><a class="btn primary" href="#req" id="hCta">Request booking</a><a class="btn" href="#filmSec" id="hFilm">Watch the film</a><a class="btn" href="#shareBox" id="hShare">Share</a></div>
+    <div class="ostats" id="hStats"></div>
+  </div>
+</section>
+
+<main class="wrap" style="padding-block:28px 60px;display:grid;gap:36px">
+  <div id="banners"></div>
+  <p class="note-q" id="note" hidden></p>
+  <div class="picker" id="picker" hidden>
+    <div class="field"><label for="pIn" id="lpIn">Check-in</label><input type="date" id="pIn"></div>
+    <div class="field"><label for="pOut" id="lpOut">Check-out</label><input type="date" id="pOut"></div>
+    <div class="field"><label for="pG" id="lpG">Guests</label><input type="number" id="pG" min="1" max="12" value="4"></div>
+    <span class="note" id="pNote"></span>
+  </div>
+  <div class="opts-list" id="opts"></div>
+  <details class="others" id="othersBox" hidden><summary><span id="othersSum">Other villas for the same dates</span><span class="btn small" id="othersBtn">Show</span></summary><div class="opts-list" id="others"></div></details>
+  <section class="share-box" id="shareBox">
+    <div><h2 id="shTitle">Share this offer</h2><p id="shNote"></p></div>
+    <div class="sharebtns" id="shBtns"></div>
+  </section>
+  <section class="terms-sec" id="terms">
+    <div><span class="eyebrow" id="tEy">Booking terms</span><h2 id="tTitle">Payment, cancellation and stay</h2></div>
+    <div class="terms-grid" id="tGrid"></div>
+  </section>
+  <section class="pos" aria-labelledby="whyTitle">
+    <div><span class="eyebrow" id="whyEy">Why Layantara</span><h2 id="whyTitle">Why guests return year after year</h2></div>
+    <div class="why-grid" id="whyGrid"></div>
+    <div class="fit" id="fit"></div>
+  </section>
+  <section style="display:grid;gap:16px"><span class="eyebrow" id="amenEy">Resort services</span><h2 id="amenTitle">Everything for a carefree stay</h2><div class="amen-grid" id="amen"></div>
+  </section>
+  <section id="filmSec" style="display:grid;gap:14px">
+    <h2 id="filmTitle">The resort</h2>
+    <div class="film"><video controls playsinline preload="none" poster="s12.jpg"><source src="layantara-film.mp4" type="video/mp4"></video></div>
+  </section>
+  <section class="overview" style="gap:28px">
+    <div>
+      <span class="eyebrow" id="aboutEy">About Layantara</span>
+      <p class="lede" id="about" style="margin-top:12px;max-width:62ch"></p>
+      <div class="loc" style="margin-top:20px"><h3 id="locTitle">Location</h3><ul class="loc-list" id="dist"></ul></div>
+      <div class="sharebtns" style="margin-top:16px" id="aboutLinks"></div>
+    </div>
+    <div class="mosaic">
+      <figure><img src="s6.jpg" alt="" loading="lazy"></figure>
+      <figure><img src="s9.jpg" alt="" loading="lazy"></figure>
+      <figure><img src="s45.jpg" alt="" loading="lazy"></figure>
+    </div>
+  </section>
+  <section class="req" id="req">
+    <h2 id="reqTitle">Your request</h2>
+    <ul class="items" id="reqItems"></ul>
+    <div class="field"><label for="rName" id="lrName">Your name</label><input type="text" id="rName"></div>
+    <div class="field"><span class="lbl" id="lrSpecial">Special requests</span><div class="chips" id="chips"></div></div>
+    <div class="field"><label for="rNote" id="lrNote">Anything else?</label><textarea id="rNote" rows="3"></textarea></div>
+    <div class="sharebtns" id="reqBtns"></div>
+    <p class="note" id="reqFine"></p>
+  </section>
+  <section class="card agent" id="agentCard"></section>
+  <p class="note" id="fine"></p>
+</main>
+<div class="stickybar" id="sticky"></div>
+
+<script>
+(function(){
+/*CORE*/
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bkk = new Date(Date.now() + 7*3600000);
+const TODAY = Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate());
+// availability snapshot (villa codes and dates only)
+const AVAIL = /*AVAIL*/{}/*END*/;
+const BOOKED = {};
+Object.entries(AVAIL.booked || {}).forEach(([u, arr]) => { const s = new Set(); arr.forEach(([a, b]) => { for (let x = parse(a); x < parse(b); x += DAY) s.add(x); }); BOOKED[u] = s; });
+const unitsOf = id => (AVAIL.units || {})[id] || [];
+function freeForStay(id, ci, co){ return unitsOf(id).filter(u => { const s = BOOKED[u]; if(!s) return true; for(let x=ci; x<co; x+=DAY) if(s.has(x)) return false; return true; }).length; }
+const asOfD = L => AVAIL.asOf ? new Date(AVAIL.asOf).toLocaleDateString(loc(L), {day:'numeric', month:'short', timeZone:'Asia/Bangkok'}) : '';
+
+const HRAW = (location.hash || '').slice(1), TOK = HRAW.split('~')[0], SELTOK = HRAW.split('~')[1] || '';
+const SELF = /*OFFERURL*/''/*OFFERURLEND*/ || location.href.split('#')[0];
+let O = decodeOffer(TOK), EXAMPLE = false; const BARE = !O;
+if(!O){ EXAMPLE = true; O = {n:'LT-EXAMPLE', L:'en', c:'', d:isoD(TODAY), u:'', a:{n:'',co:'',p:'',tg:''}, note:'', inc:'bpvm', _ok:true, x:[]}; }
+DESCOVR = O.ds || {}; PAYOVR = O.pt || null; // custom payment / cancellation terms set in the Sales desk
+const CATALOG = !(O.x && O.x.length);
+// price level of alternatives = the level of this offer (direct offers: public price, minus any discount given)
+const OWNM = /o(\d+)/.exec(O.inc || '');
+const SHARE = (O.x && O.x.length) ? (+O.x[0].s || 0) : OWNM ? -(5 + (+OWNM[1])/1000) : (/layantara/i.test((O.a && O.a.co) || '') ? -1 : 0);
+let L = O.L === 'ru' ? 'ru' : O.L === 'th' ? 'th' : 'en';
+const has = ch => (O.inc || '').includes(ch);
+const ph = (O.a && O.a.p || '').replace(/\D/g,''), tg = (O.a && O.a.tg || '').replace(/^@/,'');
+const DIRECT = /layantara/i.test((O.a && O.a.co) || '');
+const AGDESK = {en:'https://layantara-web.pavel-aa0.workers.dev/agents', ru:'https://layantara-web.pavel-aa0.workers.dev/agents-ru', th:'https://layantara-web.pavel-aa0.workers.dev/agents-th'};
+const T0 = (en, ru, th) => L==='ru' ? ru : (L==='th' && th !== undefined ? th : en);
+// direct offers (sent by Layantara itself): the contact is our manager, not an agent
+const T = (en, ru, th) => { const s = T0(en, ru, th); return DIRECT && typeof s==='string' ? s.replace(/\bagent\b/g,'manager').replace(/\bAgent\b/g,'Manager').replace(/агент/g,'менеджер').replace(/Агент/g,'Менеджер').replace(/เอเจนต์/g,'เจ้าหน้าที่') : s; };
+const SEL = new Set(), SELU = {};
+let CI = TODAY + 30*DAY, CO = TODAY + 37*DAY, GU = 4;
+// shared selection: #<offer token>~<base64url {s:[keys], u:{key:villa}, i, o, g}>
+const b64e = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const b64d = t => JSON.parse(decodeURIComponent(escape(atob(t.replace(/-/g,'+').replace(/_/g,'/')))));
+let SHARED = false;
+try { if(SELTOK){ const z = b64d(SELTOK); (z.s||[]).forEach(k => SEL.add(String(k))); Object.assign(SELU, z.u||{}); if(z.i && z.o){ const a = parse(z.i), b = parse(z.o); if(!isNaN(a) && !isNaN(b) && b > a){ CI = a; CO = b; } } if(z.g) GU = +z.g || GU; SHARED = SEL.size > 0; } } catch(e){}
+function shareUrl(){
+  const z = {}; if(SEL.size){ z.s = [...SEL]; const u = {}; SEL.forEach(k => { if(SELU[k]) u[k] = SELU[k]; }); if(Object.keys(u).length) z.u = u; }
+  if(CATALOG){ z.i = isoD(CI); z.o = isoD(CO); z.g = GU; }
+  return SELF + '#' + (BARE ? '' : TOK) + (Object.keys(z).length ? '~' + b64e(z) : '');
+}
+function shareText(){
+  const rs = allItems().filter(r => SEL.has(r.key)), list = rs.length ? rs : items().filter(r => r.free);
+  const head = rs.length ? T('Take a look at the villas I chose in Phuket:', 'Посмотри виллы на Пхукете, которые я выбрал(а):', 'ดูวิลล่าในภูเก็ตที่ฉันเลือกไว้:') : T('Take a look at these private pool villas in Phuket:', 'Посмотри эти виллы с частным бассейном на Пхукете:', 'ดูพูลวิลล่าส่วนตัวในภูเก็ตเหล่านี้:');
+  return [head, ...list.slice(0,8).map(r => `• ${vTitle(r,L)} · ${stayLabel(r)} · THB ${fmt(r.price)}`)].join('\n');
+}
+function renderShare(){
+  const n = SEL.size;
+  $('#shTitle').textContent = T('Share with family or friends', 'Поделитесь с семьёй или друзьями', 'แชร์ให้ครอบครัวหรือเพื่อน');
+  $('#shNote').textContent = n ? T(`They will see the same villas and prices, with your ${n} selected ${n>1?'villas':'villa'} marked.`, `Они увидят те же виллы и цены, а ваш выбор (${n}) будет отмечен.`, `พวกเขาจะเห็นวิลล่าและราคาเดียวกัน พร้อมวิลล่าที่คุณเลือก (${n}) ถูกทำเครื่องหมายไว้`)
+    : T('Send this page to the people you travel with. Select villas first and your choice is shared too.', 'Отправьте эту страницу тем, с кем едете. Сначала отметьте виллы — ваш выбор тоже попадёт в ссылку.', 'ส่งหน้านี้ให้คนที่เดินทางไปด้วย เลือกวิลล่าก่อน แล้วตัวเลือกของคุณจะถูกแชร์ไปด้วย');
+  const url = shareUrl(), txt = shareText();
+  $('#shBtns').innerHTML = `<a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt + '\n' + url)}" target="_blank" rel="noopener">WhatsApp</a>`
+    + `<a class="btn ext" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Telegram</a>`
+    + `<button type="button" class="btn" id="shCopy">${T('Copy link','Скопировать ссылку','คัดลอกลิงก์')}</button>`
+    + (navigator.share ? `<button type="button" class="btn" id="shNative">${T('More…','Ещё…','เพิ่มเติม…')}</button>` : '');
+  const c = $('#shCopy'); c.addEventListener('click', () => { const ok = () => c.textContent = T('Link copied','Ссылка скопирована','คัดลอกลิงก์แล้ว'); try { navigator.clipboard.writeText(url).then(ok, () => window.prompt('', url)); } catch(e){ window.prompt('', url); } });
+  const nv = $('#shNative'); if(nv) nv.addEventListener('click', () => { navigator.share({title: document.title, text: txt, url}).catch(() => {}); });
+}
+function renderTerms(rs){
+  $('#tEy').textContent = T('Booking terms','Условия бронирования','เงื่อนไขการจอง');
+  $('#tTitle').textContent = T('Payment, cancellation and your stay','Оплата, отмена и проживание','การชำระเงิน การยกเลิก และการเข้าพัก');
+  const list = rs.filter(r => r.payment && r.payment[L]);
+  const strip = x => x.replace(/:\s*THB\s*[\d,]+(\s*\(.*?\))?/,'').trim(); const groups = []; list.forEach((r,i) => { const lines = r.payment[L].map(strip), k = lines.join('|'); const g = groups.find(x => x.k===k); if(g) g.n.push(i+1); else groups.push({k, n:[i+1], lines}); });
+  const payHTML = groups.length ? groups.map(g => `${groups.length>1 ? `<span class="opt-t">${T('Option','Вариант','ตัวเลือก')} ${g.n.join(', ')}</span>` : ''}<ul class="paylist">${g.lines.map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`).join('')
+    : `<p class="note">${T('Payment terms are confirmed with your offer.','Условия оплаты подтверждаются вместе с предложением.','เงื่อนไขการชำระเงินจะยืนยันพร้อมข้อเสนอ')}</p>`;
+  const mon = rs.some(r => r.kind==='monthly' || r.kind==='lease'), day = !rs.length || rs.some(r => r.kind==='daily');
+  const stay = [
+    [T('Check-in','Заезд','เช็กอิน'), T('from 15:00','с 15:00','ตั้งแต่ 15:00')],
+    [T('Check-out','Выезд','เช็กเอาต์'), T('by 12:00','до 12:00','ภายใน 12:00')],
+    [T('Breakfast','Завтрак','อาหารเช้า'), day ? T('Included in daily stays','Включён в посуточное','รวมในการเข้าพักรายวัน') : T('Restaurant on site','Ресторан на территории','ร้านอาหารในรีสอร์ต')],
+    [T('Security deposit','Залог','เงินประกัน'), (mon && !day) ? T('THB 35,000, refundable','THB 35,000, возвращается','THB 35,000 คืนเงินได้') : (day && !mon) ? T('THB 3,000, refundable','THB 3,000, возвращается','THB 3,000 คืนเงินได้') : T('THB 3,000 daily · 35,000 monthly','THB 3,000 посуточно · 35,000 помесячно','รายวัน 3,000 · รายเดือน 35,000')],
+    [T('With a pet','С питомцем','มีสัตว์เลี้ยง'), T('+THB 10,000 deposit','+THB 10,000 к залогу','+เงินประกัน THB 10,000')],
+    [T('Extra bed','Доп. кровать','เตียงเสริม'), T('THB 1,000 / night','THB 1,000 / ночь','THB 1,000 / คืน')]
+  ];
+  const kinds = rs.length ? [...new Set(rs.map(svcKind))] : ['daily'];
+  const svcHTML = kinds.map(k => `${kinds.length>1 ? `<span class="opt-t">${k==='daily' ? T('Daily stays (up to 29 nights)','Посуточно (до 29 ночей)','รายวัน (ไม่เกิน 29 คืน)') : T('Monthly stays (30+ nights)','Помесячно (от 30 ночей)','รายเดือน (30 คืนขึ้นไป)')}</span>` : ''}<ul class="paylist">${svcList(k, L).map(x => `<li><span>${esc(x)}</span></li>`).join('')}</ul>`).join('');
+  $('#tGrid').innerHTML = `<div class="tcard"><h3>${T('Payment and cancellation','Оплата и отмена','การชำระเงินและการยกเลิก')}</h3>${payHTML}<p class="note">${T('Exact amounts are shown in each option above.','Точные суммы указаны в каждом варианте выше.','จำนวนเงินที่แน่นอนแสดงอยู่ในแต่ละตัวเลือกด้านบน')}</p></div>`
+    + `<div class="tcard"><h3>${T('Your stay','Проживание','การเข้าพัก')}</h3><dl>${stay.map(([a,b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></div>`
+    + `<div class="tcard"><h3>${T('Villa service','Обслуживание виллы','บริการดูแลวิลล่า')}</h3>${svcHTML}<p class="note">${T('Prices are in Thai baht per villa. Availability and the final price are confirmed when you book.','Цены в тайских батах за виллу. Наличие и итоговая цена подтверждаются при бронировании.','ราคาเป็นเงินบาทต่อวิลล่า สถานะว่างและราคาสุดท้ายจะยืนยันเมื่อจอง')}</p></div>`;
+}
+$('#pIn').value = isoD(CI); $('#pOut').value = isoD(CO);
+if(O.c) $('#rName').value = O.c;
+const SPECIAL = [['transfer','Airport transfer','Трансфер из аэропорта','รถรับส่งสนามบิน'],['early','Early check-in','Ранний заезд','เช็กอินก่อนเวลา'],['late','Late check-out','Поздний выезд','เช็กเอาต์หลังเวลา'],['cot','Baby cot','Детская кроватка','เตียงเด็กอ่อน'],['bed','Extra bed (THB 1,000/night)','Доп. кровать (1,000 THB/ночь)','เตียงเสริม (1,000 THB/คืน)'],['occasion','Special occasion','Особый повод','โอกาสพิเศษ'],['long','Long-stay discount','Скидка за долгий срок','ส่วนลดพักระยะยาว'],['pet','Travelling with a pet (+THB 10,000 deposit)','Едем с питомцем (+THB 10,000 залог)','มากับสัตว์เลี้ยง (+เงินประกัน 10,000 THB)'],['chef','Private chef / BBQ','Повар / барбекю','เชฟส่วนตัว / บาร์บีคิว']];
+
+function waLink(text){ return ph ? `https://wa.me/${ph}?text=${encodeURIComponent(text)}` : ''; }
+const withUnit = r => { if(r.split){ r.freeList = []; r.unitOk = true; return r; } if(r.key in SELU) r.unit = SELU[r.key]; r.unit = r.unit || ''; r.freeList = freeUnits(r.v.id, r.ci, r.co); r.unitOk = r.unit ? r.freeList.includes(r.unit) : true; return r; };
+function items(){
+  if(CATALOG) return VILLAS.map(v => { const r = priceStay(v, CI, CO, 'stay', SHARE); if(r.err) return null; r.key = v.id; r.guests = GU; r.free = freeForStay(v.id, CI, CO); r.avail = r.free > 0; return withUnit(r); }).filter(Boolean);
+  return offerOptions(O).map((r,i) => { r.key = String(i); r.free = 1; return withUnit(r); });
+}
+function others(){
+  if(CATALOG) return [];
+  const off = items(); const r0 = off.find(r => r.kind!=='lease'); if(!r0) return [];
+  const ids = new Set(off.map(r => r.v.id));
+  return VILLAS.filter(v => !ids.has(v.id)).map(v => { const r = priceStay(v, r0.ci, r0.co, 'stay', SHARE); if(r.err) return null; r.key = 'o:'+v.id; r.guests = r0.guests; r.free = freeForStay(v.id, r0.ci, r0.co); r.avail = r.free > 0; r.other = true; return withUnit(r); }).filter(Boolean);
+}
+const allItems = () => items().concat(others());
+function stayLabel(r){ return r.kind==='lease' ? `${fdate(r.ci,L)} → ${fdate(r.co,L)} · ${T('12 months','12 месяцев', '12 เดือน')}` : `${fshort(r.ci,L)} – ${fdate(r.co,L)} · ${nightsW(r.nights,L)}`; }
+function requestText(){
+  const rs = allItems().filter(r => SEL.has(r.key));
+  const name = $('#rName').value.trim(), sp = SPECIAL.filter(([k]) => $('#sp_'+k) && $('#sp_'+k).checked).map(x => L==='ru' ? x[2] : L==='th' ? (x[3]||x[1]) : x[1]);
+  const note = $('#rNote').value.trim();
+  const out = [];
+  out.push(T(`Hello! Booking request${name?` from ${name}`:''} (${CATALOG ? 'Layantara link' : 'offer'} ${O.n}):`, `Здравствуйте! Запрос на бронирование${name?` от ${name}`:''} (${CATALOG ? 'ссылка Layantara' : 'предложение'} ${O.n}):`, `สวัสดี! คำขอจอง${name?` จาก ${name}`:''} (${CATALOG ? 'ลิงก์ Layantara' : 'ข้อเสนอ'} ${O.n}):`));
+  rs.forEach((r,i) => out.push(`${i+1}) ${r.v.name} · ${stayLabel(r)}${r.guests?` · ${guestsW(r.guests,L)}`:''} · THB ${fmt(r.price)}\n   ${T('Villa','Вилла', 'วิลล่า')}: ${(r.split ? splitLine(r, L) : unitChoice(r.unit, L))}`));
+  if(rs.length > 1) out.push(T(`Total: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`, `Итого: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`, `รวม: THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}`));
+  if(sp.length) out.push(T('Special requests: ','Особые пожелания: ', 'คำขอพิเศษ: ') + sp.join('; '));
+  if(note) out.push(T('Note: ','Комментарий: ', 'หมายเหตุ: ') + note);
+  out.push(T('Please confirm availability and the final price.', 'Пожалуйста, подтвердите наличие и итоговую цену.', 'กรุณายืนยันสถานะว่างและราคาสุดท้าย'));
+  return out.join('\n');
+}
+function renderReq(){
+  const rs = allItems().filter(r => SEL.has(r.key));
+  $('#reqTitle').textContent = T('Your request', 'Ваш запрос', 'คำขอของคุณ');
+  $('#reqItems').innerHTML = rs.length ? rs.map(r => `<li><span><b>${esc(vTitle(r,L))}</b><br><small class="note">${stayLabel(r)} · ${(r.split ? splitLine(r, L) : unitChoice(r.unit, L))}</small></span><b class="num">THB ${fmt(r.price)}</b></li>`).join('') + (rs.length>1 ? `<li><span><b>${T('Total','Итого', 'รวมทั้งหมด')}</b></span><b class="num">THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}</b></li>` : '')
+    : `<li><span class="note">${T('Choose one or more villas above. You can book several at once.', 'Выберите одну или несколько вилл выше. Можно забронировать сразу несколько.', 'เลือกวิลล่าด้านบนได้ตั้งแต่หนึ่งหลังขึ้นไป จองหลายหลังพร้อมกันได้')}</span></li>`;
+  const txt = requestText(), ok = rs.length > 0;
+  $('#reqBtns').innerHTML = (ph ? `<a class="btn wa ${ok?'':'disabled'}" ${ok?`href="${waLink(txt)}"`:''} target="_blank" rel="noopener" aria-disabled="${!ok}">${T('Send request on WhatsApp','Отправить запрос в WhatsApp', 'ส่งคำขอทาง WhatsApp')}</a>` : '')
+    + (tg ? `<button class="btn" type="button" id="tgCopy" ${ok?'':'disabled'}>${T('Copy request for Telegram','Скопировать для Telegram', 'คัดลอกคำขอสำหรับ Telegram')}</button><a class="btn ext" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram @${esc(tg)}</a>` : '')
+    + (!ph && !tg ? `<button class="btn primary" type="button" id="tgCopy" ${ok?'':'disabled'}>${T('Copy request','Скопировать запрос', 'คัดลอกคำขอ')}</button>` : '');
+  const c = $('#tgCopy'); if(c) c.addEventListener('click', () => { try { navigator.clipboard.writeText(requestText()).then(() => c.textContent = T('Copied. Paste it to your agent','Скопировано. Вставьте в чат с агентом', 'คัดลอกแล้ว วางในแชตกับเอเจนต์ของคุณได้เลย')); } catch(e){} });
+  $('#reqFine').textContent = BARE ? T('Copy your request and send it to the agent who shared this page with you.', 'Скопируйте запрос и отправьте его агенту, который поделился с вами этой страницей.', 'คัดลอกคำขอแล้วส่งให้เอเจนต์ที่แชร์หน้านี้ให้คุณ') : T(`Your request goes to ${[O.a.n, O.a.co].filter(Boolean).join(', ') || 'your agent'}, who confirms availability and the final price. Nothing is booked or paid until you confirm. ${DISCL.client.en}`, `Запрос уйдёт агенту${O.a.n?` (${[O.a.n, O.a.co].filter(Boolean).join(', ')})`:''}: он подтвердит наличие и итоговую цену. Ничего не бронируется и не оплачивается без вашего подтверждения. ${DISCL.client.ru}`, `คำขอของคุณจะส่งถึง ${[O.a.n, O.a.co].filter(Boolean).join(', ') || 'เอเจนต์ของคุณ'} ซึ่งจะยืนยันสถานะว่างและราคาสุดท้ายให้ ยังไม่มีการจองหรือชำระเงินใดๆ จนกว่าคุณจะยืนยัน ${DISCL.client.th}`);
+  renderShare(); $('#sticky').classList.toggle('on', ok);
+  $('#sticky').innerHTML = ok ? `<a class="btn wa" href="#req">${T(`Request ${rs.length} ${rs.length>1?'villas':'villa'}`, `Запрос: ${rs.length} ${plural(rs.length,['вилла','виллы','вилл'])}`, `ส่งคำขอ ${rs.length} วิลล่า`)} · THB ${fmt(rs.reduce((a,r)=>a+r.price,0))}</a>` : (ph ? `<a class="btn" href="${waLink(T(`Hello! I have a question (${O.n}): `, `Здравствуйте! У меня вопрос (${O.n}): `, `สวัสดี! มีคำถาม (${O.n}): `))}" target="_blank" rel="noopener">${T('Ask your agent','Спросить агента', 'สอบถามเอเจนต์')}</a>` : '');
+}
+function cardHTML(r, i, rs){
+    const v = r.v, label = (CATALOG || r.other) ? `${v.br} ${T('bedrooms','спальни', 'ห้องนอน')}` : (rs.length > 1 ? `${T('Option','Вариант', 'ตัวเลือก')} ${i+1}` : T('Your villa','Ваша вилла', 'วิลล่าของคุณ'));
+    const picked = SEL.has(r.key), na = (CATALOG || r.other) && !r.free;
+    const us = unitsOf(v.id), vv = Object.assign({}, v, {imgs: r.unit ? unitImgs(r.unit) : v.imgs});
+    const askTxt = T(`Hello! I have a question about ${v.name} (${O.n}): `, `Здравствуйте! У меня вопрос по ${v.name} (${O.n}): `, `สวัสดี! มีคำถามเกี่ยวกับ ${v.name} (${O.n}): `);
+    const stay = r.kind==='lease'
+      ? [[T('Start','Начало', 'เริ่ม'), fwd(r.ci,L)], [T('End','Окончание', 'สิ้นสุด'), fwd(r.co,L)], [T('Term','Срок', 'ระยะเวลา'), T('12 months','12 месяцев', '12 เดือน')]]
+      : [[T('Check-in','Заезд', 'เช็กอิน'), fwd(r.ci,L) + (r.kind==='daily'?T(', from 15:00',', с 15:00', ', ตั้งแต่ 15:00'):'')], [T('Check-out','Выезд', 'เช็กเอาต์'), fwd(r.co,L) + (r.kind==='daily'?T(', by 12:00',', до 12:00', ', ก่อน 12:00'):'')], [T('Stay','Срок', 'ระยะเวลาเข้าพัก'), nightsW(r.nights,L) + (r.guests?' · '+guestsW(r.guests,L):'') + (r.beds?' · '+T(`${r.beds} extra bed${r.beds>1?'s':''}`,`доп. кроватей: ${r.beds}`, `เตียงเสริม ${r.beds} เตียง`):'')]];
+    const availTxt = (CATALOG || r.other) ? (r.free ? `✓ ${T(`Available: ${r.free} of ${unitsOf(v.id).length} villas for these dates`, `Свободно: ${r.free} из ${unitsOf(v.id).length} на эти даты`, `ว่าง: ${r.free} จาก ${unitsOf(v.id).length} วิลล่าในวันที่เลือก`)}` : '')
+      : (r.avail ? `✓ ${T(`Available for these dates (checked ${O.t || fdate(parse(O.d),'en')})`, `Даты свободны (проверено ${O.t || fdate(parse(O.d),'ru')})`, `ว่างในวันที่เลือก (ตรวจสอบเมื่อ ${O.t || fdate(parse(O.d),'th')})`)}` : '');
+    return `<article class="ocard ${picked?'picked':''} ${na?'na':''}" id="c-${r.key.replace(':','-')}">
+      ${carHTML(vv, T('Resort view · more photos in the gallery','Вид курорта · больше фото в галерее', 'บรรยากาศรีสอร์ต · ดูรูปเพิ่มเติมในแกลเลอรี'))}
+      <div class="body">
+        <span class="eyebrow">${label}</span>
+        <h2>${esc(vTitle(r, L))}</h2>
+        <div class="specs"><span class="chip">${v.br} ${T('bedrooms','спальни', 'ห้องนอน')}</span><span class="chip">${T('Private pool','Частный бассейн', 'สระว่ายน้ำส่วนตัว')}</span><span class="chip">${viewTxt(v, L)}</span><span class="chip">${areaTxt(r, L)}</span></div>
+        ${r.unit && photoNote(r.unit, L) ? `<span class="note">📷 ${photoNote(r.unit, L)}</span>` : ''}
+        <p style="color:var(--muted)">${esc(descShort(v, L))}</p>
+        ${r.split ? `<div class="vchoice"><span class="lbl">🔁 ${T('Your stay with a move','Проживание с переездом','การเข้าพักแบบย้ายวิลล่า')}</span>${(() => { const P = movePlan(r, L); return `<b>${esc(P[0])}</b><ol class="mplan">${P.slice(1, -1).map(x => /^\s+🔁/.test(x) ? `<li class="mv">${esc(x.replace(/^\s+🔁\s*/, '🔁 '))}</li>` : `<li>${esc(x.replace(/^\d+\)\s*/, ''))}</li>`).join('')}</ol><span class="note">${esc(P[P.length-1])}</span>`; })()}</div>` : ''}
+        ${na || r.split ? '' : `<div class="vchoice"><div class="row"><span class="lbl">${T('Villa','Вилла', 'วิลล่า')}</span><button type="button" class="btn small" data-vsheet="${r.key}">${T('Villas, photos and availability','Виллы, фото и наличие', 'วิลล่า รูปภาพ และห้องว่าง')}</button></div>
+          <select data-unitsel="${r.key}" aria-label="${T('Villa','Вилла', 'วิลล่า')}"><option value="">${T(`Any available villa of this category · ${r.freeList.length} of ${us.length} available`,`Любая свободная вилла категории · свободно ${r.freeList.length} из ${us.length}`, `วิลล่าใดก็ได้ที่ว่างในหมวดนี้ · ว่าง ${r.freeList.length} จาก ${us.length}`)}</option>${us.map(u => `<option value="${u}" ${u===r.unit?'selected':''} ${r.freeList.includes(u)||u===r.unit?'':'disabled'}>${T('Villa','Вилла', 'วิลล่า')} ${u} · ${UNITS[u]?m2(UNITS[u].tot)+' '+T('m²','м²', 'm²'):''}${r.freeList.includes(u)?'':' · '+T('booked','занята', 'ไม่ว่าง')}</option>`).join('')}</select>
+          ${r.unit && !r.unitOk ? `<span class="alert warn">${T(`Villa ${r.unit} is booked on some of these nights. Choose another villa or any available one.`,`Вилла ${r.unit} занята в часть этих ночей. Выберите другую или любую свободную.`, `วิลล่า ${r.unit} ไม่ว่างในบางคืนที่เลือก กรุณาเลือกวิลล่าอื่นหรือวิลล่าใดก็ได้ที่ว่าง`)}</span>` : ''}
+          <span class="note">${r.unit ? T('This villa will be requested for you. Price is the same for every villa of the category.','Эта вилла будет запрошена для вас. Цена одинакова для всех вилл категории.', 'เราจะขอจองวิลล่านี้ให้คุณ ราคาเท่ากันทุกวิลล่าในหมวดเดียวกัน') : T('The villa number is given at confirmation. Price is the same for every villa of the category.','Номер виллы сообщат при подтверждении. Цена одинакова для всех вилл категории.', 'แจ้งหมายเลขวิลล่าเมื่อยืนยันการจอง ราคาเท่ากันทุกวิลล่าในหมวดเดียวกัน')}</span></div>`}
+        <div class="stay">${stay.map(([k,x])=>`<div><span>${k}</span><b>${x}</b></div>`).join('')}</div>
+        ${na ? `<span class="alert sold"><b>${T('Sold out for these dates.','На эти даты мест нет.', 'เต็มในวันที่เลือก')}</b>&nbsp;<button type="button" class="btn small danger" data-vsheet="${r.key}">${T('See available dates','Свободные даты', 'ดูวันที่ว่าง')}</button></span>` : availTxt ? `<span class="avail">${availTxt}</span>` : ''}
+        ${has('b') && r.kind!=='lease' ? (()=>{ const pr = `<div class="prices">${r.segs.map(s => { const l = segLine(s, r, L); return `<div class="r"><span>${l.when} · ${l.name}<small>${l.what}</small></span><b class="num">${fmt(s.sub)}</b></div>`; }).join('')}${adjLines(r, L).map(a => `<div class="r"><span>${esc(a.when)}</span><b class="num">−${fmt(-a.sub)}</b></div>`).join('')}</div>`; return (CATALOG || r.other) ? `<details><summary class="note" style="cursor:pointer">${T('Price by season','Цена по сезонам', 'ราคาตามซีซั่น')}</summary>${pr}</details>` : pr; })() : ''}
+        ${r.kind==='lease' ? `<div class="prices"><div class="r"><span>THB ${fmt(r.monthly)} ${T('per month × 12','в месяц × 12', 'ต่อเดือน × 12')}</span><b class="num">${fmt(r.rent)}</b></div></div>` : ''}
+        ${r.extra ? (()=>{ const b = bedLine(r, L); return `<div class="prices"><div class="r"><span>${b.when}<small>${b.what}</small></span><b class="num">${fmt(b.sub)}</b></div></div>`; })() : ''}
+        <div class="tot"><span style="display:grid;gap:4px"><span class="lbl">${r.price<r.public*0.98?T('Your price','Ваша цена', 'ราคาสำหรับคุณ'):T('Total','Итого', 'รวมทั้งหมด')}</span><b class="num">THB ${fmt(r.price)}</b></span>${r.price<r.public*0.98?`<s class="num">THB ${fmt(r.public)}</s>`:''}</div>
+        ${has('M') && perMonth(r) ? `<div class="pmonth"><b class="num">${perMonthTxt(r, L)}</b></div>` : ''}
+        <p class="note">${includesLine(r, L)}</p>
+        ${(CATALOG || r.other) ? `<details><summary class="note" style="cursor:pointer">${T('Payment terms','Условия оплаты', 'เงื่อนไขการชำระเงิน')}</summary><ul class="paylist" style="margin-top:8px">${r.payment[L].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></details>` : `<div class="payline"><span class="lbl">${T('Payment and cancellation','Оплата и отмена', 'การชำระเงินและการยกเลิก')}</span><ul class="paylist">${r.payment[L].map(x=>`<li><span>${esc(x)}</span></li>`).join('')}</ul></div>`}
+        <div class="acts">
+          <button type="button" class="btn sel-btn" data-pick="${r.key}" aria-pressed="${picked}" ${na?'disabled':''}>${picked ? T('✓ Selected','✓ Выбрано', '✓ เลือกแล้ว') : T('Select this villa','Выбрать виллу', 'เลือกวิลล่านี้')}</button>
+          ${ph ? `<a class="btn" href="${waLink(askTxt)}" target="_blank" rel="noopener">${T('Ask a question','Задать вопрос', 'สอบถาม')}</a>` : ''}
+          ${has('p') ? `<a class="btn ext" href="${galLink(r)}" target="_blank" rel="noopener">${T('All photos','Все фото', 'รูปภาพทั้งหมด')}</a>` : ''}
+        </div>
+      </div>
+    </article>`;
+  }
+function render(){
+  document.documentElement.lang = L;
+  document.title = CATALOG ? T('Layantara villas · your agent', 'Виллы Layantara · ваш агент', 'วิลล่า Layantara · เอเจนต์ของคุณ') : T('Your villa offer · Layantara', 'Ваше предложение · Layantara', 'ข้อเสนอวิลล่าของคุณ · Layantara');
+  $$('[data-ui]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ui===L));
+  const rs = items();
+  const valid = parse(O.u), expired = !CATALOG && !isNaN(valid) && valid < TODAY;
+  $('#hNo').textContent = CATALOG ? (O.a.n || '') : `${T('Offer','Предложение', 'ข้อเสนอ')} ${O.n}`;
+  $('#hEyebrow').textContent = T('Layantara Villa Resort · Layan Beach, Phuket', 'Layantara Villa Resort · пляж Лаян, Пхукет', 'Layantara Villa Resort · หาดลายัน ภูเก็ต');
+  $('#hTitle').textContent = CATALOG ? T('Choose your private pool villa', 'Выберите виллу с частным бассейном', 'เลือกพูลวิลล่าส่วนตัวของคุณ') : (O.c ? T(`Villa offer for ${O.c}`, `Предложение для: ${O.c}`, `ข้อเสนอวิลล่าสำหรับ ${O.c}`) : T('Your villa offer', 'Ваше предложение', 'ข้อเสนอวิลล่าของคุณ'));
+  $('#hCta').textContent = T('Request booking','Запросить бронирование', 'ส่งคำขอจอง'); $('#hFilm').textContent = T('Watch the film','Смотреть видео', 'ชมวิดีโอ'); $('#hShare').textContent = T('Share','Поделиться', 'แชร์');
+  $('#hStats').innerHTML = [['39', T('Pool villas','Вилл с бассейнами', 'พูลวิลล่า')], ['2–3', T('Bedrooms','Спальни', 'ห้องนอน')], ['24/7', T('Concierge','Консьерж', 'คอนเซียร์จ')], ['116–403', T('m² per villa','м² вилла', 'm² ต่อวิลล่า')]].map(([b,t])=>`<div><b class="num">${b}</b><span>${t}</span></div>`).join('');
+  $('#amenEy').textContent = T('Resort services','Сервис курорта', 'บริการของรีสอร์ต'); $('#amenTitle').textContent = T('Everything for a carefree stay','Всё для спокойного отдыха', 'ครบทุกอย่างเพื่อการพักผ่อนแบบไร้กังวล');
+  $('#whyEy').textContent = T('Why Layantara','Почему Layantara', 'ทำไมต้อง Layantara'); $('#whyTitle').textContent = T('Why guests return year after year','Почему гости возвращаются из года в год', 'ทำไมผู้เข้าพักจึงกลับมาทุกปี');
+  $('#whyGrid').innerHTML = WHY.map(w => `<div class="wcard"><b>${L==='ru'?w.ru:L==='th'?w.th:w.en}</b><p>${L==='ru'?w.dru:L==='th'?w.dth:w.den}</p></div>`).join('');
+  { const f = FIT[fitKey(rs)]; $('#fit').innerHTML = `<b>${L==='ru'?f.ru:L==='th'?f.th:f.en}</b><p>${L==='ru'?f.dru:L==='th'?f.dth:f.den}</p>`; }
+  $('#locTitle').textContent = T('Location','Расположение','ทำเลที่ตั้ง');
+  $('#dist').innerHTML = DIST.map(d => `<li><span>${d[L]}</span><b>${d.m} ${T('min','мин','นาที')}</b></li>`).join('');
+  $('#amen').innerHTML = AMEN.map(a => `<div class="amen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">${a.ic}</svg><b>${L==='ru'?a.ru:L==='th'?a.th:a.en}</b><p>${L==='ru'?a.dru:L==='th'?a.dth:a.den}</p></div>`).join('');
+  if(BARE) $('#hTitle').textContent = T('Private pool villas at Layantara', 'Виллы с частным бассейном в Layantara', 'พูลวิลล่าส่วนตัวที่ Layantara');
+  // agents' entry: on our own page and our direct offers only, never on an offer an agent sent to their client
+  { const a = $('#hAgents'), show = BARE || DIRECT; a.hidden = !show;
+    if(show){ a.href = AGDESK[L] || AGDESK.en; a.innerHTML = `<span class="agl-l">${T0('Special terms for agents · Agent login →','Специальные условия агентам · Личный кабинет →','เงื่อนไขพิเศษสำหรับเอเจนต์ · เข้าสู่ระบบ →')}</span><span class="agl-s">${T0('Agents','Агентам','เอเจนต์')}</span>`; } }
+  const agentName = [O.a.n, O.a.co].filter(Boolean).join(', ');
+  $('#hMeta').innerHTML = [
+    !CATALOG ? `${T('Offer','Номер', 'ข้อเสนอ')}: <b>${esc(O.n)}</b>` : '',
+    expired || isNaN(valid) || CATALOG ? '' : `${T('Valid until','Действует до', 'ใช้ได้ถึง')}: <b>${fdate(valid, L)}</b>`,
+    agentName ? `${T('Your agent','Ваш агент', 'เอเจนต์ของคุณ')}: <b>${esc(agentName)}</b>` : ''
+  ].filter(Boolean).map(x => `<span>${x}</span>`).join('');
+  const bans = [];
+    if(!O._ok) bans.push(`<div class="banner alert warn">${T('This link looks changed or incomplete. Please ask your agent to send it again.', 'Ссылка выглядит изменённой или неполной. Попросите агента прислать её ещё раз.', 'ลิงก์นี้อาจถูกแก้ไขหรือไม่สมบูรณ์ โปรดขอให้เอเจนต์ของคุณส่งลิงก์ใหม่อีกครั้ง')}</div>`);
+  if(expired) bans.push(`<div class="banner alert warn">${T('This offer has expired. Prices and availability may have changed. Ask your agent for an update.', 'Срок предложения истёк. Цены и наличие могли измениться. Попросите агента обновить предложение.', 'ข้อเสนอนี้หมดอายุแล้ว ราคาและสถานะว่างอาจเปลี่ยนแปลง โปรดสอบถามข้อมูลล่าสุดจากเอเจนต์ของคุณ')}</div>`);
+  $('#banners').innerHTML = bans.join('');
+  const n = $('#note'); n.hidden = !O.note; n.textContent = O.note ? `“${O.note}”` : '';
+  // picker (catalog mode)
+  $('#picker').hidden = !CATALOG;
+  $('#lpIn').textContent = T('Check-in','Заезд', 'เช็กอิน'); $('#lpOut').textContent = T('Check-out','Выезд', 'เช็กเอาต์'); $('#lpG').textContent = T('Guests','Гостей', 'ผู้เข้าพัก');
+  $('#pNote').textContent = AVAIL.asOf ? T(`Availability as of ${asOfD('en')}. Your agent confirms it.`, `Наличие на ${asOfD('ru')}. Агент подтвердит.`, `สถานะว่าง ณ วันที่ ${asOfD('th')} เอเจนต์ของคุณจะยืนยันอีกครั้ง`) : '';
+
+  $('#opts').innerHTML = rs.map((r, i) => cardHTML(r, i, rs)).join('');
+  const ot = others(), otFree = ot.filter(r => r.free).length;
+  $('#othersBox').hidden = !ot.length;
+  $('#othersSum').textContent = T(`Other villas for the same dates · ${otFree} available`, `Другие виллы на те же даты · свободно: ${otFree}`, `วิลล่าอื่นในวันเดียวกัน · ว่าง ${otFree} หลัง`);
+  $('#othersBtn').textContent = $('#othersBox').open ? T('Hide','Скрыть', 'ซ่อน') : T('Show','Показать', 'แสดง');
+  $('#others').innerHTML = ot.map((r, i) => cardHTML(r, i, ot)).join('');
+  bindCarousels($('#others'));
+  bindCarousels($('#opts'));
+
+  $('#lrName').textContent = T('Your name','Ваше имя', 'ชื่อของคุณ');
+  $('#lrSpecial').textContent = T('Special requests','Особые пожелания', 'คำขอพิเศษ');
+  $('#lrNote').textContent = T('Anything else? Dates flexibility, budget, questions','Что-то ещё? Гибкость дат, бюджет, вопросы', 'มีอะไรเพิ่มเติมไหม? ความยืดหยุ่นของวันที่ งบประมาณ คำถาม');
+  const was = new Set(SPECIAL.filter(([k]) => $('#sp_'+k) && $('#sp_'+k).checked).map(x=>x[0]));
+  $('#chips').innerHTML = SPECIAL.map(([k,en,ru,th]) => `<label><input type="checkbox" id="sp_${k}" ${was.has(k)?'checked':''}>${L==='ru'?ru:L==='th'?(th||en):en}</label>`).join('');
+
+  $('#filmSec').hidden = !has('v');
+  $('#filmTitle').textContent = T('The resort film', 'Видео курорта', 'วิดีโอรีสอร์ต');
+  $('#aboutEy').textContent = T('About Layantara', 'О Layantara', 'เกี่ยวกับ Layantara');
+  $('#about').textContent = RESORT_TXT[L];
+  $('#aboutLinks').innerHTML = (has('m') ? `<a class="btn ext" href="${PIN}" target="_blank" rel="noopener">${T('Location on the map','Локация на карте', 'ตำแหน่งบนแผนที่')}</a>` : '') + (has('s') ? `<a class="btn ext" href="${SITE}" target="_blank" rel="noopener">${T('Resort website','Сайт курорта', 'เว็บไซต์รีสอร์ต')}</a>` : '');
+  const initials = (O.a.n || '?').split(/\s+/).map(w => w[0]).join('').slice(0,2).toUpperCase();
+  const askAll = T(`Hello! I have a question (${O.n}): `, `Здравствуйте! У меня вопрос (${O.n}): `, `สวัสดี! มีคำถามเกี่ยวกับข้อเสนอ (${O.n}): `);
+  $('#agentCard').hidden = !(O.a.n || O.a.co || ph || tg);
+  $('#agentCard').innerHTML = `<div class="av">${esc(initials)}</div><div style="display:grid;gap:8px;min-width:0">
+    <span class="eyebrow">${T('Your agent','Ваш агент', 'เอเจนต์ของคุณ')}</span>
+    <b style="font-size:1.15rem">${esc(agentName || T('Your agent','Ваш агент', 'เอเจนต์ของคุณ'))}</b>
+    <div class="sharebtns">${ph ? `<a class="btn wa" href="${waLink(askAll)}" target="_blank" rel="noopener">WhatsApp ${esc(O.a.p)}</a>` : ''}${tg ? `<a class="btn ext" href="https://t.me/${esc(tg)}" target="_blank" rel="noopener">Telegram @${esc(tg)}</a>` : ''}${DIRECT && ph !== '66961659119' ? `<a class="btn wa" href="https://wa.me/66961659119?text=${encodeURIComponent(askAll)}" target="_blank" rel="noopener">WhatsApp +66 96 165 9119 · ${T('Reyaa, Thai/English','Рейя, тайский/английский','เรยา ไทย/อังกฤษ')}</a>` : ''}</div></div>`;
+  $('#fine').textContent = T(`Prices in Thai baht (THB) per villa${CATALOG?'':`. Offer ${O.n}`}. `, `Цены в тайских батах (THB) за виллу${CATALOG?'':`. Предложение ${O.n}`}. `, `ราคาเป็นเงินบาท (THB) ต่อวิลล่า${CATALOG?'':`. ข้อเสนอ ${O.n}`} `) + T(DISCL.client.en, DISCL.client.ru, DISCL.client.th);
+  renderTerms(rs);
+  renderReq();
+}
+$('#othersBox').addEventListener('toggle', () => { $('#othersBtn').textContent = $('#othersBox').open ? T('Hide','Скрыть', 'ซ่อน') : T('Show','Показать', 'แสดง'); });
+function clientSheet(key){
+  const r = allItems().find(x => x.key===key); if(!r) return;
+  openSheet({id: r.v.id, L, ci: r.ci, co: r.co, unit: r.unit, view: r.unit, today: TODAY, mode: 'client', asOf: asOfD(L), picked: SEL.has(key),
+    onAct(kind, val){
+      if(kind==='unit'){ SELU[key] = val; SEL.add(key); closeSheet(); render(); const c = document.getElementById('c-'+key.replace(':','-')); if(c) c.scrollIntoView({block:'start'}); }
+      else if(kind==='near'){ const n = Math.round((r.co-r.ci)/DAY);
+        if(CATALOG){ CI = val; CO = val + n*DAY; $('#pIn').value = isoD(CI); $('#pOut').value = isoD(CO); render(); clientSheet(key); }
+        else { const t0 = $('#rNote'); t0.value = (t0.value ? t0.value + '\n' : '') + T(`Could we do ${fdate(val,'en')} – ${fdate(val+n*DAY,'en')} (${r.v.name}) instead?`, `Возможны ли даты ${fdate(val,'ru')} – ${fdate(val+n*DAY,'ru')} (${r.v.name})?`, `ขอเปลี่ยนเป็น ${fdate(val,'th')} – ${fdate(val+n*DAY,'th')} (${r.v.name}) แทนได้ไหม?`); closeSheet(); renderReq(); $('#req').scrollIntoView(); } }
+      else if(kind==='cat'){ closeSheet(); const k = CATALOG ? val : 'o:'+val; if(!CATALOG) $('#othersBox').open = true; const c = document.getElementById('c-'+k.replace(':','-')); if(c) c.scrollIntoView({block:'start'}); }
+    }});
+}
+document.addEventListener('change', e => { const s0 = e.target.closest('[data-unitsel]'); if(!s0) return; SELU[s0.dataset.unitsel] = s0.value; SEL.add(s0.dataset.unitsel); render(); });
+document.addEventListener('click', e => { const vs = e.target.closest('[data-vsheet]'); if(vs){ e.preventDefault(); clientSheet(vs.dataset.vsheet); } });
+document.addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if(!b) return; const k = b.dataset.pick; SEL.has(k) ? SEL.delete(k) : SEL.add(k); render(); });
+document.addEventListener('input', e => { if(e.target.closest('#req')) renderReq(); });
+document.addEventListener('change', e => { if(e.target.closest('#req')) renderReq(); });
+$('#pIn').min = isoD(TODAY); $('#pOut').min = isoD(TODAY + DAY);
+['#pIn','#pOut','#pG'].forEach(id => $(id).addEventListener('change', () => {
+  // check-in from today only; check-out after check-in
+  let a0 = parse($('#pIn').value), b0 = parse($('#pOut').value);
+  if(!isNaN(a0) && a0 < TODAY){ a0 = TODAY; $('#pIn').value = isoD(a0); }
+  if(!isNaN(a0) && !isNaN(b0) && b0 <= a0){ $('#pOut').value = isoD(a0 + (id==='#pIn' ? Math.max(1, Math.round((CO-CI)/DAY)) : 1)*DAY); }
+  if(!isNaN(a0)) $('#pOut').min = isoD(a0 + DAY);
+  const a = parse($('#pIn').value), b = parse($('#pOut').value);
+  if(!isNaN(a) && !isNaN(b) && b > a){ CI = a; CO = b; }
+  GU = +$("#pG").value || GU; SEL.clear(); render();
+}));
+$$('[data-ui]').forEach(b => b.addEventListener('click', () => { L = b.dataset.ui; render(); }));
+window.addEventListener('hashchange', () => location.reload());
+{ const hv=$('#heroVid'); hv.addEventListener('loadedmetadata', () => { try{ hv.currentTime = 6; }catch(e){} }); hv.addEventListener('timeupdate', () => { if(hv.currentTime > 52) hv.currentTime = 6; }); }
+if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ const hv=$('#heroVid'); hv.removeAttribute('autoplay'); hv.pause(); }
+if(!CATALOG && items().length === 1 && !SEL.size) SEL.add('0');
+render();
+if(SHARED){ const k = [...SEL][0]; if(k.startsWith('o:')) $('#othersBox').open = true; const c = document.getElementById('c-'+k.replace(':','-')); if(c) setTimeout(() => c.scrollIntoView({block:'start'}), 300); }
+})();
+</script>
+

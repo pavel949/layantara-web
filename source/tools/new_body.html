@@ -1,0 +1,676 @@
+<style>
+:root{--bg:#f3f4ef;--surface:#fff;--sunk:#e9ece4;--ink:#16221b;--muted:#5d6b62;--line:#dde3da;--leaf:#2e6a45;--leaf-ink:#fff;--sand:#9c7f43;--ok:#2e7d4f;--no:#b3261e;
+--display:"Prata","Sarabun",Georgia,serif;--body:"Manrope","Sarabun",system-ui,-apple-system,"Segoe UI",sans-serif;--r:18px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1511;--surface:#16201a;--sunk:#111a15;--ink:#e6ece5;--muted:#9eaca2;--line:#27352d;--leaf:#7cc191;--leaf-ink:#0e1511;--sand:#d5bc83;--ok:#7cc191;--no:#ef8a80;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1511;--surface:#16201a;--sunk:#111a15;--ink:#e6ece5;--muted:#9eaca2;--line:#27352d;--leaf:#7cc191;--leaf-ink:#0e1511;--sand:#d5bc83;--ok:#7cc191;--no:#ef8a80;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance}
+p{margin:0}button{font:inherit;color:inherit}a{color:inherit}
+.num{font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:16px}
+@media (min-width:700px){.wrap{padding-inline:28px}}
+[hidden]{display:none!important}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:600 .92rem/1 var(--body);padding:13px 18px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer;white-space:nowrap;min-height:46px}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:var(--leaf-ink)}
+.btn.wa{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.btn.small{padding:9px 14px;min-height:38px;font-size:.85rem}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+/* header */
+.hd{position:fixed;inset:0 0 auto 0;z-index:40;transition:background .25s,border-color .25s;border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+.hd .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.brand{font-family:var(--display);font-size:1.25rem;letter-spacing:.16em;color:#fff;text-decoration:none}
+.hd.solid{background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-color:var(--line)}
+.hd.solid .brand{color:var(--ink)}
+.lang{position:relative}
+.lang>button{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.18);color:#fff;border-radius:999px;padding:8px 12px;font:700 .78rem var(--body);letter-spacing:.08em;cursor:pointer;backdrop-filter:blur(6px)}
+.hd.solid .lang>button{border-color:var(--line);background:var(--surface);color:var(--ink)}
+.lang ul{position:absolute;right:0;top:calc(100% + 6px);list-style:none;margin:0;padding:6px;background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.18);min-width:140px}
+.lang li button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:9px;cursor:pointer;font-weight:600;font-size:.9rem}
+.lang li button[aria-current="true"],.lang li button:hover{background:var(--sunk)}
+/* hero */
+.hero{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden;background:#1b2a22;color:#fff;display:flex;align-items:flex-end}
+.hero video,.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center}
+.hero video{transform:scale(1.24)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,12,9,.35) 0%,rgba(6,12,9,.05) 30%,rgba(6,12,9,.45) 60%,rgba(6,12,9,.88) 100%)}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-bottom:calc(40px + env(safe-area-inset-bottom,0px));display:grid;gap:16px}
+.hero .ey{font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:#fff;opacity:.92;text-shadow:0 1px 10px rgba(0,0,0,.5)}
+.hero h1{font-size:clamp(2.1rem,8.6vw,4.6rem);line-height:1.04;max-width:17ch;hyphens:none;text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.hero .sub{font-size:clamp(1.02rem,2.2vw,1.2rem);max-width:46ch;color:rgba(255,255,255,.92);text-shadow:0 1px 12px rgba(0,0,0,.4)}
+.hero .facts{display:flex;flex-wrap:wrap;gap:8px}
+.hero .facts span{font-size:.8rem;font-weight:600;padding:7px 11px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+.hero .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:4px}
+.hero .btn{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;backdrop-filter:blur(6px)}
+.hero .btn.primary{background:#fff;color:#16221b;border-color:#fff}
+.hero .btn svg{width:16px;height:16px}
+/* film */
+dialog.film{border:0;padding:0;background:#000;border-radius:16px;width:min(1100px,94vw);overflow:hidden}
+dialog.film::backdrop{background:rgba(4,8,6,.86)}
+dialog.film video{display:block;width:100%;max-height:82vh;background:#000}
+/* search bar */
+.bar{position:sticky;top:calc(60px + env(safe-area-inset-top,0px));z-index:30;padding:10px 0 22px;background:linear-gradient(180deg,rgba(10,17,13,.62) 0%,rgba(10,17,13,.28) 55%,rgba(10,17,13,0) 100%);pointer-events:none}
+.bar form{pointer-events:auto}
+.bar form{display:flex;gap:4px;align-items:stretch;background:color-mix(in srgb,var(--surface) 70%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:999px;padding:4px;box-shadow:0 4px 18px rgba(20,30,24,.06)}
+.dt{flex:1 1 0;min-width:0;display:grid;gap:0;align-content:center;padding:2px 14px;border-radius:999px;cursor:pointer;position:relative}
+.dt:hover{background:var(--sunk)}
+.dt span{font-size:.54rem;line-height:1.2;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.dt b{font:600 .88rem var(--body);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px;line-height:18px}
+.dt b.ph{color:var(--muted);font-weight:500}
+.dt input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;margin:0;font-size:16px}
+.dt input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.bar .more{flex:none;width:38px;height:38px;align-self:center;border:0;border-radius:999px;background:var(--sunk);cursor:pointer;display:grid;place-items:center;position:relative}
+.bar .more .cnt{position:absolute;top:-3px;right:-3px;min-width:19px;height:19px;padding:0 5px;border-radius:999px;background:var(--leaf);color:var(--leaf-ink);font:700 .7rem/19px var(--body);font-style:normal;text-align:center}
+.bar .more svg{width:18px;height:18px}
+.bar .go{flex:none;padding:0 16px;min-height:38px;height:38px;align-self:center;border-radius:999px}
+.bar .extra{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;font-size:.88rem}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;font-weight:600;font-size:.85rem;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:1.1rem}
+@media (max-width:560px){.bar .go span{display:none}.bar .go{padding:0;width:38px}}
+#villas{scroll-margin-top:140px}
+/* catalog */
+.cat{padding-block:22px 56px}
+.cat h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:4px}
+.cat .lede{color:var(--muted);margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:22px 18px}
+@media (max-width:420px){.grid{grid-template-columns:1fr}}
+.card{position:relative;cursor:pointer;border-radius:var(--r);outline:none}
+.card .cr{aspect-ratio:4/3;border-radius:var(--r);background:var(--sunk)}
+.card:focus-visible .cr{outline:3px solid var(--leaf);outline-offset:2px}
+.card .info{padding:12px 4px 0;display:grid;gap:3px}
+.card .t{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.card .brc{font-size:.82rem;font-weight:600;color:var(--muted);white-space:nowrap}
+.unit{position:relative}
+.unit .cmp{width:32px;height:32px;top:8px;right:8px}
+.unit .cmp svg{width:15px;height:15px}
+.card h3{font-size:1.2rem;line-height:1.25}
+.card .pr{font-weight:700;font-size:1rem;margin-top:1px}
+.card .pr small{font-weight:500;color:var(--muted);font-size:.78rem}
+.card .meta{font-size:.86rem;color:var(--muted)}
+.card .av{font-size:.84rem;font-weight:700}
+.card .av.ok{color:var(--ok)}.card .av.no{color:var(--no)}
+.card.sold .cr img{filter:grayscale(.65) brightness(.92)}
+.cmp{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#16221b;display:grid;place-items:center;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.cmp svg{width:18px;height:18px}
+.cmp[aria-pressed="true"]{background:var(--leaf);color:#fff}
+.tagb{position:absolute;top:12px;left:12px;z-index:3;font-size:.72rem;font-weight:700;letter-spacing:.04em;padding:5px 9px;border-radius:999px;background:rgba(10,18,14,.66);color:#fff;backdrop-filter:blur(4px)}
+/* carousel */
+.cr{position:relative;overflow:hidden;isolation:isolate}
+.cr-t{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.cr-t::-webkit-scrollbar{display:none}
+.cr-t img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start;display:block;user-select:none;-webkit-user-drag:none}
+.cr-d{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:5px;pointer-events:none;z-index:2}
+.cr-d i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);transition:width .2s}
+.cr-d i.on{background:#fff;width:16px;border-radius:3px}
+.cr-b{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#16221b;font-size:1.3rem;line-height:1;cursor:pointer;display:grid;place-items:center;opacity:0;transition:opacity .2s;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+.cr-b.p{left:10px}.cr-b.n{right:10px}
+.cr:hover .cr-b{opacity:.95}
+@media (hover:none){.cr-b{display:none}}
+/* sheet */
+.sh{position:fixed;inset:0;z-index:80;background:rgba(6,12,9,.5);opacity:0;transition:opacity .25s;display:flex;align-items:flex-end;justify-content:center}
+.sh.on{opacity:1}
+.sh .pn{background:var(--bg);width:100%;max-height:94vh;max-height:94dvh;overflow-y:auto;overscroll-behavior:contain;border-radius:22px 22px 0 0;transform:translateY(100%);transition:transform .32s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,0,0,.25);padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+.sh.on .pn{transform:translateY(0)}
+.sh .grab{position:sticky;top:0;z-index:6;height:24px;display:grid;place-items:center;background:var(--bg);cursor:grab;touch-action:none}
+.sh .grab i{width:44px;height:5px;border-radius:3px;background:color-mix(in srgb,var(--muted) 55%,transparent)}
+@media (min-width:900px){.sh{align-items:center;padding:32px}.sh .pn{max-width:960px;max-height:90vh;border-radius:22px;transform:translateY(24px) scale(.98);opacity:0;transition:transform .25s,opacity .25s}.sh.on .pn{transform:none;opacity:1}.sh .grab{display:none}}
+.sh .gal{margin:0 12px;border-radius:16px;aspect-ratio:3/2;max-height:58vh}
+@media (min-width:900px){.sh .gal{margin:18px 18px 0;aspect-ratio:16/9}}
+.sb{padding:18px 18px 0;display:grid;gap:16px}
+@media (min-width:900px){.sb{padding:22px 28px 0}}
+.sb h2{font-size:clamp(1.5rem,4vw,2rem);line-height:1.15}
+.sb .sub2{color:var(--muted);font-size:.9rem;margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span{font-size:.8rem;font-weight:600;padding:7px 11px;border-radius:999px;background:var(--surface);border:1px solid var(--line)}
+.desc{color:var(--muted);line-height:1.6;overflow:hidden;transition:max-height .45s ease}
+.more-l{border:0;background:none;padding:0;color:var(--leaf);font-weight:700;cursor:pointer;justify-self:start;font-size:.92rem}
+.box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px}
+.box .lbl{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.range b{font-size:clamp(.95rem,4vw,1.15rem);display:block;white-space:nowrap}
+.range span{font-size:.8rem;color:var(--muted)}
+.tot{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.tot b{font-family:var(--display);font-weight:400;font-size:2rem;line-height:1}
+.tot span{color:var(--muted);font-size:.88rem}
+.warn{font-size:.85rem;font-weight:600;color:#9a5b12;background:#fbf0dc;border-radius:10px;padding:8px 10px}
+details.pay summary{cursor:pointer;font-weight:600;font-size:.92rem;list-style:none;display:flex;justify-content:space-between;align-items:center}
+details.pay summary::-webkit-details-marker{display:none}
+details.pay summary::after{content:"+";font-size:1.2rem;color:var(--muted)}
+details.pay[open] summary::after{content:"−"}
+details.pay ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:.9rem;display:grid;gap:6px}
+.dates2{display:flex;gap:8px;flex-wrap:wrap}
+.dates2 label{position:relative;cursor:pointer;flex:1 1 130px;display:grid;gap:2px;background:var(--sunk);border-radius:11px;padding:6px 10px;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.dates2 b{font:600 .98rem var(--body);letter-spacing:0;text-transform:none;color:var(--ink)}.dates2 b.ph{color:var(--muted);font-weight:500}
+.dates2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0;font-size:16px}
+.dates2 input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.uh{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.uh h3{font-size:1.25rem}
+.uh span{font-size:.86rem;font-weight:700}
+.urow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:18px;padding:2px 18px 8px;margin:0 -18px;scrollbar-width:none}
+@media (min-width:900px){.urow{padding-inline:28px;margin-inline:-28px;scroll-padding-inline:28px}}
+.urow::-webkit-scrollbar{display:none}
+.unit{flex:0 0 min(64vw,240px);scroll-snap-align:start;cursor:pointer;border-radius:14px;padding:0;border:0;background:none;text-align:left;outline:none}
+.unit .cr{aspect-ratio:4/3;border-radius:14px;background:var(--sunk)}
+.unit .ui{padding:8px 2px 0;display:grid;gap:1px}
+.unit .ui b{font-size:1rem}
+.unit .ui small{font-size:.8rem;color:var(--muted)}
+.unit .st{font-size:.78rem;font-weight:700}
+.unit .st.ok{color:var(--ok)}.unit .st.no{color:var(--no)}
+.unit.on .cr{outline:3px solid var(--leaf);outline-offset:2px}
+.unit.bk .cr img{filter:grayscale(.6)}
+.uopen{background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:grid;animation:rise .3s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.uopen .cr{width:100%;aspect-ratio:3/2}
+@media (min-width:900px){.uopen .cr{aspect-ratio:16/8}}
+.uopen .ub{padding:16px;display:grid;gap:12px}
+.uopen .areas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--sunk);border-radius:12px;padding:10px 12px}
+.uopen .areas span{display:block;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.uopen .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media (max-width:420px){.uopen .acts{grid-template-columns:1fr}}
+.note{font-size:.8rem;color:var(--muted)}
+/* send */
+.send{display:grid;gap:12px}
+.send .f{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.send input{font:500 16px var(--body);padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+.send .link{font-size:.82rem;word-break:break-all;background:var(--sunk);border-radius:10px;padding:10px;color:var(--muted)}
+.send .row{display:flex;flex-wrap:wrap;gap:8px}
+/* compare */
+.cbar{white-space:nowrap;z-index:95!important;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:50;display:flex;gap:8px;align-items:center;background:var(--ink);color:var(--bg);padding:8px 8px 8px 16px;border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.25);font-weight:600;font-size:.9rem}
+.cbar .btn{min-height:38px;padding:9px 14px;background:var(--bg);color:var(--ink);border-color:var(--bg)}
+.cbar .x{border:0;background:none;color:inherit;opacity:.7;cursor:pointer;font-size:.85rem}
+.ctab{overflow-x:auto;margin:0 -18px;padding:0 18px}
+.ctab table{border-collapse:collapse;width:100%;min-width:480px;font-size:.88rem;table-layout:fixed}
+.ctab th,.ctab td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ctab th{font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:700;width:86px}
+.ctab img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+/* footer */
+footer{background:#16221b;color:#dfe7df;padding:44px 0 calc(48px + env(safe-area-inset-bottom,0px));margin-top:20px}
+footer .wrap{display:grid;gap:26px}
+.loc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;padding-block:8px 34px}
+@media (max-width:820px){.loc{grid-template-columns:1fr;gap:18px}.loc .lt{order:-1}}
+.loc h2{font-size:clamp(1.6rem,4vw,2.3rem);margin-bottom:10px}
+.loc .lt{display:grid;gap:12px;align-content:start}
+.loc .desc{color:var(--muted);line-height:1.65}
+.map{border-radius:var(--r);overflow:hidden;background:var(--sunk);aspect-ratio:4/3}
+.map iframe{display:block;width:100%;height:100%;border:0}
+.uh2{display:grid;gap:2px}
+.uh2 h3{font-size:1.25rem}
+.uh2 span{font-size:.86rem;font-weight:700}
+.fsum{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+.fsum b{color:var(--ink)}
+.frow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.frow:last-of-type{border-bottom:0}
+.factions{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+footer .c{display:grid;gap:4px}
+footer .c span{font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:#9fb3a5;font-weight:700}
+footer .c a{font-size:1.05rem;font-weight:600;text-decoration:none;color:#fff}
+footer .c small{color:#9fb3a5}
+footer .links{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:.9rem}
+footer .links a,footer .links button{color:#dfe7df;text-decoration:underline;text-underline-offset:3px;background:none;border:0;padding:0;cursor:pointer;font-size:.9rem}
+footer .fine{font-size:.78rem;color:#9fb3a5;max-width:80ch}
+.terms{display:grid;gap:14px}
+.terms h3{font-size:1.1rem}
+.terms ul{margin:0;padding-left:18px;color:var(--muted);display:grid;gap:6px;font-size:.92rem}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:999px;font-weight:600;font-size:.88rem;z-index:120;opacity:0;transition:opacity .25s;pointer-events:none;max-width:calc(100% - 32px)}
+.toast.on{opacity:1}
+#lb{position:fixed;inset:0;z-index:130;background:#000;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s}
+#lb.on{opacity:1}
+#lb .lb-t{display:flex;width:100%;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+#lb .lb-t::-webkit-scrollbar{display:none}
+#lb .lb-t img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;scroll-snap-align:center;user-select:none;-webkit-user-drag:none}
+#lb .lb-n{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);color:#fff;font:600 .85rem var(--body);background:rgba(255,255,255,.14);padding:6px 12px;border-radius:999px;pointer-events:none}
+#lb .lb-b{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:1.6rem;cursor:pointer}
+#lb .lb-b.p{left:16px}#lb .lb-b.n{right:16px}
+@media (hover:none){#lb .lb-b{display:none}}
+.cr-t img{cursor:zoom-in}.card .cr-t img,.unit .cr-t img{cursor:pointer}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+</style>
+
+<header class="hd" id="hd"><div class="wrap">
+  <a class="brand" href="#top">LAYANTARA</a>
+  <div class="lang" id="lang"><button type="button" aria-haspopup="true" aria-expanded="false" id="langBtn"></button><ul hidden id="langMenu"></ul></div>
+</div></header>
+
+<section class="hero" id="top">
+  <img src="s12.jpg" alt="">
+  <video id="heroVid" autoplay muted loop playsinline preload="metadata" poster="s12.jpg"><source src="layantara-film.mp4" type="video/mp4"></video>
+  <div class="wrap">
+    <span class="ey" id="hEy"></span>
+    <h1 id="hT"></h1>
+    <p class="sub" id="hS"></p>
+    <div class="acts">
+      <button type="button" class="btn" id="hWatch"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg><span></span></button>
+    </div>
+  </div>
+</section>
+<dialog class="film" id="film"><video controls playsinline preload="none" poster="s12.jpg"><source src="layantara-film.mp4" type="video/mp4"></video></dialog>
+
+<div class="bar" id="find"><div class="wrap">
+  <form id="bf" autocomplete="off">
+    <label class="dt"><span id="lIn"></span><b id="vIn"></b><input type="date" id="dIn"></label>
+    <label class="dt"><span id="lOut"></span><b id="vOut"></b><input type="date" id="dOut"></label>
+    <button type="button" class="more" id="moreBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg><i class="cnt" id="fCnt" hidden></i></button>
+    <button type="submit" class="btn primary go" id="goBtn"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span></span></button>
+  </form>
+</div></div>
+
+<section class="loc wrap" id="loc">
+  <div class="map"><iframe title="Layantara map" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=8.0192824,98.3176731&z=15&output=embed"></iframe></div>
+  <div class="lt"><h2 id="locT"></h2><div class="desc" id="locP"></div><button type="button" class="more-l" id="locMore"></button><div class="chips" id="locC"></div></div>
+</section>
+
+<main class="cat wrap" id="villas">
+  <h2 id="cT"></h2>
+  <p class="lede" id="cL"></p>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols" id="fC"></div>
+  <div class="links" id="fL"></div>
+  <p class="fine" id="fF"></p>
+</div></footer>
+
+<div class="cbar" id="cbar" hidden></div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+/*CORE*/
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const bkk = new Date(Date.now() + 7*3600000);
+const TODAY = Date.UTC(bkk.getUTCFullYear(), bkk.getUTCMonth(), bkk.getUTCDate());
+const AVAIL = /*AVAIL*/{}/*END*/;
+const BOOKED = {};
+Object.entries(AVAIL.booked || {}).forEach(([u, arr]) => { const s = new Set(); arr.forEach(([a, b]) => { for (let x = parse(a); x < parse(b); x += DAY) s.add(x); }); BOOKED[u] = s; });
+const unitsOf = id => (AVAIL.units || {})[id] || [];
+const OFFER_BASE = /*OFFERURL*/''/*OFFERURLEND*/ || (location.origin + '/');
+const RES_WA = '66954243332';
+let L = /*UIL*/'en'/*UILEND*/;
+try { const q = new URLSearchParams(location.search).get('lang'); if(['en','ru','th'].includes(q)) L = q; } catch(e){}
+const T = (en, ru, th) => L==='ru' ? ru : (L==='th' && th !== undefined ? th : en);
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+let CI = NaN, CO = NaN, GU = 4, BR = 0;
+const CMP = new Set();
+const hasDates = () => !isNaN(CI) && !isNaN(CO) && CO > CI;
+const nightsN = () => Math.round((CO - CI)/DAY);
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+const asOf = () => AVAIL.asOf ? new Date(AVAIL.asOf).toLocaleString(loc(L), {day:'numeric', month:'short', hour:'2-digit', minute:'2-digit', timeZone:'Asia/Bangkok'}) : '';
+
+// ---------- carousel ----------
+function car(imgs, cls, alt){
+  const a = (imgs && imgs.length ? imgs : ['s45.jpg']).slice(0, 12);
+  return `<div class="cr ${cls||''}"><div class="cr-t">${a.map((s,i) => `<img src="${s}" alt="${esc(alt||'')}" loading="${i?'lazy':'eager'}" draggable="false">`).join('')}</div>`
+    + (a.length > 1 ? `<div class="cr-d">${a.map((_,i) => `<i class="${i?'':'on'}"></i>`).join('')}</div><button type="button" class="cr-b p" data-go="-1" aria-label="Previous">‹</button><button type="button" class="cr-b n" data-go="1" aria-label="Next">›</button>` : '') + `</div>`;
+}
+document.addEventListener('scroll', e => { const t = e.target; if(!t.classList || !t.classList.contains('cr-t')) return;
+  const i = Math.round(t.scrollLeft / t.clientWidth); t.parentNode.querySelectorAll('.cr-d i').forEach((d,j) => d.classList.toggle('on', i===j)); }, true);
+function carGo(b){ const t = b.closest('.cr').querySelector('.cr-t'), n = t.children.length, i = Math.round(t.scrollLeft / t.clientWidth); t.scrollTo({left: ((i + +b.dataset.go + n) % n) * t.clientWidth, behavior:'smooth'}); }
+
+// ---------- pricing helpers ----------
+const stayPrice = (v, unit) => hasDates() ? priceStay(v, CI, CO, 'stay', 0, 0, unit || '') : null;
+const fromNight = v => Math.min(...v.d);
+const minMonth = v => Math.min(...v.m.slice(0,3));
+const warnTxt = w => ({minH: T('High season: minimum 5 nights','Высокий сезон: минимум 5 ночей','ไฮซีซั่น: ขั้นต่ำ 5 คืน'), minP: T('Peak season (22 Dec–10 Jan): minimum 5 nights','Пик (22 дек – 10 янв): минимум 5 ночей','พีคซีซั่น: ขั้นต่ำ 5 คืน'), minE: T('Festive dates (17–21 Dec): minimum 3 nights','Праздничные даты (17–21 дек): минимум 3 ночи','ช่วงเทศกาล: ขั้นต่ำ 3 คืน')}[w] || '');
+const bedrooms = n => T(`${n} bedrooms`, `${n} спальни`, `${n} ห้องนอน`);
+const villasW = n => L==='ru' ? `${n} ${plural(n,['вилла','виллы','вилл'])}` : L==='th' ? `${n} วิลล่า` : `${n} villa${n>1?'s':''}`;
+const shortName = v => v.name.replace(' · Poolside Garden','');
+const areaR = v => [...new Set(String(v.area).split(/[–-]/).map(x => Math.round(+x)))].join('–');
+const m2r = n => fmt(Math.round(+n || 0));
+
+// ---------- static text ----------
+function renderStatic(){
+  document.documentElement.lang = L;
+  document.title = T('Layantara · Agent desk','Layantara · Кабинет агента','Layantara · สำหรับเอเจนต์');
+  $('#langBtn').innerHTML = `${L.toUpperCase()} <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 3l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>`;
+  $('#langMenu').innerHTML = [['en','English'],['ru','Русский'],['th','ไทย']].map(([k,n]) => `<li><button type="button" data-lang="${k}" aria-current="${k===L}">${n}</button></li>`).join('');
+  $('#hEy').textContent = T('Layan · Phuket','Лаян · Пхукет','ลายัน · ภูเก็ต');
+  $('#hT').textContent = T('Villas beyond expectations','Виллы, превосходящие ожидания','วิลล่าที่เหนือความคาดหมาย');
+  $('#hS').textContent = T('Experience the calm of Layan in one of 39 luxury pool villas on a private gated estate.','Ощутите спокойствие Лаяна на одной из 39 роскошных вилл с бассейном на закрытой территории','สัมผัสความสงบของลายันในพูลวิลล่าหรู 39 หลัง ภายในพื้นที่ส่วนตัวที่มีรั้วรอบขอบชิด');
+  $('#hWatch span').textContent = T('Watch','Смотреть','ดูวิดีโอ');
+  $('#lIn').textContent = T('Check-in','Заезд','เช็กอิน'); $('#lOut').textContent = T('Check-out','Выезд','เช็กเอาต์');
+  $('#goBtn span').textContent = T('Search','Найти','ค้นหา');
+  $('#moreBtn').setAttribute('aria-label', T('Filters','Фильтры','ตัวกรอง'));
+  $('#locT').textContent = T('About the resort','О курорте','เกี่ยวกับรีสอร์ต');
+  renderAbout();
+  $('#locC').innerHTML = [T('2–3 bedrooms','2–3 спальни','2–3 ห้องนอน'), T('116–403 m²','116–403 м²','116–403 m²'), T('Pets welcome','Можно с питомцами','รับสัตว์เลี้ยง'), ...DIST.map(d => `${d[L]} · ${d.m} ${T('min','мин','นาที')}`)].map(x => `<span>${esc(x)}</span>`).join('');
+  $('#cT').textContent = T('Villas','Виллы','วิลล่า');
+  $('#fC').innerHTML = [
+    [T('Reservations · RU / EN','Бронирование · RU / EN','สำรองห้องพัก · RU / EN'), '+66 95 424 3332', '66954243332', 'Pavel'],
+    [T('Reservations · TH / EN','Бронирование · TH / EN','สำรองห้องพัก · TH / EN'), '+66 96 165 9119', '66961659119', 'Reyaa'],
+    [T('Sales · site visit','Продажи · показ виллы','ฝ่ายขาย · นัดชมวิลล่า'), '+66 87 282 8118', '66872828118', '']
+  ].map(([t,p,w,n]) => `<div class="c"><span>${t}</span><a href="https://wa.me/${w}" target="_blank" rel="noopener">${p}</a>${n?`<small>${n} · WhatsApp</small>`:'<small>WhatsApp</small>'}</div>`).join('');
+  $('#fL').innerHTML = `<button type="button" id="termsBtn">${T('Terms and conditions','Условия бронирования','เงื่อนไขการจอง')}</button><a href="${FILM}" target="_blank" rel="noopener">${T('Photos and film','Фото и видео','รูปและวิดีโอ')}</a><a id="classicLink" hidden href="${{en:'/agents',ru:'/agents-ru',th:'/agents-th'}[L]}">${T('Classic agent desk','Классическая версия кабинета','เวอร์ชันเดิม')}</a>`;
+  $('#fF').textContent = T('Prices in Thai baht per villa, VAT included. ','Цены в тайских батах за виллу, НДС включён. ','ราคาเป็นบาทต่อวิลล่า รวม VAT ') + DISCL.agent[L];
+}
+
+// ---------- about the resort (no repeats of the chips) ----------
+const ABOUT = {
+  en:['Layantara is a gated resort set in a tropical garden in Layan. Every villa is a house of its own, with a full kitchen and a large private pool, many with a private garden.',
+      ' Each villa looks onto its pool, or onto its pool and garden. Reception, a restaurant, a 24/7 concierge and a beach shuttle are on site. Families, groups and long-stay guests come back year after year for the privacy, the space and the service.'],
+  ru:['Layantara — закрытый курорт в тропическом саду Лаяна. Каждая вилла — отдельный дом с полноценной кухней и большим собственным бассейном, у многих — свой сад.',
+      ' Из каждой виллы вид на свой бассейн или на бассейн и сад. На территории работают ресепшн, ресторан, консьерж 24/7 и шаттл до пляжа. Семьи, компании и гости на долгий срок возвращаются к нам из года в год — за приватностью, простором и сервисом.'],
+  th:['Layantara คือรีสอร์ตที่มีรั้วรอบขอบชิด ท่ามกลางสวนเขตร้อนในลายัน วิลล่าทุกหลังเป็นบ้านของตัวเอง มีครัวครบชุดและสระว่ายน้ำส่วนตัวขนาดใหญ่ หลายหลังมีสวนส่วนตัว',
+      ' ทุกวิลล่ามองเห็นสระ หรือทั้งสระและสวน ในรีสอร์ตมีแผนกต้อนรับ ร้านอาหาร คอนเซียร์จ 24/7 และรถรับส่งไปชายหาด ครอบครัว กลุ่มเพื่อน และผู้เข้าพักระยะยาวกลับมาทุกปี เพราะความเป็นส่วนตัว พื้นที่ และบริการ']
+};
+let ABOUT_OPEN = false;
+function renderAbout(){ const d = $('#locP'), a = ABOUT[L] || ABOUT.en; d.textContent = ABOUT_OPEN ? a[0] + a[1] : a[0]; d.style.maxHeight = 'none';
+  $('#locMore').textContent = ABOUT_OPEN ? T('Show less','Свернуть','ย่อ') : T('See more','Подробнее','ดูเพิ่มเติม'); }
+$('#locMore').addEventListener('click', () => { const d = $('#locP'), a = ABOUT[L] || ABOUT.en, h0 = d.offsetHeight;
+  ABOUT_OPEN = !ABOUT_OPEN; d.style.transition = 'none'; d.style.maxHeight = h0 + 'px'; d.textContent = ABOUT_OPEN ? a[0] + a[1] : a[0];
+  const h1 = d.scrollHeight; requestAnimationFrame(() => { d.style.transition = 'max-height .45s ease'; d.style.maxHeight = h1 + 'px'; });
+  setTimeout(() => { d.style.maxHeight = 'none'; }, 480);
+  $('#locMore').textContent = ABOUT_OPEN ? T('Show less','Свернуть','ย่อ') : T('See more','Подробнее','ดูเพิ่มเติม'); });
+
+// ---------- search bar ----------
+const fCount = () => (BR ? 1 : 0) + (GU !== 4 ? 1 : 0);
+function syncBar(){
+  $('#dIn').value = isNaN(CI) ? '' : isoD(CI); $('#dOut').value = isNaN(CO) ? '' : isoD(CO);
+  const dv = (el, t) => { el.textContent = isNaN(t) ? T('Add date','Дата','เลือกวัน') : new Date(t).toLocaleDateString(loc(L), {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'}); el.classList.toggle('ph', isNaN(t)); };
+  dv($('#vIn'), CI); dv($('#vOut'), CO);
+  $('#dIn').min = isoD(TODAY); $('#dOut').min = isoD((isNaN(CI) ? TODAY : CI) + DAY);
+  const n = fCount(), c = $('#fCnt'); c.hidden = !n; c.textContent = n;
+}
+function readBar(){
+  let a = parse($('#dIn').value), b = parse($('#dOut').value);
+  if(!isNaN(a) && a < TODAY) a = TODAY;
+  if(!isNaN(a) && (isNaN(b) || b <= a)) b = a + 7*DAY;
+  CI = a; CO = b; syncBar(); renderGrid(); if(SH.open) renderSheet();
+}
+$$('.dt input').forEach(i => i.addEventListener('click', () => { try { i.showPicker(); } catch(e){} }));
+$('#dIn').addEventListener('change', readBar); $('#dOut').addEventListener('change', readBar);
+$('#bf').addEventListener('submit', e => { e.preventDefault(); readBar(); if(!hasDates()){ try { $('#dIn').showPicker(); } catch(_){ $('#dIn').focus(); } return; } $('#villas').scrollIntoView({behavior:'smooth'}); });
+$('#moreBtn').addEventListener('click', () => { SH.mode = 'filters'; SH.id = ''; renderSheet(); showSheet(); });
+
+// ---------- catalog ----------
+function cardState(v){
+  const us = unitsOf(v.id);
+  if(!hasDates()) return {us, free: us.length, sold: false};
+  const fr = freeUnits(v.id, CI, CO), sold = !fr.length;
+  return {us, free: fr.length, sold, near: sold ? nearDates(v.id, CI, nightsN(), TODAY).slice(0,1) : [], r: stayPrice(v)};
+}
+function renderGrid(){
+  let list = VILLAS.filter(v => !BR || v.br===BR).map(v => ({v, s: cardState(v)}));
+  if(hasDates()) list.sort((a,b) => (a.s.sold - b.s.sold));
+  const nFree = list.filter(x => !x.s.sold).length;
+  $('#cL').textContent = hasDates() ? T(`${nFree} of ${list.length} types available for ${fshort(CI,'en')} – ${fshort(CO,'en')}. Tap a villa for photos, prices and the villas you can book.`,
+    `Свободно ${nFree} из ${list.length} типов на ${fshort(CI,'ru')} – ${fshort(CO,'ru')}. Нажмите на виллу: фото, цены и конкретные виллы.`, `ว่าง ${nFree} จาก ${list.length} ประเภท แตะวิลล่าเพื่อดูรูป ราคา และวิลล่าที่จองได้`)
+    : T('8 villa types, 39 villas. Choose dates to see live availability and the price for your client.','8 типов, 39 вилл. Укажите даты — увидите наличие и цену для клиента.','8 ประเภท 39 วิลล่า เลือกวันที่เพื่อดูห้องว่างและราคาสำหรับลูกค้า');
+  $('#grid').innerHTML = list.map(({v, s}) => {
+    const pr = s.r && !s.r.err ? `THB ${fmt(s.r.price)} <small>· ${nightsW(s.r.nights,L)}</small>` : `<small>${T('from','от','เริ่ม')}</small> THB ${fmt(fromNight(v))}<small>${T('/night','/ночь','/คืน')}</small>`;
+    const av = !hasDates() ? ''
+      : s.sold ? `<span class="av no">${T('Sold out','Мест нет','เต็ม')}${s.near && s.near.length ? ` · ${T('nearest','ближайшие','ใกล้สุด')} ${fshort(s.near[0],L)} – ${fshort(s.near[0]+nightsN()*DAY,L)}` : ''}</span>`
+      : `<span class="av ok">${T(`${s.free} of ${s.us.length} available`,`${s.free} из ${s.us.length} свободно`,`ว่าง ${s.free} จาก ${s.us.length}`)}</span>`;
+    return `<article class="card ${s.sold?'sold':''}" tabindex="0" data-open="${v.id}" aria-label="${esc(v.name)}">
+      <span class="tagb">${areaR(v)} ${T('m²','м²','m²')}</span>
+      <button type="button" class="cmp" data-cmp="${v.id}" aria-pressed="${CMP.has(v.id)}" aria-label="${T('Compare','Сравнить','เปรียบเทียบ')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18M3 8h5M16 16h5"/></svg></button>
+      ${car(v.imgs, '', v.name)}
+      <div class="info"><div class="t"><h3>${esc(shortName(v))}</h3><span class="brc">${villasW(s.us.length)}</span></div><span class="pr num">${pr}</span>${av}</div>
+    </article>`; }).join('');
+  renderCmpBar();
+}
+$('#grid').addEventListener('click', e => {
+  const g = e.target.closest('[data-go]'); if(g){ e.stopPropagation(); return carGo(g); }
+  const c = e.target.closest('[data-cmp]'); if(c){ e.stopPropagation(); toggleCmp(c.dataset.cmp, c); return; }
+  const o = e.target.closest('[data-open]'); if(o) openSheet(o.dataset.open);
+});
+$('#grid').addEventListener('keydown', e => { if(e.key==='Enter'){ const o = e.target.closest('[data-open]'); if(o) openSheet(o.dataset.open); } });
+const CMP_MAX = 4;
+function toggleCmp(k, btn){ if(CMP.has(k)) CMP.delete(k); else if(CMP.size < CMP_MAX){ CMP.add(k); toast(T(`Added to compare · ${CMP.size}`,`Добавлено к сравнению · ${CMP.size}`,`เพิ่มในการเปรียบเทียบ · ${CMP.size}`)); } else toast(T(`Compare up to ${CMP_MAX}`,`Не больше ${CMP_MAX} для сравнения`,`เปรียบเทียบได้สูงสุด ${CMP_MAX}`));
+  if(btn) btn.setAttribute('aria-pressed', CMP.has(k)); renderCmpBar(); }
+function renderCmpBar(){ const b = $('#cbar'); b.hidden = CMP.size < 1;
+  b.innerHTML = `<span>${CMP.size} / ${CMP_MAX}</span><button type="button" class="btn" id="cmpGo" ${CMP.size<2?'disabled':''}>${T('Compare','Сравнить','เปรียบเทียบ')}</button><button type="button" class="x" id="cmpX">${T('Clear','Сбросить','ล้าง')}</button>`; }
+document.addEventListener('click', e => {
+  if(e.target.id==='cmpX'){ CMP.clear(); renderGrid(); }
+  if(e.target.id==='cmpGo') openCompare();
+  if(e.target.id==='termsBtn') openTerms();
+});
+
+// ---------- sheet (bottom on phones, centred on desktop; closes by swipe, outside click or Esc) ----------
+const SH = {id:'', unit:'', mode:'villa', open:false};
+let shEl = null;
+function ensureSheet(){
+  if(shEl) return shEl;
+  shEl = document.createElement('div'); shEl.className = 'sh'; shEl.hidden = true;
+  shEl.innerHTML = '<div class="pn" role="dialog" aria-modal="true"><div class="grab" aria-hidden="true"><i></i></div><div class="sc"></div></div>';
+  document.body.appendChild(shEl);
+  const pn = shEl.querySelector('.pn');
+  shEl.addEventListener('click', e => { if(e.target === shEl) closeSheet(); });
+  // swipe down to close: from the grab bar, or anywhere when the panel is scrolled to the top
+  let y0 = null, x0 = 0, dy = 0, lock = '';
+  pn.addEventListener('touchstart', e => { if(pn.scrollTop > 2 && !e.target.closest('.grab')){ y0 = null; return; } y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; lock = ''; }, {passive:true});
+  pn.addEventListener('touchmove', e => { if(y0===null) return; const y = e.touches[0].clientY - y0, x = e.touches[0].clientX - x0;
+    if(!lock){ if(Math.abs(x) > 8 || Math.abs(y) > 8) lock = Math.abs(y) > Math.abs(x) && y > 0 ? 'y' : 'n'; }
+    if(lock!=='y') return; dy = Math.max(0, y); pn.style.transition = 'none'; pn.style.transform = `translateY(${dy}px)`; if(e.cancelable) e.preventDefault(); }, {passive:false});
+  pn.addEventListener('touchend', () => { if(lock==='y'){ pn.style.transition = ''; if(dy > 110) closeSheet(); else pn.style.transform = ''; } y0 = null; lock = ''; });
+  document.addEventListener('keydown', e => { if(e.key==='Escape' && SH.open && !LB.open) closeSheet(); });
+  pn.addEventListener('click', onSheetClick);
+  pn.addEventListener('change', onSheetChange);
+  pn.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('[data-unit]')) e.target.click(); });
+  pn.addEventListener('click', e => { const i = e.target.closest('.dates2 input'); if(i){ try { i.showPicker(); } catch(_){} } });
+  return shEl;
+}
+function showSheet(){ const el = ensureSheet(), pn = el.querySelector('.pn'); pn.style.transform = ''; el.hidden = false; document.documentElement.style.overflow = 'hidden'; SH.open = true; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('on'))); pn.scrollTop = 0; }
+function closeSheet(){ if(!shEl) return; shEl.classList.remove('on'); const pn = shEl.querySelector('.pn'); pn.style.transform = ''; SH.open = false; document.documentElement.style.overflow = '';
+  setTimeout(() => { if(!SH.open){ shEl.hidden = true; SH.id = ''; SH.unit = ''; } }, 330); }
+function openSheet(id){ SH.id = id; SH.unit = ''; SH.mode = 'villa'; SH.more = false; renderSheet(); showSheet(); }
+
+function priceBox(v, unit){
+  const r = stayPrice(v, unit);
+  if(!r || r.err){
+    return `<div class="box"><span class="lbl">${T('Prices','Цены','ราคา')}</span>
+      <div class="range"><div><b class="num">THB ${fmt(Math.min(...v.d))}–${fmt(Math.max(...v.d))}</b><span>${T('per night, by season','за ночь, по сезонам','ต่อคืน ตามฤดูกาล')}</span></div><div><b class="num">THB ${fmt(minMonth(v))}–${fmt(Math.max(...v.m.slice(0,3)))}</b><span>${T('per month, 30+ nights','в месяц, от 30 ночей','ต่อเดือน 30 คืนขึ้นไป')}</span></div></div>
+      <span class="lbl" style="margin-top:4px">${T('Your dates','Даты клиента','วันที่ของลูกค้า')}</span>${dateInputs()}</div>`;
+  }
+  const pm = perMonth(r), per = r.kind==='daily' ? `≈ THB ${fmt(r.price / r.nights)} ${T('per night','за ночь','ต่อคืน')}` : pm ? perMonthTxt(r, L) : '';
+  return `<div class="box"><span class="lbl">${T('Price for your client','Цена для клиента','ราคาสำหรับลูกค้า')}</span>
+    <div class="tot"><b class="num">THB ${fmt(r.price)}</b><span>${fshort(r.ci,L)} – ${fshort(r.co,L)} · ${nightsW(r.nights,L)}${per ? '<br>' + per : ''}</span></div>
+    ${(r.warn||[]).map(w => `<div class="warn">${warnTxt(w)}</div>`).join('')}
+    ${dateInputs()}
+    <details class="pay"><summary>${T('Payment, cancellation and service','Оплата, отмена и сервис','การชำระเงิน การยกเลิก และบริการ')}</summary><ul>${r.payment[L].map(x => `<li>${esc(x)}</li>`).join('')}</ul><ul>${svcList(svcKind(r), L).map(x => `<li>${esc(x)}</li>`).join('')}</ul></details></div>`;
+}
+const dLab = t => isNaN(t) ? `<b class="ph">${T('Add date','Дата','เลือกวัน')}</b>` : `<b>${new Date(t).toLocaleDateString(loc(L), {weekday:'short', day:'numeric', month:'short', timeZone:'UTC'})}</b>`;
+const dateInputs = () => `<div class="dates2"><label>${T('Check-in','Заезд','เช็กอิน')}${dLab(CI)}<input type="date" data-d="in" min="${isoD(TODAY)}" value="${isNaN(CI)?'':isoD(CI)}"></label><label>${T('Check-out','Выезд','เช็กเอาต์')}${dLab(CO)}<input type="date" data-d="out" min="${isoD((isNaN(CI)?TODAY:CI)+DAY)}" value="${isNaN(CO)?'':isoD(CO)}"></label></div>`;
+
+function unitStatus(u){ if(!hasDates()) return null; return unitFree(u, CI, CO); }
+function renderSheet(){
+  if(!SH.id && SH.mode==='villa') return;
+  const sc = ensureSheet().querySelector('.sc');
+  if(SH.mode==='compare'){ sc.innerHTML = compareHTML(); return; }
+  if(SH.mode==='terms'){ sc.innerHTML = termsHTML(); return; }
+  if(SH.mode==='filters'){ sc.innerHTML = filtersHTML(); return; }
+  const v = villaById(SH.id), cd = CATDOC[v.id] || {}, us = unitsOf(v.id), d = (cd[L] || v[L] || ''), short = descShort(v, L);
+  const fr = hasDates() ? freeUnits(v.id, CI, CO) : us;
+  const units = us.slice().sort((a,b) => hasDates() ? (unitFree(b,CI,CO) - unitFree(a,CI,CO)) : 0);
+  const chips = [bedrooms(v.br), `${areaR(v)} ${T('m²','м²','m²')}`, T('Private pool','Свой бассейн','สระส่วนตัว'), viewTxt(v, L), T('Full kitchen','Полноценная кухня','ครัวครบชุด'), T('Pets welcome','Можно с питомцами','รับสัตว์เลี้ยง')];
+  sc.innerHTML = `${car(v.imgs, 'gal', v.name)}
+  <div class="sb">
+    <div><h2>${esc(cd.t ? cd.t[L] : v.name)}</h2><p class="sub2">${esc(v.name)} · ${villasW(us.length)}</p></div>
+    <div class="chips">${chips.map(c => `<span>${esc(c)}</span>`).join('')}</div>
+    <div class="desc" id="desc" style="max-height:${SH.more ? 'none' : '4.9em'}">${esc(SH.more ? d : short)}</div>
+    ${d.length > short.length + 10 ? `<button type="button" class="more-l" data-more>${SH.more ? T('Show less','Свернуть','ย่อ') : T('See more','Подробнее','ดูเพิ่มเติม')}</button>` : ''}
+    ${priceBox(v, SH.unit)}
+    <div class="uh2"><h3>${T('Villas','Виллы','วิลล่า')}</h3><span class="${hasDates() ? (fr.length ? 'av ok' : 'av no') : ''}" style="color:${hasDates() ? (fr.length ? 'var(--ok)' : 'var(--no)') : 'var(--muted)'}">${hasDates() ? (fr.length ? T(`${fr.length} of ${us.length} available`,`${fr.length} из ${us.length} свободно`,`ว่าง ${fr.length} จาก ${us.length}`) : T('Sold out for these dates','На эти даты мест нет','เต็มในวันที่เลือก')) : T('Choose dates to see which are free','Укажите даты, чтобы увидеть свободные','เลือกวันที่เพื่อดูวิลล่าที่ว่าง')}</span></div>
+    <div class="urow">${units.map(u => { const ok = unitStatus(u), x = UNITS[u] || {};
+      return `<div role="button" tabindex="0" class="unit ${u===SH.unit?'on':''} ${ok===false?'bk':''}" data-unit="${u}"><button type="button" class="cmp" data-cmpu="u:${u}" aria-pressed="${CMP.has('u:'+u)}" aria-label="${T('Compare','Сравнить','เปรียบเทียบ')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3v18M16 3v18M3 8h5M16 16h5"/></svg></button>${car(unitImgs(u).slice(0,6), '', u)}<div class="ui"><b>${T('Villa','Вилла','วิลล่า')} ${u}</b><small>${x.tot ? m2r(x.tot) + ' ' + T('m²','м²','m²') : ''}</small>${ok===null ? '' : `<span class="st ${ok?'ok':'no'}">${ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')}</span>`}</div></div>`; }).join('')}</div>
+    ${!fr.length && hasDates() ? nearHTML(v) : ''}
+    <div id="uopen">${SH.unit ? unitOpenHTML(v, SH.unit) : ''}</div>
+    ${SH.send ? sendHTML(v) : ''}
+  </div>`;
+}
+function nearHTML(v){ const n = nightsN(), near = nearDates(v.id, CI, n, TODAY);
+  return near.length ? `<div class="box"><span class="lbl">${T(`Nearest free dates for ${nightsW(n,'en')}`,`Ближайшие свободные даты на ${nightsW(n,'ru')}`,`วันที่ว่างใกล้สุด ${nightsW(n,'th')}`)}</span><div class="dates2">${near.map(x => `<button type="button" class="btn small" data-near="${x}">${fshort(x,L)} – ${fshort(x+n*DAY,L)}</button>`).join('')}</div></div>` : ''; }
+function unitOpenHTML(v, u){
+  const x = UNITS[u] || {}, ok = unitStatus(u), r = stayPrice(v, u), note = photoNote(u, L);
+  const canBook = hasDates() && ok && r && !r.err;
+  return `<div class="uopen">${car(unitImgs(u), '', u)}<div class="ub">
+    <div class="uh"><h3>${T('Villa','Вилла','วิลล่า')} ${u}</h3>${ok===null ? '' : `<span style="color:${ok?'var(--ok)':'var(--no)'}">${ok ? T('Available for your dates','Свободна на ваши даты','ว่างในวันที่เลือก') : T('Booked on some of these nights','Занята в часть этих ночей','ไม่ว่างบางคืน')}</span>`}</div>
+    ${x.in ? `<div class="areas"><div><span>${T('Indoor','Внутри','ในร่ม')}</span><b class="num">${m2r(x.in)} ${T('m²','м²','m²')}</b></div><div><span>${T('Outdoor','Снаружи','กลางแจ้ง')}</span><b class="num">${m2r(x.ex)} ${T('m²','м²','m²')}</b></div><div><span>${T('Total','Всего','รวม')}</span><b class="num">${m2r(x.tot)} ${T('m²','м²','m²')}</b></div></div>` : ''}
+    ${note ? `<p class="note">📷 ${esc(note)}</p>` : ''}
+    ${canBook ? `<div class="tot"><b class="num">THB ${fmt(r.price)}</b><span>${nightsW(r.nights,L)}</span></div>` : ''}
+    ${!hasDates() ? `<p class="note">${T('Choose dates above to book this villa.','Укажите даты выше, чтобы забронировать эту виллу.','เลือกวันที่ด้านบนเพื่อจองวิลล่านี้')}</p>` : ''}
+    <div class="acts"><a class="btn primary ${canBook?'':'dis'}" ${canBook ? `href="${bookLink(v, u, r)}" target="_blank" rel="noopener"` : 'aria-disabled="true" style="opacity:.45;pointer-events:none"'}>${T('Request booking','Запросить бронь','ขอจอง')}</a>
+    <button type="button" class="btn" data-send ${canBook?'':'disabled'}>${T('Send to client','Отправить клиенту','ส่งให้ลูกค้า')}</button></div>
+  </div></div>`;
+}
+function agent(){ return store.get('lt-new-agent', {n:'', co:'', p:''}); }
+function bookLink(v, u, r){
+  const a = agent();
+  const t = T(`Hello! Booking request${a.n ? ` from ${a.n}${a.co ? ' (' + a.co + ')' : ''}` : ''}:\n${v.name} · villa ${u}\n${fdate(r.ci,'en')} – ${fdate(r.co,'en')} · ${nightsW(r.nights,'en')} · ${guestsW(GU,'en')}\nClient price: THB ${fmt(r.price)}\nPlease confirm availability and send payment details.`,
+    `Здравствуйте! Запрос на бронирование${a.n ? ` от ${a.n}${a.co ? ' (' + a.co + ')' : ''}` : ''}:\n${v.name} · вилла ${u}\n${fdate(r.ci,'ru')} – ${fdate(r.co,'ru')} · ${nightsW(r.nights,'ru')} · ${guestsW(GU,'ru')}\nЦена для клиента: THB ${fmt(r.price)}\nПодтвердите, пожалуйста, наличие и пришлите реквизиты.`,
+    `สวัสดีครับ/ค่ะ ขอจอง${a.n ? ` จาก ${a.n}` : ''}:\n${v.name} · วิลล่า ${u}\n${fdate(r.ci,'th')} – ${fdate(r.co,'th')} · ${nightsW(r.nights,'th')} · ${guestsW(GU,'th')}\nราคาลูกค้า: THB ${fmt(r.price)}\nกรุณายืนยันห้องว่างและส่งรายละเอียดการชำระเงิน`);
+  return `https://wa.me/${L==='th' ? '66961659119' : RES_WA}?text=${encodeURIComponent(t)}`;
+}
+function offerLink(v, u){
+  const a = agent(), d = new Date(TODAY), no = `LT-${isoD(TODAY).slice(2).replace(/-/g,'')}-${Math.random().toString(36).slice(2,6).toUpperCase()}`;
+  const o = {n: no, L, c: '', d: isoD(TODAY), u: isoD(TODAY + 7*DAY), a: {n: a.n || '', co: a.co || '', p: a.p || '', tg: ''}, note: '', inc: 'bpvm',
+    x: [{v: v.id, i: isoD(CI), o: isoD(CO), l: 0, g: GU, s: 0, a: 1, u, b: 0}]};
+  return OFFER_BASE + '#' + encodeOffer(o);
+}
+function sendHTML(v){
+  const a = agent(), u = SH.unit, r = stayPrice(v, u); if(!r || r.err) return '';
+  const url = offerLink(v, u);
+  const txt = T(`${v.name}, Layantara Villa Resort (Layan, Phuket)\n${fshort(r.ci,'en')} – ${fdate(r.co,'en')} · ${nightsW(r.nights,'en')}\nTHB ${fmt(r.price)}\nPhotos, details and booking:`,
+    `${v.name}, Layantara Villa Resort (Лаян, Пхукет)\n${fshort(r.ci,'ru')} – ${fdate(r.co,'ru')} · ${nightsW(r.nights,'ru')}\nTHB ${fmt(r.price)}\nФото, детали и бронирование:`,
+    `${v.name}, Layantara Villa Resort (ลายัน ภูเก็ต)\n${fshort(r.ci,'th')} – ${fdate(r.co,'th')} · ${nightsW(r.nights,'th')}\nTHB ${fmt(r.price)}\nรูป รายละเอียด และการจอง:`);
+  SH.url = url; SH.txt = txt;
+  return `<div class="box send" id="sendBox"><span class="lbl">${T('Send to your client','Отправить клиенту','ส่งให้ลูกค้า')}</span>
+    <p class="note">${T('The client page shows the villa, photos, price and terms, with your name and WhatsApp. No Layantara contacts.','На странице клиента — вилла, фото, цена и условия, с вашим именем и WhatsApp. Контактов Layantara там нет.','หน้าลูกค้าแสดงวิลล่า รูป ราคา และเงื่อนไข พร้อมชื่อและ WhatsApp ของคุณ ไม่มีช่องทางติดต่อของ Layantara')}</p>
+    <div class="f"><input data-ag="n" placeholder="${T('Your name','Ваше имя','ชื่อของคุณ')}" value="${esc(a.n)}"><input data-ag="p" inputmode="tel" placeholder="${T('Your WhatsApp','Ваш WhatsApp','WhatsApp ของคุณ')}" value="${esc(a.p)}"></div>
+    <input data-ag="co" placeholder="${T('Agency (optional)','Агентство (необязательно)','บริษัท (ไม่บังคับ)')}" value="${esc(a.co)}">
+    <div class="link">${esc(url.slice(0, 90))}…</div>
+    <div class="row"><a class="btn wa" href="https://wa.me/?text=${encodeURIComponent(txt + '\n' + url)}" target="_blank" rel="noopener">WhatsApp</a><a class="btn" href="https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(txt)}" target="_blank" rel="noopener">Telegram</a><button type="button" class="btn" data-copy>${T('Copy link','Скопировать','คัดลอก')}</button><a class="btn" href="${url}" target="_blank" rel="noopener">${T('Preview','Открыть','ดูตัวอย่าง')}</a><button type="button" class="btn" data-photos>${T('Save photos','Сохранить фото','บันทึกรูป')}</button></div></div>`;
+}
+async function savePhotos(u){
+  const srcs = unitImgs(u).slice(0, 10), files = [];
+  for(const [i,s] of srcs.entries()){ try { const b = await (await fetch(s)).blob(); files.push(new File([b], `layantara-${u}-${i+1}.jpg`, {type: b.type || 'image/jpeg'})); } catch(e){} }
+  try { if(files.length && navigator.canShare && navigator.canShare({files})){ await navigator.share({files}); return; } } catch(e){ if(e && e.name==='AbortError') return; }
+  for(const f of files){ const a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); await new Promise(r => setTimeout(r, 300)); }
+}
+function onSheetClick(e){
+  if(SH.mode==='filters'){
+    const b = e.target.closest('[data-br]'); if(b){ BR = +b.dataset.br; syncBar(); renderGrid(); renderSheet(); return; }
+    const g = e.target.closest('[data-g]'); if(g){ GU = Math.min(12, Math.max(1, GU + +g.dataset.g)); syncBar(); renderSheet(); return; }
+    if(e.target.closest('[data-fclr]')){ BR = 0; GU = 4; CI = CO = NaN; syncBar(); renderGrid(); renderSheet(); return; }
+    if(e.target.closest('[data-fok]')){ closeSheet(); setTimeout(() => $('#villas').scrollIntoView({behavior:'smooth'}), 150); return; }
+  }
+  const g = e.target.closest('[data-go]'); if(g){ e.stopPropagation(); return carGo(g); }
+  if(e.target.closest('[data-more]')){ SH.more = !SH.more; const d = $('#desc'), v = villaById(SH.id), full = (CATDOC[v.id]||{})[L] || v[L];
+    if(SH.more){ d.style.maxHeight = d.scrollHeight + 'px'; d.textContent = full; requestAnimationFrame(() => d.style.maxHeight = d.scrollHeight + 'px'); e.target.textContent = T('Show less','Свернуть','ย่อ'); }
+    else { d.style.maxHeight = '4.9em'; setTimeout(() => d.textContent = descShort(v, L), 300); e.target.textContent = T('See more','Подробнее','ดูเพิ่มเติม'); } return; }
+  const cu = e.target.closest('[data-cmpu]'); if(cu){ e.stopPropagation(); toggleCmp(cu.dataset.cmpu, cu); return; }
+  const im = e.target.closest('.cr-t img'); if(im && !e.target.closest('.unit')){ openLB(im); return; }
+  const un = e.target.closest('[data-unit]'); if(un){ SH.unit = SH.unit===un.dataset.unit ? '' : un.dataset.unit; SH.send = false; renderSheet(); const o = $('#uopen'); if(o && SH.unit) setTimeout(() => o.scrollIntoView({behavior:'smooth', block:'start'}), 60); return; }
+  const nr = e.target.closest('[data-near]'); if(nr){ const n = nightsN(); CI = +nr.dataset.near; CO = CI + n*DAY; syncBar(); renderGrid(); renderSheet(); return; }
+  if(e.target.closest('[data-send]')){ SH.send = true; renderSheet(); setTimeout(() => { const b = $('#sendBox'); if(b) b.scrollIntoView({behavior:'smooth', block:'center'}); }, 60); return; }
+  if(e.target.closest('[data-copy]')){ const u = SH.txt + '\n' + SH.url; (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(T('Copied','Скопировано','คัดลอกแล้ว')), () => window.prompt('', u)); return; }
+  if(e.target.closest('[data-photos]')){ savePhotos(SH.unit); return; }
+  const co = e.target.closest('[data-cmpopen]'); if(co){ openSheet(co.dataset.cmpopen); if(co.dataset.u){ SH.unit = co.dataset.u; renderSheet(); setTimeout(() => { const o = $('#uopen'); if(o) o.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); } return; }
+  const crm = e.target.closest('[data-cmprm]'); if(crm){ CMP.delete(crm.dataset.cmprm); renderGrid(); if(CMP.size) renderSheet(); else closeSheet(); return; }
+}
+function onSheetChange(e){
+  const d = e.target.closest('[data-d]'); if(d){ $('#dIn').value = d.dataset.d==='in' ? d.value : $('#dIn').value || d.value; if(d.dataset.d==='out') $('#dOut').value = d.value; readBar(); return; }
+  const ag = e.target.closest('[data-ag]'); if(ag){ const a = agent(); a[ag.dataset.ag] = ag.value.trim(); store.set('lt-new-agent', a); const y = ensureSheet().querySelector('.pn').scrollTop; renderSheet(); ensureSheet().querySelector('.pn').scrollTop = y; }
+}
+
+// ---------- full-screen photos: same order as the carousel, opens on the tapped photo ----------
+const LB = {open:false, src:null};
+function openLB(img){
+  const tr0 = img.parentNode, list = [...tr0.children], srcs = list.map(x => x.getAttribute('src')), i = list.indexOf(img);
+  let lb = $('#lb');
+  if(!lb){ lb = document.createElement('div'); lb.id = 'lb'; lb.hidden = true; document.body.appendChild(lb);
+    lb.addEventListener('click', e => { const b = e.target.closest('[data-lb]'); if(b){ const t = lb.querySelector('.lb-t'), n = t.children.length, j = Math.round(t.scrollLeft / t.clientWidth); t.scrollTo({left: ((j + +b.dataset.lb + n) % n) * t.clientWidth, behavior:'smooth'}); return; } closeLB(); });
+    lb.addEventListener('scroll', e => { if(e.target.classList && e.target.classList.contains('lb-t')) lbCount(); }, true);
+    let y0 = null, x0 = 0, dy = 0, lock = '';
+    lb.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; lock = ''; }, {passive:true});
+    lb.addEventListener('touchmove', e => { if(y0===null) return; const y = e.touches[0].clientY - y0, x = e.touches[0].clientX - x0;
+      if(!lock && (Math.abs(x) > 8 || Math.abs(y) > 8)) lock = Math.abs(y) > Math.abs(x) && y > 0 ? 'y' : 'n';
+      if(lock!=='y') return; dy = y; const t = lb.querySelector('.lb-t'); t.style.transform = `translateY(${dy}px)`; lb.style.background = `rgba(0,0,0,${Math.max(.3, 1 - dy/400)})`; if(e.cancelable) e.preventDefault(); }, {passive:false});
+    lb.addEventListener('touchend', () => { const t = lb.querySelector('.lb-t'); if(lock==='y' && dy > 100){ closeLB(); } else if(t){ t.style.transform = ''; lb.style.background = ''; } y0 = null; lock = ''; });
+    document.addEventListener('keydown', e => { if(!LB.open) return; if(e.key==='Escape') closeLB(); if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ const b = lb.querySelector(`[data-lb="${e.key==='ArrowRight'?1:-1}"]`); if(b) b.click(); } });
+  }
+  LB.src = tr0;
+  lb.innerHTML = `<div class="lb-t">${srcs.map(s => `<img src="${s}" alt="">`).join('')}</div><span class="lb-n"></span>${srcs.length > 1 ? '<button type="button" class="lb-b p" data-lb="-1" aria-label="Previous">‹</button><button type="button" class="lb-b n" data-lb="1" aria-label="Next">›</button>' : ''}`;
+  lb.style.background = ''; lb.hidden = false; LB.open = true;
+  const t = lb.querySelector('.lb-t'); requestAnimationFrame(() => { t.scrollLeft = i * t.clientWidth; lbCount(); lb.classList.add('on'); });
+}
+function lbCount(){ const lb = $('#lb'), t = lb.querySelector('.lb-t'); if(!t) return; const j = Math.round(t.scrollLeft / t.clientWidth); lb.querySelector('.lb-n').textContent = `${j+1} / ${t.children.length}`; }
+function closeLB(){ const lb = $('#lb'); if(!lb || !LB.open) return; const t = lb.querySelector('.lb-t'), j = t ? Math.round(t.scrollLeft / t.clientWidth) : 0;
+  if(LB.src) LB.src.scrollLeft = j * LB.src.clientWidth;   // the carousel stays on the photo seen last
+  lb.classList.remove('on'); LB.open = false; setTimeout(() => { if(!LB.open){ lb.hidden = true; lb.innerHTML = ''; } }, 200); }
+
+// ---------- compare and terms ----------
+function openCompare(){ SH.mode = 'compare'; SH.id = ''; renderSheet(); showSheet(); }
+function compareHTML(){
+  const it = [...CMP].map(k => { if(k.startsWith('u:')){ const u = k.slice(2), x = UNITS[u]; return x ? {k, u, v: villaById(x.c), x} : null; } const v = villaById(k); return v ? {k, v} : null; }).filter(Boolean);
+  const row = (h, f) => `<tr><th>${h}</th>${it.map(o => `<td>${f(o)}</td>`).join('')}</tr>`;
+  const area = o => o.u ? `${m2r(o.x.tot)} ${T('m²','м²','m²')}<br><small class="note">${m2r(o.x.in)} + ${m2r(o.x.ex)}</small>` : `${areaR(o.v)} ${T('m²','м²','m²')}`;
+  const dated = o => { const r = stayPrice(o.v, o.u); if(!r || r.err) return '—';
+    const ok = o.u ? unitFree(o.u, CI, CO) : freeUnits(o.v.id, CI, CO).length;
+    const st = o.u ? (ok ? T('Available','Свободна','ว่าง') : T('Booked','Занята','ไม่ว่าง')) : (ok ? T(`${ok} available`,`свободно ${ok}`,`ว่าง ${ok}`) : T('Sold out','Мест нет','เต็ม'));
+    return `<b class="num">THB ${fmt(r.price)}</b><br><span style="color:${ok?'var(--ok)':'var(--no)'};font-weight:700;font-size:.82rem">${st}</span>`; };
+  return `<div class="sb"><h2>${T('Compare','Сравнение','เปรียบเทียบ')}</h2>${it.length < 2 ? `<p class="note">${T('Add one more villa to compare.','Добавьте ещё одну виллу для сравнения.','เพิ่มวิลล่าอีกหนึ่งหลังเพื่อเปรียบเทียบ')}</p>` : ''}<div class="ctab"><table>
+    ${row('', o => `<img src="${o.u ? (unitImgs(o.u)[0] || o.v.img) : o.v.img}" alt=""><div style="margin-top:6px;font-weight:700">${o.u ? `${T('Villa','Вилла','วิลล่า')} ${o.u}` : esc(shortName(o.v))}</div>${o.u ? `<small class="note">${esc(shortName(o.v))}</small>` : ''}`)}
+    ${row(T('Bedrooms','Спальни','ห้องนอน'), o => o.v.br)}
+    ${row(T('Area','Площадь','พื้นที่'), area)}
+    ${row(T('View','Вид','วิว'), o => viewTxt(o.v, L))}
+    ${hasDates() ? row(`${fshort(CI,L)} – ${fshort(CO,L)}`, dated) : ''}
+    ${row(T('Per night','За ночь','ต่อคืน'), o => `THB ${fmt(Math.min(...o.v.d))}–${fmt(Math.max(...o.v.d))}`)}
+    ${row(T('Per month','В месяц','ต่อเดือน'), o => `THB ${fmt(minMonth(o.v))}–${fmt(Math.max(...o.v.m.slice(0,3)))}`)}
+    ${row('', o => `<div style="display:grid;gap:6px"><button type="button" class="btn small" data-cmpopen="${o.v.id}" data-u="${o.u || ''}">${T('Open','Открыть','เปิด')}</button><button type="button" class="btn small" data-cmprm="${o.k}">${T('Remove','Убрать','ลบ')}</button></div>`)}
+  </table></div></div>`;
+}
+function filtersHTML(){
+  const nn = VILLAS.filter(v => (!BR || v.br===BR) && (!hasDates() || freeUnits(v.id, CI, CO).length)).length;
+  const ap = [];
+  if(hasDates()) ap.push(`<b>${fshort(CI,L)} – ${fshort(CO,L)}</b> · ${nightsW(nightsN(),L)}`);
+  if(BR) ap.push(bedrooms(BR));
+  ap.push(guestsW(GU,L));
+  return `<div class="sb"><h2>${T('Filters','Фильтры','ตัวกรอง')}</h2>
+    <div class="fsum"><span>${ap.join(' · ')}</span>${AVAIL.asOf ? `<span>${T(`Availability as of ${asOf()}`,`Наличие на ${asOf()}`,`ห้องว่าง ณ ${asOf()}`)}</span>` : ''}</div>
+    <div class="box">
+      <div class="frow"><b>${T('Bedrooms','Спальни','ห้องนอน')}</b><div class="seg">${[[0,T('Any','Все','ทั้งหมด')],[2,'2'],[3,'3']].map(([k,n]) => `<button type="button" data-br="${k}" aria-pressed="${BR===k}">${n}</button>`).join('')}</div></div>
+      <div class="frow"><b>${T('Guests','Гости','ผู้เข้าพัก')}</b><div class="stepper"><button type="button" data-g="-1">−</button><b class="num">${GU}</b><button type="button" data-g="1">+</button></div></div>
+      ${dateInputs()}
+    </div>
+    <div class="factions"><button type="button" class="btn" data-fclr>${T('Clear','Сбросить','ล้าง')}</button><button type="button" class="btn primary" data-fok>${T(`Show ${nn} villa types`,`Показать: ${nn}`,`แสดง ${nn} ประเภท`)}</button></div></div>`;
+}
+function openTerms(){ SH.mode = 'terms'; SH.id = ''; renderSheet(); showSheet(); }
+function termsHTML(){
+  const li = a => `<ul>${a.map(x => `<li>${x}</li>`).join('')}</ul>`;
+  return `<div class="sb terms"><h2>${T('Terms and conditions','Условия бронирования','เงื่อนไขการจอง')}</h2>
+  <h3>${T('Seasons (nightly)','Сезоны (посуточно)','ฤดูกาล (รายวัน)')}</h3>${li(DS.map(s => `${s[L==='ru'?'cru':L==='th'?'cth':'cen']}: ${s[L==='ru'?'dru':L==='th'?'dth':'den']}`))}
+  <h3>${T('Seasons (monthly, 30+ nights)','Сезоны (помесячно, от 30 ночей)','ฤดูกาล (รายเดือน)')}</h3>${li(MS.map(s => `${s[L==='ru'?'cru':L==='th'?'cth':'cen']}: ${s[L==='ru'?'dru':L==='th'?'dth':'den']}`))}
+  <h3>${T('Payment and cancellation','Оплата и отмена','การชำระเงินและการยกเลิก')}</h3>${li([
+    T('Green season only: 50% to confirm, balance at check-in; free cancellation up to 14 days before arrival','Только зелёный сезон: 50% для подтверждения, остаток при заезде; бесплатная отмена за 14 дней','กรีนซีซั่น: ชำระ 50% ยกเลิกฟรีก่อน 14 วัน'),
+    T('Shoulder or high nights: 50% to confirm, non-refundable','Межсезонье или высокий сезон: 50% для подтверждения, без возврата','ชอลเดอร์/ไฮซีซั่น: ชำระ 50% ไม่คืนเงิน'),
+    T('Any peak or festive night (17 Dec–10 Jan): 100% to confirm, non-refundable, no date changes','Любая пиковая или праздничная ночь (17 дек – 10 янв): 100%, без возврата и изменения дат','ช่วงพีค/เทศกาล: ชำระ 100% ไม่คืนเงิน'),
+    T('30–89 nights: 50% to reserve (non-refundable), balance before arrival','30–89 ночей: 50% для брони (без возврата), остаток до заезда','30–89 คืน: ชำระ 50% (ไม่คืนเงิน)'),
+    T('3 months and more: first month to reserve, then monthly 7 days ahead; Dec–Feb non-refundable once paid','От 3 месяцев: первый месяц для брони, далее помесячно за 7 дней; дек–фев без возврата','3 เดือนขึ้นไป: ชำระเดือนแรก จากนั้นรายเดือน')])}
+  <h3>${T('Deposits and stay','Залоги и проживание','เงินประกันและการเข้าพัก')}</h3>${li([
+    T('Security deposit: THB 3,000 nightly stays · THB 35,000 monthly · one month from 6 months · two months for a 12-month lease','Залог: THB 3,000 посуточно · THB 35,000 помесячно · месяц от 6 месяцев · два месяца при аренде на год','เงินประกัน: 3,000 รายวัน · 35,000 รายเดือน'),
+    T('Pets welcome: +THB 10,000 refundable deposit','С питомцем: +THB 10,000 к залогу','สัตว์เลี้ยง: +10,000'),
+    T('Extra bed THB 1,000 per night','Доп. кровать THB 1,000 за ночь','เตียงเสริม 1,000 ต่อคืน'),
+    T('Check-in from 15:00, check-out by 12:00','Заезд с 15:00, выезд до 12:00','เช็กอิน 15:00 เช็กเอาต์ 12:00'),
+    T('Minimum stay: high season 5 nights, peak 5 nights, festive 3 nights','Минимум: высокий сезон 5 ночей, пик 5, праздники 3','ขั้นต่ำ: ไฮ 5 คืน พีค 5 คืน เทศกาล 3 คืน'),
+    T('Monthly stays: electricity THB 8/unit, water THB 50/unit','Помесячно: электричество 8 THB/ед., вода 50 THB/ед.','รายเดือน: ไฟ 8 น้ำ 50 บาท/หน่วย')])}
+  <p class="note">${DISCL.agent[L]}</p></div>`;
+}
+
+// ---------- header, language, film ----------
+const hd = $('#hd'); const onScroll = () => hd.classList.toggle('solid', window.scrollY > window.innerHeight * 0.6); window.addEventListener('scroll', onScroll, {passive:true}); onScroll();
+$('#langBtn').addEventListener('click', e => { e.stopPropagation(); const m = $('#langMenu'); m.hidden = !m.hidden; $('#langBtn').setAttribute('aria-expanded', !m.hidden); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-lang]'); if(b){ L = b.dataset.lang; renderAll(); } if(!e.target.closest('#lang')) $('#langMenu').hidden = true; });
+$('#hWatch').addEventListener('click', () => { const d = $('#film'), v = d.querySelector('video'); d.showModal(); v.currentTime = 0; v.play().catch(() => {}); });
+$('#film').addEventListener('click', e => { if(e.target === $('#film')){ $('#film').querySelector('video').pause(); $('#film').close(); } });
+$('#film').addEventListener('close', () => $('#film').querySelector('video').pause());
+{ const hv = $('#heroVid'); hv.addEventListener('loadedmetadata', () => { try { hv.currentTime = 6; } catch(e){} }); hv.addEventListener('timeupdate', () => { if(hv.currentTime > 52) hv.currentTime = 6; });
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){ hv.removeAttribute('autoplay'); hv.pause(); } }
+function renderAll(){ renderStatic(); syncBar(); renderGrid(); if(SH.open) renderSheet(); }
+renderAll();
+})();
+</script>

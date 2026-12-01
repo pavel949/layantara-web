@@ -1,1 +1,10 @@
 layantara-site.zip
+# never commit: guest data, pipeline state, built Sales desk
+avail_int.json
+sales.html
+*.xlsx
+booking_seen.json
+manual_blocks.json
+photos_manifest.json
+source/tools/rates.json
+source/tools/avail.json
