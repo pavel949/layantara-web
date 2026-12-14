@@ -40,6 +40,12 @@ for name in os.listdir(site):
     for d in ('public',):
         src, dst = site + name, repo + d + '/' + name
         (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, dst)
+# client offer pages (14 Dec 2026): source/tools/offers/*.html -> /o/<name> (kept across refreshes)
+_od = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'offers')
+if os.path.isdir(_od):
+    os.makedirs(repo + 'public/o', exist_ok=True)
+    for _n in os.listdir(_od):
+        if _n.endswith('.html'): shutil.copy2(os.path.join(_od, _n), repo + 'public/o/' + _n)
 # ---- iCal feeds for Airbnb / Booking "import calendar" (dates only, no guest data). Rebuilt on every refresh.
 # Per villa: /cal/<CAL_KEY>/<unit>.ics (busy nights). Per category: /cal/<CAL_KEY>/<cat>.ics (busy when no villa of it is free).
 import json, datetime as _dt
