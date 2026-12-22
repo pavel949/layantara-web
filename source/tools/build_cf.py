@@ -28,12 +28,29 @@ for d in ('public',):
 w = lambda path, s: open(path, 'w').write(s)
 w(repo + 'public/index.html', doc('en', open(tmp + 'offer.html').read()))
 w(repo + 'public/offer.html', doc('en', open(tmp + 'offer.html').read()))
-w(repo + 'public/agents.html', doc('en', open(tmp + 'index.html').read()))
-w(repo + 'public/agents-ru.html', doc('ru', open(tmp + 'ru.html').read()))
-w(repo + 'public/agents-th.html', doc('th', open(tmp + 'th.html').read()))
-# "New" agent desk (25 Nov 2026), built by build.py from new_body.html when present
-for src_, dst_, lg_ in (('new.html', 'agents-new.html', 'en'), ('new-ru.html', 'agents-new-ru.html', 'ru'), ('new-th.html', 'agents-new-th.html', 'th')):
-    if os.path.exists(tmp + src_): w(repo + 'public/' + dst_, doc(lg_, open(tmp + src_).read()))
+# Agent desks CLOSED (22 Dec 2026, Pavel): every /agents* link shows a page that sends agents to WhatsApp.
+WA = '66954243332'
+CLOSED = {
+ 'en': ('The agent desk is closed', 'For availability, prices and bookings, message us on WhatsApp.', 'Message on WhatsApp', 'Hello! I am an agent. Please send availability and prices for Layantara Villa Resort.'),
+ 'ru': ('Агентский кабинет закрыт', 'Доступность, цены и бронирование — напишите нам в WhatsApp.', 'Написать в WhatsApp', 'Здравствуйте! Я агент. Пришлите, пожалуйста, наличие и цены Layantara Villa Resort.'),
+ 'th': ('ปิดหน้าสำหรับเอเจนต์แล้ว', 'สอบถามห้องว่าง ราคา และการจอง กรุณาติดต่อทาง WhatsApp', 'ติดต่อทาง WhatsApp', 'สวัสดีครับ ผมเป็นเอเจนต์ ขอห้องว่างและราคาของ Layantara Villa Resort'),
+}
+def closed_page(lang):
+    import urllib.parse
+    h, p_, b, msg = CLOSED[lang]
+    url = 'https://wa.me/%s?text=%s' % (WA, urllib.parse.quote(msg))
+    return doc(lang, '<title>Layantara Villa Resort</title>\n<style>'
+      ':root{color-scheme:light}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;'
+      'background:#123D2B;color:#F6F8F5;font:17px/1.5 Manrope,system-ui,sans-serif;padding:24px;box-sizing:border-box}'
+      '.c{max-width:460px;text-align:center}h1{font:400 30px/1.25 Prata,Georgia,serif;margin:0 0 12px}'
+      'p{margin:0 0 28px;color:#D5E3DA}a.b{display:inline-block;background:#25D366;color:#0B2318;text-decoration:none;'
+      'font-weight:700;padding:14px 26px;border-radius:999px}.n{margin-top:18px;font-size:15px;color:#BFD3C7}.n a{color:#BFD3C7}'
+      '</style>\n<div class="c"><p style="letter-spacing:.14em;font-size:13px;color:#E3C98F;margin-bottom:14px">LAYANTARA VILLA RESORT</p>'
+      '<h1>%s</h1><p>%s</p><a class="b" href="%s">%s</a>'
+      '<p class="n"><a href="%s">+66 95 424 3332</a></p></div>' % (h, p_, url, b, url))
+for name_, lg_ in (('agents', 'en'), ('agents-ru', 'ru'), ('agents-th', 'th'),
+                   ('agents-new', 'en'), ('agents-new-ru', 'ru'), ('agents-new-th', 'th')):
+    w(repo + 'public/%s.html' % name_, closed_page(lg_))
 # static assets used by the pages (images, fonts, film)
 for name in os.listdir(site):
     if name.endswith('.html'): continue
