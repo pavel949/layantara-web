@@ -26,8 +26,18 @@ for d in ('public',):
     os.makedirs(p)
 # public project
 w = lambda path, s: open(path, 'w').write(s)
-w(repo + 'public/index.html', doc('en', open(tmp + 'offer.html').read()))
-w(repo + 'public/offer.html', doc('en', open(tmp + 'offer.html').read()))
+# Availability HIDDEN on the public site (22 Dec 2026, Pavel): agents must not see which villas are booked.
+# The public page keeps the villa list but no booked dates and no as-of date; availability is "on request" via WhatsApp.
+def hide_avail(html):
+    import json as _j
+    def _s(m):
+        a = _j.loads(m.group(1)); return '/*AVAIL*/' + _j.dumps({'units': a.get('units', {}), 'booked': {}, 'hidden': True}) + '/*END*/'
+    html = re.sub(r'/\*AVAIL\*/(.*?)/\*END\*/', _s, html, count=1, flags=re.S)
+    return html.replace('</style>', '.strip,.strip-head,.ust,.okc,.sold,.sold-box{display:none!important}</style>', 1)
+_off = hide_avail(open(tmp + 'offer.html').read())
+assert '"hidden": true' in _off and '"booked": {}' in _off
+w(repo + 'public/index.html', doc('en', _off))
+w(repo + 'public/offer.html', doc('en', _off))
 # Agent desks CLOSED (22 Dec 2026, Pavel): every /agents* link shows a page that sends agents to WhatsApp.
 WA = '66954243332'
 CLOSED = {

@@ -340,7 +340,7 @@ function cardHTML(r, i, rs){
     const stay = r.kind==='lease'
       ? [[T('Start','Начало', 'เริ่ม'), fwd(r.ci,L)], [T('End','Окончание', 'สิ้นสุด'), fwd(r.co,L)], [T('Term','Срок', 'ระยะเวลา'), T('12 months','12 месяцев', '12 เดือน')]]
       : [[T('Check-in','Заезд', 'เช็กอิน'), fwd(r.ci,L) + (r.kind==='daily'?T(', from 15:00',', с 15:00', ', ตั้งแต่ 15:00'):'')], [T('Check-out','Выезд', 'เช็กเอาต์'), fwd(r.co,L) + (r.kind==='daily'?T(', by 12:00',', до 12:00', ', ก่อน 12:00'):'')], [T('Stay','Срок', 'ระยะเวลาเข้าพัก'), nightsW(r.nights,L) + (r.guests?' · '+guestsW(r.guests,L):'') + (r.beds?' · '+T(`${r.beds} extra bed${r.beds>1?'s':''}`,`доп. кроватей: ${r.beds}`, `เตียงเสริม ${r.beds} เตียง`):'')]];
-    const availTxt = (CATALOG || r.other) ? (r.free ? `✓ ${T(`Available: ${r.free} of ${unitsOf(v.id).length} villas for these dates`, `Свободно: ${r.free} из ${unitsOf(v.id).length} на эти даты`, `ว่าง: ${r.free} จาก ${unitsOf(v.id).length} วิลล่าในวันที่เลือก`)}` : '')
+    const availTxt = ((CATALOG || r.other) && !AVAIL.hidden) ? (r.free ? `✓ ${T(`Available: ${r.free} of ${unitsOf(v.id).length} villas for these dates`, `Свободно: ${r.free} из ${unitsOf(v.id).length} на эти даты`, `ว่าง: ${r.free} จาก ${unitsOf(v.id).length} วิลล่าในวันที่เลือก`)}` : '')
       : (r.avail ? `✓ ${T(`Available for these dates (checked ${O.t || fdate(parse(O.d),'en')})`, `Даты свободны (проверено ${O.t || fdate(parse(O.d),'ru')})`, `ว่างในวันที่เลือก (ตรวจสอบเมื่อ ${O.t || fdate(parse(O.d),'th')})`)}` : '');
     return `<article class="ocard ${picked?'picked':''} ${na?'na':''}" id="c-${r.key.replace(':','-')}">
       ${carHTML(vv, T('Resort view · more photos in the gallery','Вид курорта · больше фото в галерее', 'บรรยากาศรีสอร์ต · ดูรูปเพิ่มเติมในแกลเลอรี'))}
